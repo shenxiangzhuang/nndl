@@ -1,21 +1,19 @@
 % ============================================================================
 % styles/nndl.sty
-% Tufte / kaobook-inspired wide-margin academic book stylesheet for
+% Clean modern academic book stylesheet for
 % Michael A. Nielsen's "Neural Networks and Deep Learning" (LaTeX Edition)
 % Engine: LuaLaTeX (TeX Live 2026+ built-in fonts, zero commercial deps)
 % ============================================================================
-\ProvidesPackage{styles/nndl}[2026/12/20 NNDL Tufte-style Book Package]
+\ProvidesPackage{styles/nndl}[2026/12/20 NNDL Academic Book Package]
 
-% --- Page Geometry (A4 twoside: balanced 126mm body + 44mm outer sidenotes) -
+% --- Page Geometry (A4 twoside: generous 152mm text column, balanced margins)
 \RequirePackage[
   a4paper,
   twoside,
-  inner=19mm,
-  textwidth=126mm,
-  marginparsep=7mm,
-  marginparwidth=44mm,
-  top=25mm,
-  bottom=25mm,
+  inner=28mm,
+  outer=30mm,
+  top=26mm,
+  bottom=26mm,
   headsep=10mm,
   headheight=17pt,
   footskip=12mm
@@ -66,48 +64,54 @@
 \definecolor{nndlGrid}{HTML}{E4E7EB}
 \definecolor{nndlCodeBg}{HTML}{F7F9FB}
 
-% --- Sidenotes & Margin Notes (restoring web version's right margin notes) --
+% --- Footnotes (styled page-bottom footnotes preserving all 112 web notes) --
 \RequirePackage{ragged2e}
-\RequirePackage{marginfix}
-\RequirePackage{marginnote}
 
-\newcounter{nndlsidenote}[chapter]
-\renewcommand{\thenndlsidenote}{\arabic{nndlsidenote}}
+\setkomafont{footnote}{\fontsize{8.5}{11.2}\selectfont\rmfamily\color{nndlInk!88}}
+\setkomafont{footnoteref}{\sffamily\bfseries\color{nndlBlue}}
+\setkomafont{footnotereference}{\sffamily\bfseries\color{nndlBlue}}
+\deffootnote[1.5em]{1.5em}{1em}{%
+  \makebox[1.5em][l]{\textsuperscript{\sffamily\bfseries\color{nndlBlue}\thefootnotemark}}%
+}
+\renewcommand{\footnoterule}{%
+  \kern-3pt
+  \noindent{\color{nndlRule}\rule{0.32\textwidth}{0.5pt}}%
+  \kern4pt
+}
+\setlength{\footnotesep}{0.55\baselineskip}
+\setlength{\skip\footins}{14pt plus 4pt minus 2pt}
 
-\newcommand{\nndl@sidenoteformat}{%
-  \fontsize{7.8}{10.2}\selectfont\sffamily\color{nndlMuted}\RaggedRight
+% Defer footnotes inside tcolorbox exercises so they share chapter numbering
+% and render cleanly in the page footer.
+\newcounter{nndl@boxfncount}
+\newcommand{\nndl@boxfnlist}{}
+\newcommand{\nndl@boxfootnote}[1]{%
+  \stepcounter{nndl@boxfncount}%
+  \footnotemark
+  \g@addto@macro\nndl@boxfnlist{\stepcounter{footnote}\footnotetext{#1}}%
+}
+\newcommand{\nndl@flushboxfootnotes}{%
+  \ifnum\value{nndl@boxfncount}>0
+    \begingroup
+    \addtocounter{footnote}{-\value{nndl@boxfncount}}%
+    \nndl@boxfnlist
+    \endgroup
+    \global\let\nndl@boxfnlist\@empty
+    \setcounter{nndl@boxfncount}{0}%
+  \fi
 }
 
-\newcommand{\nndlsidenote}[1]{%
-  \refstepcounter{nndlsidenote}%
-  \textsuperscript{\sffamily\bfseries\color{nndlBlue}\thenndlsidenote}%
-  \marginpar{%
-    \nndl@sidenoteformat
-    \textsuperscript{\bfseries\color{nndlBlue}\thenndlsidenote}\,#1%
-  }%
+% Subtle chapter-end note block (used e.g. for Chapter 4 acknowledgments)
+\newcommand{\nndlchapack}[2]{%
+  \par\bigskip
+  \noindent{\color{nndlRule}\rule{0.28\linewidth}{0.5pt}}\par\vspace{4pt}%
+  \noindent{\fontsize{8.5}{11.5}\selectfont\sffamily\color{nndlMuted}%
+    \textbf{\color{nndlInk}#1:} #2\par}%
 }
 
-% Globally render \footnote as Tufte sidenote in the outer margin
-\let\nndl@origfootnote\footnote
-\renewcommand{\footnote}[1]{\nndlsidenote{#1}}
-
-% Safe sidenote inside boxes (such as tcolorbox exercises) using \marginnote
-\newcommand{\nndl@boxsidenote}[1]{%
-  \refstepcounter{nndlsidenote}%
-  \textsuperscript{\sffamily\bfseries\color{nndlBlue}\thenndlsidenote}%
-  \marginnote{%
-    \nndl@sidenoteformat
-    \textsuperscript{\bfseries\color{nndlBlue}\thenndlsidenote}\,#1%
-  }%
-}
-
-% --- Full-width environment (spans textwidth + outer margin) ----------------
+% Backwards-compatible fullwidth environment (equals textwidth in standard layout)
 \RequirePackage{changepage}
-\newenvironment{fullwidth}{%
-  \begin{addmargin*}[0pt]{-\dimexpr\marginparwidth+\marginparsep\relax}%
-}{%
-  \end{addmargin*}%
-}
+\newenvironment{fullwidth}{}{}
 
 % --- Graphics, Tables, Lists, Captions --------------------------------------
 \RequirePackage{graphicx}
@@ -146,7 +150,7 @@
   ilines
 ]{scrlayer-scrpage}
 
-\KOMAoptions{headwidth=textwithmarginpar, footwidth=textwithmarginpar}
+\KOMAoptions{headwidth=text, footwidth=text}
 \clearpairofpagestyles
 
 \setkomafont{pageheadfoot}{\sffamily\footnotesize\color{nndlMuted}}
@@ -185,11 +189,9 @@
 \renewcommand*{\sectionformat}{\textcolor{nndlBlue}{\thesection}\enskip}
 \renewcommand*{\subsectionformat}{\textcolor{nndlBlue}{\thesubsection}\enskip}
 
-% Custom full-width Tufte/academic chapter heading (openright => always recto)
+% Custom full-width academic chapter heading
 \newcommand{\nndl@fullwidthbox}[1]{%
-  \noindent\makebox[\textwidth][l]{%
-    \parbox{\dimexpr\textwidth+\marginparsep+\marginparwidth\relax}{#1}%
-  }%
+  \noindent\parbox{\textwidth}{#1}%
 }
 
 \renewcommand*{\chapterlinesformat}[3]{%
@@ -229,7 +231,7 @@
     right=10pt,
     before skip=12pt,
     after skip=12pt,
-    before upper={\let\footnote\nndl@boxsidenote},
+    before upper={\let\footnote\nndl@boxfootnote},
   }
 }
 
@@ -254,6 +256,7 @@
 }{%
   \end{itemize}%
   \end{tcolorbox}%
+  \nndl@flushboxfootnotes
 }
 
 \newenvironment{exercisebox}[1]{\begin{exercize}{#1}}{\end{exercize}}
@@ -377,7 +380,7 @@
     \textbf{\color{nndlInk}LaTeX Edition Provenance}\\
     Initial LaTeX conversion by Anton Vladyka
     (\href{https://github.com/antonvladyka/neuralnetworksanddeeplearning.com.pdf}{\texttt{antonvladyka/neuralnetworksanddeeplearning.com.pdf}}).\\
-    Re-typeset in a wide-margin academic layout with vector TikZ/PGFPlots illustrations and web-consistency proofreading at
+    Re-typeset in a clean academic book layout with vector TikZ/PGFPlots illustrations and web-consistency proofreading at
     \href{https://github.com/shenxiangzhuang/nndl}{\texttt{github.com/shenxiangzhuang/nndl}}.\\[1.1em]
 
     \textbf{\color{nndlInk}License}\\[5pt]

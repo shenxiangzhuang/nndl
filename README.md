@@ -1,6 +1,6 @@
 # Neural Networks and Deep Learning (LaTeX Edition)
 
-A non-commercial community re-typesetting project for Michael A. Nielsen's classic book ***Neural Networks and Deep Learning***, redesigned in a Tufte/kaobook-inspired wide-margin academic layout with vector TikZ/PGFPlots illustrations and chapter-by-chapter web consistency proofreading.
+A non-commercial community re-typesetting project for Michael A. Nielsen's classic book ***Neural Networks and Deep Learning***, redesigned in a clean modern academic book layout (`152 mm` text column with styled page-bottom footnotes) featuring native vector TikZ/PGFPlots illustrations and chapter-by-chapter web consistency proofreading.
 
 > **Disclaimer:** This is an independent, non-commercial typesetting and archival project. It is **not affiliated with, sponsored by, or endorsed by Michael Nielsen** or Determination Press.
 
@@ -39,7 +39,7 @@ make preview    # render sample PNG pages using Ghostscript
 .
 ├── book.tex                     # Main entry point (scrbook + LuaLaTeX)
 ├── styles/
-│   ├── nndl.sty                 # Wide-margin Tufte-style book stylesheet
+│   ├── nndl.sty                 # Clean academic book stylesheet (152mm text + footnotes)
 │   └── nndl-tikz.sty            # Unified TikZ & PGFPlots diagram styles
 ├── Makefile & latexmkrc         # Reproducible LuaLaTeX build pipeline
 ├── ch0_intro.tex                # What this book is about (proofread)
@@ -67,7 +67,7 @@ make preview    # render sample PNG pages using Ghostscript
 ## Status & Roadmap
 
 - [x] Import baseline English LaTeX source with full attribution and CC BY-NC 3.0 license
-- [x] **Stage 0:** Wide-margin Tufte/kaobook stylesheet (`styles/nndl.sty`, `styles/nndl-tikz.sty`, `126mm` text / `44mm` outer sidenote margin), LuaLaTeX build pipeline, frontmatter proofreading, and Acknowledgements transcription
+- [x] **Stage 0:** Clean modern academic book stylesheet (`styles/nndl.sty`, `styles/nndl-tikz.sty`, A4 twoside `152mm` text column with styled page-bottom footnotes), LuaLaTeX build pipeline, frontmatter proofreading, and Acknowledgements transcription
 - [x] **Stage 1:** Chapter 1 full web-consistency proofreading + 18 TikZ/PGFPlots vector redrawings (`figures/tikz/ch1/`)
 - [x] **Stage 2:** Chapter 2 full web-consistency proofreading + 12 TikZ vector redrawings (`figures/tikz/ch2/`)
 - [x] **Stage 3:** Chapter 3 full web-consistency proofreading + 29 TikZ/PGFPlots vector redrawings including pixel-digitized MNIST experiment curves (`figures/tikz/ch3/`)

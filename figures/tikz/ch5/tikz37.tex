@@ -1,0 +1,14 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl input, minimum size=7.8mm] (n0) at (0, 0) {};
+  \node[nndl hidden, minimum size=7.8mm] (n1) at (2.0, 0) {$b_1$};
+  \node[nndl hidden, minimum size=7.8mm] (n2) at (4.0, 0) {$b_2$};
+  \node[nndl hidden, minimum size=7.8mm] (n3) at (6.0, 0) {$b_3$};
+  \node[nndl output, minimum size=7.8mm] (n4) at (8.0, 0) {$b_4$};
+  \node[font=\normalsize, text=nndlInk] (C) at (9.2, 0) {$C$};
+
+  \draw[nndl arrow] (n0) -- node[nndl weight, above=2pt] {$w_1$} (n1);
+  \draw[nndl arrow] (n1) -- node[nndl weight, above=2pt] {$w_2$} (n2);
+  \draw[nndl arrow] (n2) -- node[nndl weight, above=2pt] {$w_3$} (n3);
+  \draw[nndl arrow] (n3) -- node[nndl weight, above=2pt] {$w_4$} (n4);
+  \draw[nndl arrow] (n4) -- (C);
+\end{tikzpicture}

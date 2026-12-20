@@ -1,0 +1,15 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[anchor=east, text=nndlInk] (topL) at (0, 0)
+    {$\dfrac{\partial C}{\partial b_1} = \sigma'(z_1)\,\overbrace{w_2\sigma'(z_2)}^{\textstyle <\frac{1}{4}}\,\overbrace{w_3\sigma'(z_3)}^{\textstyle <\frac{1}{4}}$};
+  \node[anchor=west, inner sep=1pt, text=nndlInk] (topC) at (0.05, -0.18)
+    {$\underbrace{w_4\sigma'(z_4)\,\dfrac{\partial C}{\partial a_4}}$};
+
+  \node[anchor=east, text=nndlInk] (botL) at (0, -2.55)
+    {$\dfrac{\partial C}{\partial b_3} = \sigma'(z_3)$};
+  \node[anchor=west, inner sep=1pt, text=nndlInk] (botC) at (0.05, -2.37)
+    {$\overbrace{w_4\sigma'(z_4)\,\dfrac{\partial C}{\partial a_4}}$};
+
+  \draw[{Stealth[length=4.5pt]}-{Stealth[length=4.5pt]}, draw=nndlBlue, line width=0.8pt]
+    (topC.south) -- (botC.north)
+    node[midway, right=4pt, font=\sffamily\small, text=nndlBlue] {common terms};
+\end{tikzpicture}

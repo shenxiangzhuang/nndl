@@ -1,0 +1,30 @@
+\begin{tikzpicture}[nndl diagram]
+  \foreach \i in {1,...,6} {
+    \pgfmathsetmacro{\y}{(3.5-\i)*0.68}
+    \node[nndl input, minimum size=5.2mm] (I\i) at (0, \y) {};
+  }
+  \foreach \j in {1,...,9} {
+    \pgfmathsetmacro{\y}{(5.0-\j)*0.68}
+    \node[nndl hidden, minimum size=5.2mm] (H\j) at (2.8, \y) {};
+  }
+  \foreach \k in {1,...,4} {
+    \pgfmathsetmacro{\y}{(2.5-\k)*0.68}
+    \node[nndl output, minimum size=5.2mm] (O\k) at (5.6, \y) {};
+    \draw[nndl arrow] (O\k) -- ++(0.95, 0);
+  }
+  \begin{scope}[on background layer]
+    \foreach \i in {1,...,6} {
+      \foreach \j in {1,...,9} {
+        \draw[nndl arrow muted, line width=0.38pt] (I\i) -- (H\j);
+      }
+    }
+    \foreach \j in {1,...,9} {
+      \foreach \k in {1,...,4} {
+        \draw[nndl arrow muted, line width=0.38pt] (H\j) -- (O\k);
+      }
+    }
+  \end{scope}
+  \node[nndl layer label] at (0, 2.35) {input layer};
+  \node[nndl layer label] at (2.8, 3.35) {hidden layer};
+  \node[nndl layer label] at (5.6, 1.75) {output layer};
+\end{tikzpicture}

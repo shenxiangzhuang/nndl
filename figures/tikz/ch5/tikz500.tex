@@ -1,0 +1,26 @@
+\begin{tikzpicture}[nndl diagram]
+  \def\r{0.58}
+  % Layer 1 neurons with signed gradient bars (matches generate_gradient.py plot)
+  \foreach \i/\bar in {1/-0.05, 2/-0.04, 3/0.09, 4/0.14, 5/-0.30, 6/0.02} {
+    \pgfmathsetmacro{\y}{(3.5-\i)*1.38}
+    \node[circle, draw=nndlBlue, fill=white, line width=0.8pt, minimum size=11.6mm] (A\i) at (0, \y) {};
+    \draw[nndlInk, line width=0.5pt] (-0.16, \y) -- (0.16, \y);
+    \fill[nndlAccent] (-0.075, \y) rectangle (0.075, \y+\bar);
+  }
+  % Layer 2 neurons with signed gradient bars
+  \foreach \j/\bar in {1/0.40, 2/0.42, 3/-0.10, 4/0.44, 5/0.36, 6/0.12} {
+    \pgfmathsetmacro{\y}{(3.5-\j)*1.38}
+    \node[circle, draw=nndlBlue, fill=white, line width=0.8pt, minimum size=11.6mm] (B\j) at (4.8, \y) {};
+    \draw[nndlInk, line width=0.5pt] (4.64, \y) -- (4.96, \y);
+    \fill[nndlAccent] (4.725, \y) rectangle (4.875, \y+\bar);
+  }
+  \begin{scope}[on background layer]
+    \foreach \i in {1,...,6} {
+      \foreach \j in {1,...,6} {
+        \draw[nndl arrow muted, line width=0.45pt] (A\i) -- (B\j);
+      }
+    }
+  \end{scope}
+  \node[nndl layer label] at (0, 4.30) {hidden layer 1};
+  \node[nndl layer label] at (4.8, 4.30) {hidden layer 2};
+\end{tikzpicture}

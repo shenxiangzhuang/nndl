@@ -1,0 +1,25 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[font=\sffamily\small, align=center, text=nndlInk] (in) at (0, 2.35) {External inputs\\(keyboard etc)};
+  \node[draw=nndlBlue, fill=nndlBlue!6, rounded corners=2pt, line width=0.8pt,
+        minimum width=9.6cm, minimum height=0.82cm, font=\sffamily\small, text=nndlInk]
+        (L1) at (0, 0.85) {First layer of circuit elements (\texttt{AND}, \texttt{OR}, \texttt{NOT} etc)};
+  \node[draw=nndlBlue, fill=nndlBlue!6, rounded corners=2pt, line width=0.8pt,
+        minimum width=9.6cm, minimum height=0.82cm, font=\sffamily\small, text=nndlInk]
+        (L2) at (0, -0.85) {Second layer of circuit elements};
+  \node[font=\sffamily\small, align=center, text=nndlInk] (out) at (0, -2.35) {External outputs\\(screen etc)};
+
+  % Fan-in lines from inputs to L1
+  \foreach \i/\xbot in {1/-4.4, 2/-3.3, 3/-2.2, 4/-1.1, 5/0.0, 6/1.1, 7/2.2, 8/3.3, 9/4.4} {
+    \pgfmathsetmacro{\xtop}{(\i-5)*0.32}
+    \draw[draw=nndlMuted!70, line width=0.55pt] (\xtop, 1.88) -- (\xbot, 1.26);
+  }
+  % Dense vertical wires between L1 and L2
+  \foreach \x in {-4.5, -4.125, ..., 4.55} {
+    \draw[draw=nndlMuted!65, line width=0.5pt] (\x, 0.44) -- (\x, -0.44);
+  }
+  % Fan-out lines from L2 to outputs
+  \foreach \i/\xtop in {1/-4.4, 2/-3.3, 3/-2.2, 4/-1.1, 5/0.0, 6/1.1, 7/2.2, 8/3.3, 9/4.4} {
+    \pgfmathsetmacro{\xbot}{(\i-5)*0.32}
+    \draw[draw=nndlMuted!70, line width=0.55pt] (\xtop, -1.26) -- (\xbot, -1.88);
+  }
+\end{tikzpicture}

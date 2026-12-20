@@ -1,0 +1,33 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl input, minimum size=7.5mm] (n0) at (0, 0) {};
+  \node[nndl hidden, minimum size=7.5mm] (n1) at (2.1, 0) {$b_1$};
+  \node[nndl hidden, minimum size=7.5mm] (n2) at (4.2, 0) {$b_2$};
+  \node[nndl hidden, minimum size=7.5mm] (n3) at (6.3, 0) {$b_3$};
+  \node[nndl output, minimum size=7.5mm] (n4) at (8.4, 0) {$b_4$};
+  \node[font=\normalsize, text=nndlInk] (C) at (9.65, 0) {$C$};
+
+  \draw[nndl arrow] (n0) -- (n1);
+  \draw[nndl arrow] (n1) -- node[nndl weight, above=2pt] {$w_2$} (n2);
+  \draw[nndl arrow] (n2) -- node[nndl weight, above=2pt] {$w_3$} (n3);
+  \draw[nndl arrow] (n3) -- node[nndl weight, above=2pt] {$w_4$} (n4);
+  \draw[nndl arrow] (n4) -- (C);
+
+  % Aligned gradient expression directly above corresponding components
+  \def\ey{1.35}
+  \node[text=nndlInk] at (0.75, \ey) {$\dfrac{\partial C}{\partial b_1} =$};
+  \node[text=nndlBlue] at (2.10, \ey) {$\sigma'(z_1)$};
+  \node[text=nndlMuted] at (2.63, \ey) {$\times$};
+  \node[text=nndlInk] at (3.15, \ey) {$w_2$};
+  \node[text=nndlMuted] at (3.65, \ey) {$\times$};
+  \node[text=nndlBlue] at (4.20, \ey) {$\sigma'(z_2)$};
+  \node[text=nndlMuted] at (4.73, \ey) {$\times$};
+  \node[text=nndlInk] at (5.25, \ey) {$w_3$};
+  \node[text=nndlMuted] at (5.75, \ey) {$\times$};
+  \node[text=nndlBlue] at (6.30, \ey) {$\sigma'(z_3)$};
+  \node[text=nndlMuted] at (6.83, \ey) {$\times$};
+  \node[text=nndlInk] at (7.35, \ey) {$w_4$};
+  \node[text=nndlMuted] at (7.85, \ey) {$\times$};
+  \node[text=nndlBlue] at (8.40, \ey) {$\sigma'(z_4)$};
+  \node[text=nndlMuted] at (9.02, \ey) {$\times$};
+  \node[text=nndlAccent] at (9.65, \ey) {$\dfrac{\partial C}{\partial a_4}$};
+\end{tikzpicture}

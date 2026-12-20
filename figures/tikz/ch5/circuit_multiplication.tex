@@ -1,0 +1,26 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[font=\sffamily\small, text=nndlInk] (in) at (0, 3.05) {Inputs: $x$ and $y$};
+  \node[draw=nndlBlue, fill=nndlBlue!6, rounded corners=2pt, line width=0.8pt,
+        minimum width=9.8cm, minimum height=0.78cm, font=\sffamily\small, text=nndlInk]
+        (L1) at (0, 1.65) {First layer, doing simple tasks, e.g.\ adding bits};
+  \node[draw=nndlTeal, fill=nndlTeal!6, rounded corners=2pt, line width=0.8pt,
+        minimum width=9.8cm, minimum height=0.78cm, font=\sffamily\small, text=nndlInk]
+        (L2) at (0, 0.0) {Integrated into more complex tasks, e.g.\ adding numbers};
+  \node[draw=nndlAccent, fill=nndlAccent!7, rounded corners=2pt, line width=0.8pt,
+        minimum width=9.8cm, minimum height=0.78cm, font=\sffamily\small, text=nndlInk]
+        (L3) at (0, -1.65) {Integrated into multiplication};
+  \node[font=\sffamily\small, text=nndlInk] (out) at (0, -3.05) {Output: $x\cdot y$};
+
+  \foreach \i/\xbot in {1/-4.5, 2/-3.375, 3/-2.25, 4/-1.125, 5/0.0, 6/1.125, 7/2.25, 8/3.375, 9/4.5} {
+    \pgfmathsetmacro{\xtop}{(\i-5)*0.30}
+    \draw[draw=nndlMuted!70, line width=0.55pt] (\xtop, 2.75) -- (\xbot, 2.04);
+  }
+  \foreach \x in {-4.6, -4.216, ..., 4.65} {
+    \draw[draw=nndlMuted!65, line width=0.5pt] (\x, 1.26) -- (\x, 0.39);
+    \draw[draw=nndlMuted!65, line width=0.5pt] (\x, -0.39) -- (\x, -1.26);
+  }
+  \foreach \i/\xtop in {1/-4.5, 2/-3.375, 3/-2.25, 4/-1.125, 5/0.0, 6/1.125, 7/2.25, 8/3.375, 9/4.5} {
+    \pgfmathsetmacro{\xbot}{(\i-5)*0.30}
+    \draw[draw=nndlMuted!70, line width=0.55pt] (\xtop, -2.04) -- (\xbot, -2.75);
+  }
+\end{tikzpicture}

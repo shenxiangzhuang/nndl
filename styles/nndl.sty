@@ -6,16 +6,16 @@
 % ============================================================================
 \ProvidesPackage{styles/nndl}[2026/12/20 NNDL Tufte-style Book Package]
 
-% --- Page Geometry (A4 twoside with generous outer margin for sidenotes) ----
+% --- Page Geometry (A4 twoside: balanced 126mm body + 44mm outer sidenotes) -
 \RequirePackage[
   a4paper,
   twoside,
-  inner=20mm,
-  textwidth=110mm,
-  marginparsep=8mm,
-  marginparwidth=54mm,
-  top=26mm,
-  bottom=26mm,
+  inner=19mm,
+  textwidth=126mm,
+  marginparsep=7mm,
+  marginparwidth=44mm,
+  top=25mm,
+  bottom=25mm,
   headsep=10mm,
   headheight=15pt,
   footskip=12mm
@@ -75,7 +75,7 @@
 \renewcommand{\thenndlsidenote}{\arabic{nndlsidenote}}
 
 \newcommand{\nndl@sidenoteformat}{%
-  \footnotesize\sffamily\color{nndlMuted}\RaggedRight\linespread{1.15}\selectfont
+  \fontsize{7.8}{10.2}\selectfont\sffamily\color{nndlMuted}\RaggedRight
 }
 
 \newcommand{\nndlsidenote}[1]{%
@@ -269,7 +269,7 @@
 \lstset{
   language=Python,
   backgroundcolor=\color{nndlCodeBg},
-  basicstyle=\ttfamily\fontsize{7.8}{10.2}\selectfont\color{nndlInk},
+  basicstyle=\ttfamily\fontsize{8.1}{10.6}\selectfont\color{nndlInk},
   keywordstyle=\bfseries\color{codeKeyword},
   stringstyle=\color{codeString},
   commentstyle=\itshape\color{codeComment},

@@ -19,9 +19,9 @@ In this chapter we'll write a computer program implementing a neural network tha
 
 We're focusing on handwriting recognition because it's an excellent prototype problem for learning about neural networks in general. As a prototype it hits a sweet spot: it's challenging -- it's no small feat to recognize handwritten digits -- but it's not so difficult as to require an extremely complicated solution, or tremendous computational power. Furthermore, it's a great way to develop more advanced techniques, such as deep learning. And so throughout the book we'll return repeatedly to the problem of handwriting recognition. Later in the book, we'll discuss how these ideas may be applied to other problems in computer vision, and also in speech, natural language processing, and other domains.
 
-Of course, if the point of the chapter was only to write a computer program to recognize handwritten digits, then the chapter would be much shorter! But along the way we'll develop many key ideas about neural networks, including two important types of artificial neuron (the perceptron and the sigmoid neuron), and the standard learning algorithm for neural networks, known as stochastic gradient descent. Throughout, I focus on explaining \textit{why} things are done the way they are, and on building your neural networks intuition. That requires a lengthier discussion than if I just presented the basic mechanics of what's going on, but it's worth it for the deeper understanding you'll attain. Amongst the payoffs, by the end of the chapter we'll be in position to understand what deep learning is, and why it matters.
+Of course, if the point of the chapter was only to write a computer program to recognize handwritten digits, then the chapter would be much shorter! But along the way we'll develop many key ideas about neural networks, including two important types of artificial neuron (the perceptron and the sigmoid neuron), and the standard learning algorithm for neural networks, known as stochastic gradient descent\index{stochastic gradient descent (SGD)}\index{mini-batch}. Throughout, I focus on explaining \textit{why} things are done the way they are, and on building your neural networks intuition. That requires a lengthier discussion than if I just presented the basic mechanics of what's going on, but it's worth it for the deeper understanding you'll attain. Amongst the payoffs, by the end of the chapter we'll be in position to understand what deep learning is, and why it matters.
 
-\section{Perceptrons}
+\section{Perceptrons}\index{perceptron}
 What is a neural network? To get started, I'll explain a type of artificial neuron called a \textit{perceptron}. Perceptrons were \href{http://books.google.ca/books/about/Principles_of_neurodynamics.html?id=7FhRAAAAMAAJ}{developed} in the 1950s and 1960s by the scientist \href{http://en.wikipedia.org/wiki/Frank_Rosenblatt}{Frank Rosenblatt}, inspired by earlier \href{http://scholar.google.ca/scholar?cluster=4035975255085082870}{work} by \href{http://en.wikipedia.org/wiki/Warren_McCulloch}{Warren McCulloch} and \href{http://en.wikipedia.org/wiki/Walter_Pitts}{Walter Pitts}. Today, it's more common to use other models of artificial neurons -- in this book, and in much modern work on neural networks, the main neuron model used is one called the \textit{sigmoid neuron}. We'll get to sigmoid neurons shortly. But to understand why sigmoid neurons are defined the way they are, it's worth taking the time to first understand perceptrons.
 
 So how do perceptrons work? A perceptron takes several binary inputs, $x_1, x_2, \ldots$, and produces a single binary output:
@@ -70,7 +70,7 @@ I've described perceptrons as a method for weighing evidence to make decisions. 
 \begin{center}
 	\input{figures/tikz/ch1/tikz2}
 \end{center}
-Then we see that input 00 produces output 1, since $(-2)\ast0+(-2)\ast0+3=3$ is positive. Here, I've introduced the $\ast$ symbol to make the multiplications explicit. Similar calculations show that the inputs 01 and 10 produce output 1. But the input 11 produces output 0, since $(-2)\ast1+(-2)\ast1+3=-1$ is negative. And so our perceptron implements a NAND gate!
+Then we see that input 00 produces output 1, since $(-2)\ast0+(-2)\ast0+3=3$ is positive. Here, I've introduced the $\ast$ symbol to make the multiplications explicit. Similar calculations show that the inputs 01 and 10 produce output 1. But the input 11 produces output 0, since $(-2)\ast1+(-2)\ast1+3=-1$ is negative. And so our perceptron implements a NAND gate\index{NAND gate}!
 
 The NAND example shows that we can use perceptrons to compute simple logical functions. In fact, we can use networks of perceptrons to compute \textit{any} logical function at all. The reason is that the NAND gate is universal for computation, that is, we can build any computation up out of NAND gates. For example, we can use NAND gates to build a circuit which adds two bits, $x_1$ and $x_2$. This requires computing the bitwise sum, $x_1 \oplus x_2$, as well as a carry bit which is set to 1 when both $x_1$ and $x_2$ are 1, i.e., the carry bit is just the bitwise product $x_1 x_2$:
 \begin{center}
@@ -100,7 +100,7 @@ The computational universality of perceptrons is simultaneously reassuring and d
 
 However, the situation is better than this view suggests. It turns out that we can devise learning algorithms which can automatically tune the weights and biases of a network of artificial neurons. This tuning happens in response to external stimuli, without direct intervention by a programmer. These learning algorithms enable us to use artificial neurons in a way which is radically different to conventional logic gates. Instead of explicitly laying out a circuit of NAND and other gates, our neural networks can simply learn to solve problems, sometimes problems where it would be extremely difficult to directly design a conventional circuit.
 
-\section{Sigmoid neurons}
+\section{Sigmoid neurons}\index{sigmoid neuron}\index{activation function!sigmoid}
 Learning algorithms sound terrific. But how can we devise such algorithms for a neural network? Suppose we have a network of perceptrons that we'd like to use to learn to solve some problem. For example, the inputs to the network might be the raw pixel data from a scanned, handwritten image of a digit. And we'd like the network to learn weights and biases so that the output from the network correctly classifies the digit. To see how learning might work, suppose we make a small change in some weight (or bias) in the network. What we'd like is for this small change in weight to cause only a small corresponding change in the output from the network. As we'll see in a moment, this property will make learning possible. Schematically, here's what we want (obviously this network is too simple to do handwriting recognition!):
 
 \begin{center}
@@ -118,9 +118,11 @@ Okay, let me describe the sigmoid neuron. We'll depict sigmoid neurons in the sa
 \end{center}
 Just like a perceptron, the sigmoid neuron has inputs, $x_1, x_2, \ldots$. But instead of being just 0 or 1, these inputs can also take on any values between 0 and 1. So, for instance, $0.638\ldots$ is a valid input for a sigmoid neuron. Also just like a perceptron, the sigmoid neuron has weights for each input, $w_1,w_2,\ldots$, and an overall bias, $b$. But the output is not 0 or 1. Instead, it's $\sigma(w\cdot x+b)$, where $\sigma$ is called the sigmoid function\footnote{Incidentally, $\sigma$ is sometimes called the logistic function, and this new class of neurons called logistic neurons. It's useful to remember this terminology, since these terms are used by many people working with neural nets. However, we'll stick with the sigmoid terminology.}, and is defined by:
 
+\begin{keyeq}
 \begin{equation}
 \sigma(z) \equiv \frac1{1+e^{-z}}.\tag{3}\label{eq:sigma}
 \end{equation}
+\end{keyeq}
 To put it all a little more explicitly, the output of a sigmoid neuron with inputs $x_1$,$x_2$,$\ldots$, weights $w_1,w_2,\ldots$, and bias $b$ is
 \begin{equation}
 \frac1{1+\exp\left(-\sum_jw_jx_j-b\right)}.\tag{4}\label{eq:4}
@@ -185,7 +187,7 @@ How should we interpret the output from a sigmoid neuron? Obviously, one big dif
 \item \textbf{Sigmoid neurons simulating perceptrons, part II} Suppose we have the same setup as the last problem -- a network of perceptrons. Suppose also that the overall input to the network of perceptrons has been chosen. We won't need the actual input value, we just need the input to have been fixed. Suppose the weights and biases are such that $w \cdot x + b \ne 0$ for the input $x$ to any particular perceptron in the network. Now replace all the perceptrons in the network by sigmoid neurons, and multiply the weights and biases by a positive constant $c > 0$. Show that in the limit as $c \to \infty$ the behaviour of this network of sigmoid neurons is exactly the same as the network of perceptrons. How can this fail when $w \cdot x + b = 0$ for one of the perceptrons?
 \end{exercize}
 
-\section{The architecture of neural networks}
+\section{The architecture of neural networks}\index{feedforward neural network}\index{hidden layer}
 In the next section I'll introduce a neural network that can do a pretty good job classifying handwritten digits. In preparation for that, it helps to explain some terminology that lets us name different parts of a network. Suppose we have the network:
 
 \begin{center}
@@ -208,7 +210,7 @@ However, there are other models of artificial neural networks in which feedback 
 
 Recurrent neural nets have been less influential than feedforward networks, in part because the learning algorithms for recurrent nets are (at least to date) less powerful. But recurrent networks are still extremely interesting. They're much closer in spirit to how our brains work than feedforward networks. And it's possible that recurrent networks can solve important problems which can only be solved with great difficulty by feedforward networks. However, to limit our scope, in this book we're going to concentrate on the more widely-used feedforward networks.
 
-\section{A simple network to classify handwritten digits}
+\section{A simple network to classify handwritten digits}\index{MNIST data set}
 Having defined neural networks, let's return to handwriting recognition. We can split the problem of recognizing handwritten digits into two sub-problems. First, we'd like a way of breaking an image containing many digits into a sequence of separate images, each containing a single digit. For example, we'd like to break the image
 \begin{center}
 	\nndlbitmap[width=0.30\textwidth]{./figures/ch1/digits.png}
@@ -264,7 +266,7 @@ Now, with all that said, this is all just a heuristic. Nothing says that the thr
 \end{exercize}
 
 
-\section{Learning with gradient descent}
+\section{Learning with gradient descent}\index{gradient descent}\index{cost function!quadratic}
 \label{sec:1.5}
 Now that we have a design for our neural network, how can it learn to recognize digits? The first thing we'll need is a data set to learn from -- a so-called training data set. We'll use the \href{http://yann.lecun.com/exdb/mnist/}{MNIST data set}, which contains tens of thousands of scanned images of handwritten digits, together with their correct classifications. MNIST's name comes from the fact that it is a modified subset of two data sets collected by \href{http://en.wikipedia.org/wiki/National_Institute_of_Standards_and_Technology}{NIST}, the United States' National Institute of Standards and Technology. Here's a few images from MNIST:
 \begin{center}
@@ -327,7 +329,7 @@ This equation helps explain why $\nabla C$ is called the gradient vector: $\nabl
 	 \Delta v = -\eta \nabla C,
 	 \tag{10}\label{eq:10}
 \end{equation}
-where $\eta$ is a small, positive parameter (known as the \textit{learning rate}). Then Equation~(\ref{eq:9}) tells us that $ \Delta C \approx -\eta \nabla C \cdot \nabla C = -\eta \|\nabla C\|^2$. Because $\| \nabla C\|^2 \geq 0$, this guarantees that $\Delta C \leq 0$, i.e., $C$ will always decrease, never increase, if we change $v$ according to the prescription in (\ref{eq:10}). (Within, of course, the limits of the approximation in Equation~(\ref{eq:9})). This is exactly the property we wanted! And so we'll take Equation~(\ref{eq:10}) to define the ``law of motion'' for the ball in our gradient descent algorithm. That is, we'll use Equation~(\ref{eq:10}) to compute a value for $\Delta v$, then move the ball's position $v$ by that amount:
+where $\eta$ is a small, positive parameter (known as the \textit{learning rate\index{learning rate@learning rate ($\eta$)}}). Then Equation~(\ref{eq:9}) tells us that $ \Delta C \approx -\eta \nabla C \cdot \nabla C = -\eta \|\nabla C\|^2$. Because $\| \nabla C\|^2 \geq 0$, this guarantees that $\Delta C \leq 0$, i.e., $C$ will always decrease, never increase, if we change $v$ according to the prescription in (\ref{eq:10}). (Within, of course, the limits of the approximation in Equation~(\ref{eq:9})). This is exactly the property we wanted! And so we'll take Equation~(\ref{eq:10}) to define the ``law of motion'' for the ball in our gradient descent algorithm. That is, we'll use Equation~(\ref{eq:10}) to compute a value for $\Delta v$, then move the ball's position $v$ by that amount:
 \begin{equation}
 v \to v' = v -\eta \nabla C. \tag{11}\label{eq:11}
 \end{equation}
@@ -372,12 +374,16 @@ Indeed, there's even a sense in which gradient descent is the optimal strategy f
 People have investigated many variations of gradient descent, including variations that more closely mimic a real physical ball. These ball-mimicking variations have some advantages, but also have a major disadvantage: it turns out to be necessary to compute second partial derivatives of $C$, and this can be quite costly. To see why it's costly, suppose we want to compute all the second partial derivatives $\partial^2 C/ \partial v_j \partial v_k$. If there are a million such $v_j$ variables then we'd need to compute something like a trillion (i.e., a million squared) second partial derivatives\footnote{Actually, more like half a trillion, since $\partial^2 C/ \partial v_j \partial v_k = \partial^2 C/ \partial v_k \partial v_j$. Still, you get the point.}! That's going to be computationally costly. With that said, there are tricks for avoiding this kind of problem, and finding alternatives to gradient descent is an active area of investigation. But in this book we'll use gradient descent (and variations) as our main approach to learning in neural networks.
 
 How can we apply gradient descent to learn in a neural network? The idea is to use gradient descent to find the weights $w_k$ and biases $b_l$ which minimize the cost in Equation~(\ref{eq:6}). To see how this works, let's restate the gradient descent update rule, with the weights and biases replacing the variables $v_j$. In other words, our ``position'' now has components $w_k$ and $b_l$, and the gradient vector $\nabla C$ has corresponding components $\partial C/\partial w_k$ and $\partial C / \partial b_l$. Writing out the gradient descent update rule in terms of components, we have
+\begin{keyeq}
 \begin{equation}
 w_k  \to w_k' = w_k-\eta \frac{\partial C}{\partial w_k} \tag{16}\label{eq:16}
 \end{equation}
+\end{keyeq}
+\begin{keyeq}
 \begin{equation}
 b_l  \to b_l' = b_l-\eta \frac{\partial C}{\partial b_l}.\tag{17}\label{eq:17}
 \end{equation}
+\end{keyeq}
 By repeatedly applying this update rule we can ``roll down the hill'', and hopefully find a minimum of the cost function. In other words, this is a rule which can be used to learn in a neural network.
 
 There are a number of challenges in applying the gradient descent rule. We'll look into those in depth in later chapters. But for now I just want to mention one problem. To understand what the problem is, let's look back at the quadratic cost in Equation~(\ref{eq:6}). Notice that this cost function has the form $C = \frac{1}{n} \sum_x C_x$, that is, it's an average over costs $C_x \equiv \frac{\|y(x)-a\|^2}{2}$ for individual training examples. In practice, to compute the gradient $\nabla C$ we need to  compute the gradients $\nabla C_x$ separately for each training input, $x$, and then average them, $\nabla C = \frac{1}{n}\sum_x \nabla C_x$. Unfortunately, when the number of training inputs is very large this can take a long time, and learning thus occurs slowly.
@@ -414,16 +420,16 @@ We can think of stochastic gradient descent as being like political polling: it'
 \end{exercize}
 Let me conclude this section by discussing a point that sometimes bugs people new to gradient descent. In neural networks the cost $C$ is, of course, a function of many variables -- all the weights and biases -- and so in some sense defines a surface in a very high-dimensional space. Some people get hung up thinking: ``Hey, I have to be able to visualize all these extra dimensions''. And they may start to worry: ``I can't think in four dimensions, let alone five (or five million)''. Is there some special ability they're missing, some ability that ``real'' supermathematicians have? Of course, the answer is no. Even most professional mathematicians can't visualize four dimensions especially well, if at all. The trick they use, instead, is to develop other ways of representing what's going on. That's exactly what we did above: we used an algebraic (rather than visual) representation of $\Delta C$ to figure out how to move so as to decrease $C$. People who are good at thinking in high dimensions have a mental library containing many different techniques along these lines; our algebraic trick is just one example. Those techniques may not have the simplicity we're accustomed to when visualizing three dimensions, but once you build up a library of such techniques, you can get pretty good at thinking in high dimensions. I won't go into more detail here, but if you're interested then you may enjoy reading \href{http://mathoverflow.net/questions/25983/intuitive-crutches-for-higher-dimensional-thinking}{this discussion} of some of the techniques professional mathematicians use to think in high dimensions. While some of the techniques discussed are quite complex, much of the best content is intuitive and accessible, and could be mastered by anyone.
 
-\section{Implementing our network to classify digits}
+\section{Implementing our network to classify digits}\index{network.py@\texttt{network.py}}
 \label{sec:1.7}
 Alright, let's write a program that learns how to recognize handwritten digits, using stochastic gradient descent and the MNIST training data. We'll do this with a short Python (2.7) program, just 74 lines of code! The first thing we need is to get the MNIST data. If you're a git user then you can obtain the data by cloning the code repository for this book,
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlshell]
 git clone https://github.com/mnielsen/neural-networks-and-deep-learning.git
 \end{lstlisting}
 If you don't use git then you can download the data and code \href{https://github.com/mnielsen/neural-networks-and-deep-learning/archive/master.zip}{here}.
 
-Incidentally, when I described the MNIST data earlier, I said it was split into 60,000 training images, and 10,000 test images. That's the official MNIST description. Actually, we're going to split the data a little differently. We'll leave the test images as is, but split the 60,000-image MNIST training set into two parts: a set of 50,000 images, which we'll use to train our neural network, and a separate 10,000 image validation set. We won't use the validation data in this chapter, but later in the book we'll find it useful in figuring out how to set certain hyper-parameters of the neural network -- things like the learning rate, and so on, which aren't directly selected by our learning algorithm. Although the validation data isn't part of the original MNIST specification, many people use MNIST in this fashion, and the use of validation data is common in neural networks. When I refer to the ``MNIST training data'' from now on, I'll be referring to our 50,000 image data set, not the original 60,000 image data set\footnote{As noted earlier, the MNIST data set is based on two data sets collected by NIST, the United States' National Institute of Standards and Technology. To construct MNIST the NIST data sets were stripped down and put into a more convenient format by Yann LeCun, Corinna Cortes, and Christopher J. C. Burges. See \href{http://yann.lecun.com/exdb/mnist/}{this link} for more details. The data set in my repository is in a form that makes it easy to load and manipulate the MNIST data in Python. I obtained this particular form of the data from the LISA machine learning laboratory at the University of Montreal (\href{http://www.deeplearning.net/tutorial/gettingstarted.html}{link}).}.
+Incidentally, when I described the MNIST data earlier, I said it was split into 60,000 training images, and 10,000 test images. That's the official MNIST description. Actually, we're going to split the data a little differently. We'll leave the test images as is, but split the 60,000-image MNIST training set into two parts: a set of 50,000 images, which we'll use to train our neural network, and a separate 10,000 image validation set. We won't use the validation data in this chapter, but later in the book we'll find it useful in figuring out how to set certain hyper-parameters\index{hyper-parameters} of the neural network -- things like the learning rate, and so on, which aren't directly selected by our learning algorithm. Although the validation data isn't part of the original MNIST specification, many people use MNIST in this fashion, and the use of validation data is common in neural networks. When I refer to the ``MNIST training data'' from now on, I'll be referring to our 50,000 image data set, not the original 60,000 image data set\footnote{As noted earlier, the MNIST data set is based on two data sets collected by NIST, the United States' National Institute of Standards and Technology. To construct MNIST the NIST data sets were stripped down and put into a more convenient format by Yann LeCun, Corinna Cortes, and Christopher J. C. Burges. See \href{http://yann.lecun.com/exdb/mnist/}{this link} for more details. The data set in my repository is in a form that makes it easy to load and manipulate the MNIST data in Python. I obtained this particular form of the data from the LISA machine learning laboratory at the University of Montreal (\href{http://www.deeplearning.net/tutorial/gettingstarted.html}{link}).}.
 
 Apart from the MNIST data we also need a Python library called \href{http://numpy.org}{Numpy}, for doing fast linear algebra. If you don't already have Numpy installed, you can get it \href{http://www.scipy.org/install.html}{here}.
 
@@ -431,11 +437,11 @@ Let me explain the core features of the neural networks code, before giving a fu
 
 \begin{lstlisting}
 class Network(object):
-	def __init__(self, sizes):
-		self.num_layers = len(sizes)
-		self.sizes = sizes
-		self.biases = [np.random.randn(y, 1) for y in sizes[1:]]
-		self.weights = [np.random.randn(y, x) for x, y in zip(sizes[:-1], sizes[1:])]
+    def __init__(self, sizes):
+        self.num_layers = len(sizes)
+        self.sizes = sizes
+        self.biases = [np.random.randn(y, 1) for y in sizes[1:]]
+        self.weights = [np.random.randn(y, x) for x, y in zip(sizes[:-1], sizes[1:])]
 \end{lstlisting}
 In this code, the list \inline{sizes} contains the number of neurons in the respective layers. So, for example, if we want to create a \inline{Network} object with 2 neurons in the first layer, 3 neurons in the second layer, and 1 neuron in the final layer, we'd do this with the code:
 
@@ -457,34 +463,34 @@ There's quite a bit going on in this equation, so let's unpack it piece by piece
 With all this in mind, it's easy to write code computing the output from a Network instance. We begin by defining the sigmoid function:
 \begin{lstlisting}
 def sigmoid(z):
-	return 1.0/(1.0+np.exp(-z))
+    return 1.0/(1.0+np.exp(-z))
 \end{lstlisting}
 Note that when the input \inline{z} is a vector or Numpy array, Numpy automatically applies the function \inline{sigmoid} elementwise, that is, in vectorized form.
 
 We then add a \inline{feedforward} method to the \inline{Network} class, which, given an input a for the network, returns the corresponding output\footnote{It is assumed that the input \texttt{a} is an \texttt{(n, 1)} Numpy ndarray, not a \texttt{(n,)} vector. Here, \texttt{n} is the number of inputs to the network. If you try to use an \texttt{(n,)} vector as input you'll get strange results. Although using an \texttt{(n,)} vector appears the more natural choice, using an \texttt{(n, 1)} ndarray makes it particularly easy to modify the code to feedforward multiple inputs at once, and that is sometimes convenient.}. All the method does is applies Equation~(\ref{eq:22}) for each layer:
 \begin{lstlisting}
 def feedforward(self, a):
-	"""Return the output of the network if "a" is input."""
-	for b, w in zip(self.biases, self.weights):
-		a = sigmoid(np.dot(w, a)+b)	
-	return a
+    """Return the output of the network if "a" is input."""
+    for b, w in zip(self.biases, self.weights):
+        a = sigmoid(np.dot(w, a)+b) 
+    return a
 \end{lstlisting}
 Of course, the main thing we want our \inline{Network} objects to do is to learn. To that end we'll give them an \inline{SGD} method which implements stochastic gradient descent. Here's the code. It's a little mysterious in a few places, but I'll break it down below, after the listing.
 \begin{lstlisting}
 def SGD(self, training_data, epochs, mini_batch_size, eta, test_data=None):
-	"""Train the neural network using mini-batch stochastic gradient descent.  The "training_data" is a list of tuples "(x, y)" representing the training inputs and the desired outputs.  The other non-optional parameters are self-explanatory.  If "test_data" is provided then the network will be evaluated against the test data after each epoch, and partial progress printed out.  This is useful for tracking progress, but slows things down substantially."""
-	if test_data:
-		n_test = len(test_data)
-		n = len(training_data)
-	for j in xrange(epochs):
-		random.shuffle(training_data)
-		mini_batches = [training_data[k:k+mini_batch_size] for k in xrange(0, n, mini_batch_size)]
-		for mini_batch in mini_batches:
-			self.update_mini_batch(mini_batch, eta)
-	if test_data:
-		print "Epoch {0}: {1} / {2}".format(j, self.evaluate(test_data), n_test)
-	else:
-		print "Epoch {0} complete".format(j)
+    """Train the neural network using mini-batch stochastic gradient descent.  The "training_data" is a list of tuples "(x, y)" representing the training inputs and the desired outputs.  The other non-optional parameters are self-explanatory.  If "test_data" is provided then the network will be evaluated against the test data after each epoch, and partial progress printed out.  This is useful for tracking progress, but slows things down substantially."""
+    if test_data:
+        n_test = len(test_data)
+        n = len(training_data)
+    for j in xrange(epochs):
+        random.shuffle(training_data)
+        mini_batches = [training_data[k:k+mini_batch_size] for k in xrange(0, n, mini_batch_size)]
+        for mini_batch in mini_batches:
+            self.update_mini_batch(mini_batch, eta)
+    if test_data:
+        print "Epoch {0}: {1} / {2}".format(j, self.evaluate(test_data), n_test)
+    else:
+        print "Epoch {0} complete".format(j)
 \end{lstlisting}
 The \inline{training_data} is a list of tuples \inline{(x, y)} representing the training inputs and corresponding desired outputs. The variables \inline{epochs} and  \inline{mini_batch_size}  are what you'd expect -- the number of epochs to train for, and the size of the mini-batches to use when sampling. \inline{eta} is the learning rate, $\eta$. If the optional argument \inline{test_data} is supplied, then the program will evaluate the network after each epoch of training, and print out partial progress. This is useful for tracking progress, but slows things down substantially.
 
@@ -492,15 +498,15 @@ The code works as follows. In each epoch, it starts by randomly shuffling the tr
 
 \begin{lstlisting}
 def update_mini_batch(self, mini_batch, eta):
-	"""Update the network's weights and biases by applying gradient descent using backpropagation to a single mini batch. The "mini_batch" is a list of tuples "(x, y)", and "eta" is the learning rate."""
-	nabla_b = [np.zeros(b.shape) for b in self.biases]
-	nabla_w = [np.zeros(w.shape) for w in self.weights]
-	for x, y in mini_batch:
-		delta_nabla_b, delta_nabla_w = self.backprop(x, y)
-		nabla_b = [nb+dnb for nb, dnb in zip(nabla_b, delta_nabla_b)]
-		nabla_w = [nw+dnw for nw, dnw in zip(nabla_w, delta_nabla_w)]
-	self.weights = [w-(eta/len(mini_batch))*nw for w, nw in zip(self.weights, nabla_w)]
-	self.biases = [b-(eta/len(mini_batch))*nb for b, nb in zip(self.biases, nabla_b)]
+    """Update the network's weights and biases by applying gradient descent using backpropagation to a single mini batch. The "mini_batch" is a list of tuples "(x, y)", and "eta" is the learning rate."""
+    nabla_b = [np.zeros(b.shape) for b in self.biases]
+    nabla_w = [np.zeros(w.shape) for w in self.weights]
+    for x, y in mini_batch:
+        delta_nabla_b, delta_nabla_w = self.backprop(x, y)
+        nabla_b = [nb+dnb for nb, dnb in zip(nabla_b, delta_nabla_b)]
+        nabla_w = [nw+dnw for nw, dnw in zip(nabla_w, delta_nabla_w)]
+    self.weights = [w-(eta/len(mini_batch))*nw for w, nw in zip(self.weights, nabla_w)]
+    self.biases = [b-(eta/len(mini_batch))*nb for b, nb in zip(self.biases, nabla_b)]
 \end{lstlisting}
 Most of the work is done by the line
 \begin{lstlisting}
@@ -511,7 +517,8 @@ This invokes something called the \textit{backpropagation} algorithm, which is a
 I'm not going to show the code for \inline{self.backprop} right now. We'll study how backpropagation works in the next chapter, including the code for \inline{self.backprop}. For now, just assume that it behaves as claimed, returning the appropriate gradient for the cost associated to the training example x.
 
 Let's look at the full program, including the documentation strings, which I omitted above. Apart from \inline{self.backprop} the program is self-explanatory -- all the heavy lifting is done in \inline{self.SGD} and \inline{self.update_mini_batch}, which we've already discussed. The \inline{self.backprop} method makes use of a few extra functions to help in computing the gradient, namely \inline{sigmoid_prime}, which computes the derivative of the $\sigma$ function, and \inline{self.cost_derivative} , which I won't describe here. You can get the gist of these (and perhaps the details) just by looking at the code and documentation strings. We'll look at them in detail in the next chapter. Note that while the program appears lengthy, much of the code is documentation strings intended to make the code easy to understand. In fact, the program contains just 74 lines of non-whitespace, non-comment code. All the code may be found on GitHub \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/network.py}{here}.
-\begin{lstlisting}
+\nndlcodebar{src/network.py}
+\begin{lstlisting}[style=nndlfile]
 """
 network.py
 ~~~~~~~~~~
@@ -527,128 +534,128 @@ import random
 # Third-party libraries
 import numpy as np
 class Network(object):
-	def __init__(self, sizes):
-		"""The list ``sizes`` contains the number of neurons in the
-		respective layers of the network.  For example, if the list
-		was [2, 3, 1] then it would be a three-layer network, with the
-		first layer containing 2 neurons, the second layer 3 neurons,
-		and the third layer 1 neuron.  The biases and weights for the
-		network are initialized randomly, using a Gaussian
-		distribution with mean 0, and variance 1.  Note that the first
-		layer is assumed to be an input layer, and by convention we
-		won't set any biases for those neurons, since biases are only
-		ever used in computing the outputs from later layers."""
-		self.num_layers = len(sizes)
-		self.sizes = sizes
-		self.biases = [np.random.randn(y, 1) for y in sizes[1:]]
-		self.weights = [np.random.randn(y, x) for x, y in zip(sizes[:-1], sizes[1:])]
-	
-	def feedforward(self, a):
-		"""Return the output of the network if ``a`` is input."""
-		for b, w in zip(self.biases, self.weights):
-		a = sigmoid(np.dot(w, a)+b)
-		return a
-	
-	def SGD(self, training_data, epochs, mini_batch_size, eta, test_data=None):
-		"""Train the neural network using mini-batch stochastic
-		gradient descent.  The ``training_data`` is a list of tuples
-		``(x, y)`` representing the training inputs and the desired
-		outputs.  The other non-optional parameters are
-		self-explanatory.  If ``test_data`` is provided then the
-		network will be evaluated against the test data after each
-		epoch, and partial progress printed out.  This is useful for
-		tracking progress, but slows things down substantially."""
-		if test_data:
-			n_test = len(test_data)
-		n = len(training_data)
-		for j in xrange(epochs):
-			random.shuffle(training_data)
-			mini_batches = [
-				training_data[k:k+mini_batch_size]
-				for k in xrange(0, n, mini_batch_size)]
-			for mini_batch in mini_batches:
-				self.update_mini_batch(mini_batch, eta)
-			if test_data:
-				print "Epoch {0}: {1} / {2}".format(
-					j, self.evaluate(test_data), n_test)
-			else:
-				print "Epoch {0} complete".format(j)
-	
-	def update_mini_batch(self, mini_batch, eta):
-		"""Update the network's weights and biases by applying
-		gradient descent using backpropagation to a single mini batch.
-		The ``mini_batch`` is a list of tuples ``(x, y)``, and ``eta``
-		is the learning rate."""
-		nabla_b = [np.zeros(b.shape) for b in self.biases]
-		nabla_w = [np.zeros(w.shape) for w in self.weights]
-		for x, y in mini_batch:
-			delta_nabla_b, delta_nabla_w = self.backprop(x, y)
-			nabla_b = [nb+dnb for nb, dnb in zip(nabla_b, delta_nabla_b)]
-			nabla_w = [nw+dnw for nw, dnw in zip(nabla_w, delta_nabla_w)]
-		self.weights = [w-(eta/len(mini_batch))*nw
-						for w, nw in zip(self.weights, nabla_w)]
-		self.biases = [b-(eta/len(mini_batch))*nb
-						for b, nb in zip(self.biases, nabla_b)]
-		
-	def backprop(self, x, y):
-		"""Return a tuple ``(nabla_b, nabla_w)`` representing the
-		gradient for the cost function C_x.  ``nabla_b`` and
-		``nabla_w`` are layer-by-layer lists of numpy arrays, similar
-		to ``self.biases`` and ``self.weights``."""
-		nabla_b = [np.zeros(b.shape) for b in self.biases]
-		nabla_w = [np.zeros(w.shape) for w in self.weights]
-		# feedforward
-		activation = x
-		activations = [x] # list to store all the activations, layer by layer
-		zs = [] # list to store all the z vectors, layer by layer
-		for b, w in zip(self.biases, self.weights):
-			z = np.dot(w, activation)+b
-			zs.append(z)
-			activation = sigmoid(z)
-			activations.append(activation)
-		# backward pass
-		delta = self.cost_derivative(activations[-1], y) * sigmoid_prime(zs[-1])
-		nabla_b[-1] = delta
-		nabla_w[-1] = np.dot(delta, activations[-2].transpose())
-		# Note that the variable l in the loop below is used a little
-		# differently to the notation in Chapter 2 of the book.  Here,
-		# l = 1 means the last layer of neurons, l = 2 is the
-		# second-last layer, and so on.  It's a renumbering of the
-		# scheme in the book, used here to take advantage of the fact
-		# that Python can use negative indices in lists.
-		for l in xrange(2, self.num_layers):
-			z = zs[-l]
-			sp = sigmoid_prime(z)
-			delta = np.dot(self.weights[-l+1].transpose(), delta) * sp
-			nabla_b[-l] = delta
-			nabla_w[-l] = np.dot(delta, activations[-l-1].transpose())
-		return (nabla_b, nabla_w)
-	
-	def evaluate(self, test_data):
-		"""Return the number of test inputs for which the neural
-		network outputs the correct result. Note that the neural
-		network's output is assumed to be the index of whichever
-		neuron in the final layer has the highest activation."""
-		test_results = [(np.argmax(self.feedforward(x)), y)
-							for (x, y) in test_data]
-		return sum(int(x == y) for (x, y) in test_results)
-	
-	def cost_derivative(self, output_activations, y):
-		"""Return the vector of partial derivatives \partial C_x /
-		\partial a for the output activations."""
-		return (output_activations-y)
-	
-	#### Miscellaneous functions
-	def sigmoid(z):
-		"""The sigmoid function."""
-		return 1.0/(1.0+np.exp(-z))
-		
-	def sigmoid_prime(z):
-		"""Derivative of the sigmoid function."""
-		return sigmoid(z)*(1-sigmoid(z))
+    def __init__(self, sizes):
+        """The list ``sizes`` contains the number of neurons in the
+        respective layers of the network.  For example, if the list
+        was [2, 3, 1] then it would be a three-layer network, with the
+        first layer containing 2 neurons, the second layer 3 neurons,
+        and the third layer 1 neuron.  The biases and weights for the
+        network are initialized randomly, using a Gaussian
+        distribution with mean 0, and variance 1.  Note that the first
+        layer is assumed to be an input layer, and by convention we
+        won't set any biases for those neurons, since biases are only
+        ever used in computing the outputs from later layers."""
+        self.num_layers = len(sizes)
+        self.sizes = sizes
+        self.biases = [np.random.randn(y, 1) for y in sizes[1:]]
+        self.weights = [np.random.randn(y, x) for x, y in zip(sizes[:-1], sizes[1:])]
+    
+    def feedforward(self, a):
+        """Return the output of the network if ``a`` is input."""
+        for b, w in zip(self.biases, self.weights):
+        a = sigmoid(np.dot(w, a)+b)
+        return a
+    
+    def SGD(self, training_data, epochs, mini_batch_size, eta, test_data=None):
+        """Train the neural network using mini-batch stochastic
+        gradient descent.  The ``training_data`` is a list of tuples
+        ``(x, y)`` representing the training inputs and the desired
+        outputs.  The other non-optional parameters are
+        self-explanatory.  If ``test_data`` is provided then the
+        network will be evaluated against the test data after each
+        epoch, and partial progress printed out.  This is useful for
+        tracking progress, but slows things down substantially."""
+        if test_data:
+            n_test = len(test_data)
+        n = len(training_data)
+        for j in xrange(epochs):
+            random.shuffle(training_data)
+            mini_batches = [
+                training_data[k:k+mini_batch_size]
+                for k in xrange(0, n, mini_batch_size)]
+            for mini_batch in mini_batches:
+                self.update_mini_batch(mini_batch, eta)
+            if test_data:
+                print "Epoch {0}: {1} / {2}".format(
+                    j, self.evaluate(test_data), n_test)
+            else:
+                print "Epoch {0} complete".format(j)
+    
+    def update_mini_batch(self, mini_batch, eta):
+        """Update the network's weights and biases by applying
+        gradient descent using backpropagation to a single mini batch.
+        The ``mini_batch`` is a list of tuples ``(x, y)``, and ``eta``
+        is the learning rate."""
+        nabla_b = [np.zeros(b.shape) for b in self.biases]
+        nabla_w = [np.zeros(w.shape) for w in self.weights]
+        for x, y in mini_batch:
+            delta_nabla_b, delta_nabla_w = self.backprop(x, y)
+            nabla_b = [nb+dnb for nb, dnb in zip(nabla_b, delta_nabla_b)]
+            nabla_w = [nw+dnw for nw, dnw in zip(nabla_w, delta_nabla_w)]
+        self.weights = [w-(eta/len(mini_batch))*nw
+                        for w, nw in zip(self.weights, nabla_w)]
+        self.biases = [b-(eta/len(mini_batch))*nb
+                        for b, nb in zip(self.biases, nabla_b)]
+        
+    def backprop(self, x, y):
+        """Return a tuple ``(nabla_b, nabla_w)`` representing the
+        gradient for the cost function C_x.  ``nabla_b`` and
+        ``nabla_w`` are layer-by-layer lists of numpy arrays, similar
+        to ``self.biases`` and ``self.weights``."""
+        nabla_b = [np.zeros(b.shape) for b in self.biases]
+        nabla_w = [np.zeros(w.shape) for w in self.weights]
+        # feedforward
+        activation = x
+        activations = [x] # list to store all the activations, layer by layer
+        zs = [] # list to store all the z vectors, layer by layer
+        for b, w in zip(self.biases, self.weights):
+            z = np.dot(w, activation)+b
+            zs.append(z)
+            activation = sigmoid(z)
+            activations.append(activation)
+        # backward pass
+        delta = self.cost_derivative(activations[-1], y) * sigmoid_prime(zs[-1])
+        nabla_b[-1] = delta
+        nabla_w[-1] = np.dot(delta, activations[-2].transpose())
+        # Note that the variable l in the loop below is used a little
+        # differently to the notation in Chapter 2 of the book.  Here,
+        # l = 1 means the last layer of neurons, l = 2 is the
+        # second-last layer, and so on.  It's a renumbering of the
+        # scheme in the book, used here to take advantage of the fact
+        # that Python can use negative indices in lists.
+        for l in xrange(2, self.num_layers):
+            z = zs[-l]
+            sp = sigmoid_prime(z)
+            delta = np.dot(self.weights[-l+1].transpose(), delta) * sp
+            nabla_b[-l] = delta
+            nabla_w[-l] = np.dot(delta, activations[-l-1].transpose())
+        return (nabla_b, nabla_w)
+    
+    def evaluate(self, test_data):
+        """Return the number of test inputs for which the neural
+        network outputs the correct result. Note that the neural
+        network's output is assumed to be the index of whichever
+        neuron in the final layer has the highest activation."""
+        test_results = [(np.argmax(self.feedforward(x)), y)
+                            for (x, y) in test_data]
+        return sum(int(x == y) for (x, y) in test_results)
+    
+    def cost_derivative(self, output_activations, y):
+        """Return the vector of partial derivatives \partial C_x /
+        \partial a for the output activations."""
+        return (output_activations-y)
+    
+    #### Miscellaneous functions
+    def sigmoid(z):
+        """The sigmoid function."""
+        return 1.0/(1.0+np.exp(-z))
+        
+    def sigmoid_prime(z):
+        """Derivative of the sigmoid function."""
+        return sigmoid(z)*(1-sigmoid(z))
 \end{lstlisting}
 How well does the program recognize handwritten digits? Well, let's start by loading in the MNIST data. I'll do this using a little helper program, \inline{mnist_loader.py}, to be described below. We execute the following commands in a Python shell,
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> import mnist_loader
 >>> training_data, validation_data, test_data = mnist_loader.load_data_wrapper()
 \end{lstlisting}
@@ -657,13 +664,13 @@ Of course, this could also be done in a separate Python program, but if you're f
 After loading the MNIST data, we'll set up a Network with 30 hidden neurons. We do this after importing the Python program listed above, which is named network,
 
 %
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> import network
 >>> net = network.Network([784, 30, 10])
 \end{lstlisting}
 Finally, we'll use stochastic gradient descent to learn from the MNIST \inline{training_data} over 30 epochs, with a mini-batch size of 10, and a learning rate of $\eta=3.0$,
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net.SGD(training_data, 30, 10, 3.0, test_data=test_data)
 \end{lstlisting}
 Note that if you're running the code as you read along, it will take some time to execute -- for a typical machine (as of 2015) it will likely take a few minutes to run. I suggest you set things running, continue to read, and periodically check the output from the code. If you're in a rush you can speed things up by decreasing the number of epochs, by decreasing the number of hidden neurons, or by using only part of the training data. Note that production code would be much, much faster: these Python scripts are intended to help you understand how neural nets work, not to be high-performance code! And, of course, once we've trained a network it can be run very quickly indeed, on almost any computing platform. For example, once we've learned a good set of weights and biases for a network, it can easily be ported to run in Javascript in a web browser, or as a native app on a mobile device. In any case, here is a partial transcript of the output of one training run of the neural network. The transcript shows the number of test images correctly recognized by the neural network after each epoch of training. As you can see, after just a single epoch this has reached 9,129 out of 10,000, and the number continues to grow,
@@ -679,14 +686,14 @@ Epoch 29: 9534 / 10000
 That is, the trained network gives us a classification rate of about 95 percent -- 95.42 percent at its peak (``Epoch 28'')! That's quite encouraging as a first attempt. I should warn you, however, that if you run the code then your results are not necessarily going to be quite the same as mine, since we'll be initializing our network using (different) random weights and biases. To generate results in this chapter I've taken best-of-three runs.
 
 Let's rerun the above experiment, changing the number of hidden neurons to 100. As was the case earlier, if you're running the code as you read along, you should be warned that it takes quite a while to execute (on my machine this experiment takes tens of seconds for each training epoch), so it's wise to continue reading in parallel while the code executes.
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = network.Network([784, 100, 10])
 >>> net.SGD(training_data, 30, 10, 3.0, test_data=test_data)
 \end{lstlisting}
 Sure enough, this improves the results to 96.59 percent. At least in this case, using more hidden neurons helps us get better results\footnote{Reader feedback indicates quite some variation in results for this experiment, and some training runs give results quite a bit worse. Using the techniques introduced in chapter 3 will greatly reduce the variation in performance across different training runs for our networks.}.
 
 Of course, to obtain these accuracies I had to make specific choices for the number of epochs of training, the mini-batch size, and the learning rate, $\eta$. As I mentioned above, these are known as hyper-parameters for our neural network, in order to distinguish them from the parameters (weights and biases) learnt by our learning algorithm. If we choose our hyper-parameters poorly, we can get bad results. Suppose, for example, that we'd chosen the learning rate to be $\eta=0.001$,
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = network.Network([784, 100, 10])
 >>> net.SGD(training_data, 30, 10, 0.001, test_data=test_data)
 \end{lstlisting}
@@ -702,7 +709,7 @@ Epoch 29: 2142 / 10000
 \end{lstlisting}
 However, you can see that the performance of the network is getting slowly better over time. That suggests increasing the learning rate, say to $\eta =0.01$. If we do that, we get better results, which suggests increasing the learning rate again. (If making a change improves things, try doing more!) If we do that several times over, we'll end up with a learning rate of something like $\eta=1.0$ (and perhaps fine tune to 3.0), which is close to our earlier experiments. So even though we initially made a poor choice of hyper-parameters, we at least got enough information to help us improve our choice of hyper-parameters.
 In general, debugging a neural network can be challenging. This is especially true when the initial choice of hyper-parameters produces results no better than random noise. Suppose we try the successful 30 hidden neuron network architecture from earlier, but with the learning rate changed to $\eta=100.0$:
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = network.Network([784, 30, 10])
 >>> net.SGD(training_data, 30, 10, 100.0, test_data=test_data)
 \end{lstlisting}
@@ -727,7 +734,8 @@ The lesson to take away from this is that debugging a neural network is not triv
 \end{exercize}
 Earlier, I skipped over the details of how the MNIST data is loaded. It's pretty straightforward. For completeness, here's the code. The data structures used to store the MNIST data are described in the documentation strings -- it's straightforward stuff, tuples and lists of Numpy ndarray objects (think of them as vectors if you're not familiar with ndarrays):
 
-\begin{lstlisting}
+\nndlcodebar{src/mnist_loader.py}
+\begin{lstlisting}[style=nndlfile]
 """
 mnist_loader
 ~~~~~~~~~~~~
@@ -747,63 +755,63 @@ import gzip
 import numpy as np
 
 def load_data():
-	"""Return the MNIST data as a tuple containing the training data, the validation data, and the test data.
-	
-	The ``training_data`` is returned as a tuple with two entries. The first entry contains the actual training images.  This is a
-	numpy ndarray with 50,000 entries.  Each entry is, in turn, a numpy ndarray with 784 values, representing the 28 * 28 = 784
-	pixels in a single MNIST image. 
-	
-	The second entry in the ``training_data`` tuple is a numpy ndarray 	containing 50,000 entries.  Those entries are just the digit
-	values (0...9) for the corresponding images contained in the first 	entry of the tuple.
-	
-	The ``validation_data`` and ``test_data`` are similar, except 	each contains only 10,000 images.
-	
-	This is a nice data format, but for use in neural networks it's helpful to modify the format of the ``training_data`` a little.
-	That's done in the wrapper function ``load_data_wrapper()``, see below.
-	"""
-	f = gzip.open('../data/mnist.pkl.gz', 'rb')
-	training_data, validation_data, test_data = cPickle.load(f)
-	f.close()
-	return (training_data, validation_data, test_data)
+    """Return the MNIST data as a tuple containing the training data, the validation data, and the test data.
+    
+    The ``training_data`` is returned as a tuple with two entries. The first entry contains the actual training images.  This is a
+    numpy ndarray with 50,000 entries.  Each entry is, in turn, a numpy ndarray with 784 values, representing the 28 * 28 = 784
+    pixels in a single MNIST image. 
+    
+    The second entry in the ``training_data`` tuple is a numpy ndarray  containing 50,000 entries.  Those entries are just the digit
+    values (0...9) for the corresponding images contained in the first  entry of the tuple.
+    
+    The ``validation_data`` and ``test_data`` are similar, except   each contains only 10,000 images.
+    
+    This is a nice data format, but for use in neural networks it's helpful to modify the format of the ``training_data`` a little.
+    That's done in the wrapper function ``load_data_wrapper()``, see below.
+    """
+    f = gzip.open('../data/mnist.pkl.gz', 'rb')
+    training_data, validation_data, test_data = cPickle.load(f)
+    f.close()
+    return (training_data, validation_data, test_data)
 
 def load_data_wrapper():
-	"""Return a tuple containing ``(training_data, validation_data,
-	test_data)``. Based on ``load_data``, but the format is more
-	convenient for use in our implementation of neural networks.
-	
-	In particular, ``training_data`` is a list containing 50,000
-	2-tuples ``(x, y)``.  ``x`` is a 784-dimensional numpy.ndarray
-	containing the input image.  ``y`` is a 10-dimensional
-	numpy.ndarray representing the unit vector corresponding to the
-	correct digit for ``x``.
-	
-	``validation_data`` and ``test_data`` are lists containing 10,000
-	2-tuples ``(x, y)``.  In each case, ``x`` is a 784-dimensional
-	numpy.ndarry containing the input image, and ``y`` is the
-	corresponding classification, i.e., the digit values (integers)
-	corresponding to ``x``.
-	Obviously, this means we're using slightly different formats for
-	the training data and the validation / test data.  These formats
-	turn out to be the most convenient for use in our neural network
-	code."""
-	tr_d, va_d, te_d = load_data()
-	training_inputs = [np.reshape(x, (784, 1)) for x in tr_d[0]]
-	training_results = [vectorized_result(y) for y in tr_d[1]]
-	training_data = zip(training_inputs, training_results)
-	validation_inputs = [np.reshape(x, (784, 1)) for x in va_d[0]]
-	validation_data = zip(validation_inputs, va_d[1])
-	test_inputs = [np.reshape(x, (784, 1)) for x in te_d[0]]
-	test_data = zip(test_inputs, te_d[1])
-	return (training_data, validation_data, test_data)
+    """Return a tuple containing ``(training_data, validation_data,
+    test_data)``. Based on ``load_data``, but the format is more
+    convenient for use in our implementation of neural networks.
+    
+    In particular, ``training_data`` is a list containing 50,000
+    2-tuples ``(x, y)``.  ``x`` is a 784-dimensional numpy.ndarray
+    containing the input image.  ``y`` is a 10-dimensional
+    numpy.ndarray representing the unit vector corresponding to the
+    correct digit for ``x``.
+    
+    ``validation_data`` and ``test_data`` are lists containing 10,000
+    2-tuples ``(x, y)``.  In each case, ``x`` is a 784-dimensional
+    numpy.ndarry containing the input image, and ``y`` is the
+    corresponding classification, i.e., the digit values (integers)
+    corresponding to ``x``.
+    Obviously, this means we're using slightly different formats for
+    the training data and the validation / test data.  These formats
+    turn out to be the most convenient for use in our neural network
+    code."""
+    tr_d, va_d, te_d = load_data()
+    training_inputs = [np.reshape(x, (784, 1)) for x in tr_d[0]]
+    training_results = [vectorized_result(y) for y in tr_d[1]]
+    training_data = zip(training_inputs, training_results)
+    validation_inputs = [np.reshape(x, (784, 1)) for x in va_d[0]]
+    validation_data = zip(validation_inputs, va_d[1])
+    test_inputs = [np.reshape(x, (784, 1)) for x in te_d[0]]
+    test_data = zip(test_inputs, te_d[1])
+    return (training_data, validation_data, test_data)
 
 def vectorized_result(j):
-	"""Return a 10-dimensional unit vector with a 1.0 in the jth
-	position and zeroes elsewhere.  This is used to convert a digit
-	(0...9) into a corresponding desired output from the neural
-	network."""
-	e = np.zeros((10, 1))
-	e[j] = 1.0
-	return e
+    """Return a 10-dimensional unit vector with a 1.0 in the jth
+    position and zeroes elsewhere.  This is used to convert a digit
+    (0...9) into a corresponding desired output from the neural
+    network."""
+    e = np.zeros((10, 1))
+    e[j] = 1.0
+    return e
 \end{lstlisting}
 I said above that our program gets pretty good results. What does that mean? Good compared to what? It's informative to have some simple (non-neural-network) baseline tests to compare against, to understand what it means to perform well. The simplest baseline of all, of course, is to randomly guess the digit. That'll be right about ten percent of the time. We're doing much better than that!
 
@@ -829,7 +837,7 @@ I trust you'll agree that those are tough to classify! With images like these in
 \begin{center}
 sophisticated algorithm $\le$ simple learning algorithm + good training data.
 \end{center}
-\section{Toward deep learning}
+\section{Toward deep learning}\index{deep neural network}
 \label{sec:1.8}
 While our neural network gives impressive performance, that performance is somewhat mysterious. The weights and biases in the network were discovered automatically. And that means we don't immediately have an explanation of how the network does what it does. Can we find some way to understand the principles by which our network is classifying handwritten digits? And, given such principles, can we do better?
 

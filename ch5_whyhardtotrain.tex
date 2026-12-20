@@ -37,34 +37,34 @@ As we delve into the problem more deeply, we'll learn that the opposite phenomen
 
 This all sounds like bad news. But by delving into these difficulties, we can begin to gain insight into what's required to train deep networks effectively. And so these investigations are good preparation for the next chapter, where we'll use deep learning to attack image recognition problems.
 
-\section{The vanishing gradient problem}
+\section{The vanishing gradient problem}\index{vanishing gradient problem}
 So, what goes wrong when we try to train a deep network?
 
 To answer that question, let's first revisit the case of a network with just a single hidden layer. As per usual, we'll use the MNIST digit classification problem as our playground for learning and experimentation\footnote{I introduced the MNIST problem and data \hyperref[sec:1.5]{here} and \hyperref[sec:1.7]{here}.}.
 
 If you wish, you can follow along by training networks on your computer. It is also, of course, fine to just read along. If you do wish to follow live, then you'll need Python 2.7, Numpy, and a copy of the code, which you can get by cloning the relevant repository from the command line:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlshell]
 git clone https://github.com/mnielsen/neural-networks-and-deep-learning.git
 \end{lstlisting}
 If you don't use git then you can download the data and code \href{https://github.com/mnielsen/neural-networks-and-deep-learning/archive/master.zip}{here}. You'll need to change into the \inline{src} subdirectory.
 Then, from a Python shell we load the MNIST data:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> import mnist_loader
 >>> training_data, validation_data, test_data = \
 ... mnist_loader.load_data_wrapper()
 \end{lstlisting}
 We set up our network:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> import network2
 >>> net = network2.Network([784, 30, 10])
 \end{lstlisting}
 This network has 784 neurons in the input layer, corresponding to the $28\times28=784$ pixels in the input image. We use 30 hidden neurons, as well as 10 output neurons, corresponding to the 10 possible classifications for the MNIST digits (`0', `1', `2',..., `9').
 
 Let's try training our network for 30 complete epochs, using mini-batches of 10 training examples at a time, a learning rate $\eta=0.1$, and regularization parameter $\lambda=5.0$. As we train we'll monitor the classification accuracy on the \inline{validation_data}\footnote{Note that the network is likely to take some minutes to train, depending on the speed of your machine. So if you're running the code you may wish to continue reading and return later, not wait for the code to finish executing.}:
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net.SGD(training_data, 30, 10, 0.1, lmbda=5.0, 
 ... evaluation_data=validation_data, monitor_evaluation_accuracy=True)
 \end{lstlisting}
@@ -72,21 +72,21 @@ We get a classification accuracy of 96.48 percent (or thereabouts -- it'll vary 
 
 Now, let's add another hidden layer, also with 30 neurons in it, and try training with the same hyper-parameters:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = network2.Network([784, 30, 30, 10])
 >>> net.SGD(training_data, 30, 10, 0.1, lmbda=5.0, 
 ... evaluation_data=validation_data, monitor_evaluation_accuracy=True)
 \end{lstlisting}
 This gives an improved classification accuracy, 96.90 percent. That's encouraging: a little more depth is helping. Let's add another 30-neuron hidden layer:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = network2.Network([784, 30, 30, 30, 10])
 >>> net.SGD(training_data, 30, 10, 0.1, lmbda=5.0, 
 ... evaluation_data=validation_data, monitor_evaluation_accuracy=True)
 \end{lstlisting}
 That doesn't help at all. In fact, the result drops back down to 96.57 percent, close to our original shallow network. And suppose we insert one further hidden layer:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = network2.Network([784, 30, 30, 30, 30, 10])
 >>> net.SGD(training_data, 30, 10, 0.1, lmbda=5.0, 
 ... evaluation_data=validation_data, monitor_evaluation_accuracy=True)
@@ -131,7 +131,7 @@ Again, early hidden layers learn much more slowly than later hidden layers. In t
 
 We have here an important observation: in at least some deep neural networks, the gradient tends to get smaller as we move backward through the hidden layers. This means that neurons in the earlier layers learn much more slowly than neurons in later layers. And while we've seen this in just a single network, there are fundamental reasons why this happens in many neural networks. The phenomenon is known as the vanishing gradient problem\footnote{See \href{http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.24.7321}{Gradient flow in recurrent nets: the difficulty of learning long-term dependencies}, by Sepp Hochreiter, Yoshua Bengio, Paolo Frasconi, and J\"urgen Schmidhuber (2001). This paper studied recurrent neural nets, but the essential phenomenon is the same as in the feedforward networks we are studying. See also Sepp Hochreiter's earlier Diploma Thesis, \href{http://www.idsia.ch/~juergen/SeppHochreiter1991ThesisAdvisorSchmidhuber.pdf}{Untersuchungen zu dynamischen neuronalen Netzen} (1991, in German).}.
 
-Why does the vanishing gradient problem occur? Are there ways we can avoid it? And how should we deal with it in training deep neural networks? In fact, we'll learn shortly that it's not inevitable, although the alternative is not very attractive, either: sometimes the gradient gets much larger in earlier layers! This is the exploding gradient problem, and it's not much better news than the vanishing gradient problem. More generally, it turns out that the gradient in deep neural networks is unstable, tending to either explode or vanish in earlier layers. This instability is a fundamental problem for gradient-based learning in deep neural networks. It's something we need to understand, and, if possible, take steps to address.
+Why does the vanishing gradient problem occur? Are there ways we can avoid it? And how should we deal with it in training deep neural networks? In fact, we'll learn shortly that it's not inevitable, although the alternative is not very attractive, either: sometimes the gradient gets much larger in earlier layers! This is the exploding gradient problem\index{exploding gradient problem}, and it's not much better news than the vanishing gradient problem. More generally, it turns out that the gradient in deep neural networks is unstable, tending to either explode or vanish in earlier layers. This instability is a fundamental problem for gradient-based learning in deep neural networks. It's something we need to understand, and, if possible, take steps to address.
 
 One response to vanishing (or unstable) gradients is to wonder if they're really such a problem. Momentarily stepping away from neural nets, imagine we were trying to numerically minimize a function $f(x)$ of a single variable. Wouldn't it be good news if the derivative $f'(x)$ was small? Wouldn't that mean we were already near an extremum? In a similar way, might the small gradient in early layers of a deep network mean that we don't need to do much adjustment of the weights and biases?
 
@@ -184,9 +184,11 @@ Dividing by $\Delta b_1$ we do indeed get the desired expression for the gradien
 \end{equation}
 
 \textbf{Why the vanishing gradient problem occurs:} To understand why the vanishing gradient problem occurs, let's explicitly write out the entire expression for the gradient:
+\begin{keyeq}
 \begin{equation}
 \frac{\partial C}{\partial b_1} = \sigma'(z_1) \, w_2 \sigma'(z_2) \,w_3 \sigma'(z_3) \, w_4 \sigma'(z_4) \, \frac{\partial C}{\partial a_4}.\tag{122}\label{eq:122}
 \end{equation}
+\end{keyeq}
 Excepting the very last term, this expression is a product of terms of the form $w_j\sigma'(z_j)$. To understand how each of those terms behave, let's look at a plot of the function $\sigma'$:
 \begin{center} 
 \begin{tikzpicture}
@@ -210,7 +212,7 @@ Of course, this is an informal argument, not a rigorous proof that the vanishing
 
 There are two steps to getting an exploding gradient. First, we choose all the weights in the network to be large, say $w_1=w_2=w_3=w_4=100$. Second, we'll choose the biases so that the $\sigma'(z_j)$ terms are not too small. That's actually pretty easy to do: all we need do is choose the biases to ensure that the weighted input to each neuron is $z_j=0$ (and so $\sigma'(z_j)=1/4$). So, for instance, we want $z_1=w_1a_0+b_1=0$. We can achieve this by setting $b_1=-100\times a_0$. We can use the same idea to select the other biases. When we do this, we see that all the terms $w_j\sigma'(z_j)$ are equal to $100\times1/4=25$. With these choices we get an exploding gradient.
 
-\textbf{The unstable gradient problem:} The fundamental problem here isn't so much the vanishing gradient problem or the exploding gradient problem. It's that the gradient in early layers is the product of terms from all the later layers. When there are many layers, that's an intrinsically unstable situation. The only way all layers can learn at close to the same speed is if all those products of terms come close to balancing out. Without some mechanism or underlying reason for that balancing to occur, it's highly unlikely to happen simply by chance. In short, the real problem here is that neural networks suffer from an \textit{unstable gradient problem}. As a result, if we use standard gradient-based learning techniques, different layers in the network will tend to learn at wildly different speeds.
+\textbf{The unstable gradient problem\index{unstable gradient problem}:} The fundamental problem here isn't so much the vanishing gradient problem or the exploding gradient problem. It's that the gradient in early layers is the product of terms from all the later layers. When there are many layers, that's an intrinsically unstable situation. The only way all layers can learn at close to the same speed is if all those products of terms come close to balancing out. Without some mechanism or underlying reason for that balancing to occur, it's highly unlikely to happen simply by chance. In short, the real problem here is that neural networks suffer from an \textit{unstable gradient problem}. As a result, if we use standard gradient-based learning techniques, different layers in the network will tend to learn at wildly different speeds.
 
 \begin{exercize}{Exercise}
 \item In our discussion of the vanishing gradient problem, we made use of the fact that $|\sigma'(z)|<1/4$. Suppose we used a different activation function, one whose derivative could be much larger. Would that help us avoid the unstable gradient problem?

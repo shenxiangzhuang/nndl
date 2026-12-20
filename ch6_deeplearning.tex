@@ -19,7 +19,7 @@ The chapter builds on the earlier chapters in the book, making use of and integr
 
 It's worth noting what the chapter is not. It's not a tutorial on the latest and greatest neural networks libraries. Nor are we going to be training deep networks with dozens of layers to solve problems at the very leading edge. Rather, the focus is on understanding some of the core principles behind deep neural networks, and applying them in the simple, easy-to-understand context of the MNIST problem. Put another way: the chapter is not going to bring you right up to the frontier. Rather, the intent of this and earlier chapters is to focus on fundamentals, and so to prepare you to understand a wide range of current work.
 
-\section{Introducing convolutional networks}
+\section{Introducing convolutional networks}\index{convolutional neural network (CNN)}
 \label{subseq:cnn}
 In earlier chapters, we taught our neural networks to do a pretty good job recognizing images of handwritten digits:
 \begin{center}
@@ -33,7 +33,7 @@ In particular, for each pixel in the input image, we encoded the pixel's intensi
 
 Our earlier networks work pretty well: we've obtained a classification accuracy better than 98 percent, using training and test data from the MNIST handwritten digit data set. But upon reflection, it's strange to use networks with fully-connected layers to classify images. The reason is that such a network architecture does not take into account the spatial structure of the images. For instance, it treats input pixels which are far apart and close together on exactly the same footing. Such concepts of spatial structure must instead be inferred from the training data. But what if, instead of starting with a network architecture which is tabula rasa, we used an architecture which tries to take advantage of the spatial structure? In this section I describe convolutional neural networks\footnote{The origins of convolutional neural networks go back to the 1970s. But the seminal paper establishing the modern subject of convolutional networks was a 1998 paper, \href{http://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf}{Gradient-based learning applied to document recognition}, by Yann LeCun, L\'eon Bottou, Yoshua Bengio, and Patrick Haffner. LeCun has since made an interesting \href{https://www.facebook.com/yann.lecun/posts/10152348155137143}{remark} on the terminology for convolutional nets: ``The [biological] neural inspiration in models like convolutional nets is very tenuous. That's why I call them `convolutional nets' not `convolutional neural nets', and why we call the nodes `units' and not `neurons' ''. Despite this remark, convolutional nets use many of the same ideas as the neural networks we've studied up to now: ideas such as backpropagation, gradient descent, regularization, non-linear activation functions, and so on. And so we will follow common practice, and consider them a type of neural network. I will use the terms ``convolutional neural network'' and ``convolutional net(work)'' interchangeably. I will also use the terms ``[artificial] neuron'' and ``unit'' interchangeably.}. These networks use a special architecture which is particularly well-adapted to classify images. Using this architecture makes convolutional networks fast to train. This, in turn, helps us train deep, many-layer networks, which are very good at classifying images. Today, deep convolutional networks or some close variant are used in most neural networks for image recognition.
 
-Convolutional neural networks use three basic ideas: \textit{local receptive fields}, \textit{shared weights}, and \textit{pooling}. Let's look at each of these ideas in turn.
+Convolutional neural networks use three basic ideas: \textit{local receptive fields\index{local receptive field}}, \textit{shared weights\index{shared weights and biases}}, and \textit{pooling}. Let's look at each of these ideas in turn.
 
 \textbf{Local receptive fields:} In the fully-connected layers shown earlier, the inputs were depicted as a vertical line of neurons. In a convolutional net, it'll help to think instead of the inputs as a $28\times28$ square of neurons, whose values correspond to the $28\times28$ pixel intensities we're using as inputs:
 \begin{center}
@@ -60,21 +60,23 @@ And so on, building up the first hidden layer. Note that if we have a $28\times2
 I've shown the local receptive field being moved by one pixel at a time. In fact, sometimes a different stride length is used. For instance, we might move the local receptive field 2 pixels to the right (or down), in which case we'd say a stride length of 2 is used. In this chapter we'll mostly stick with stride length 1, but it's worth knowing that people sometimes experiment with different stride lengths\footnote{As was done in earlier chapters, if we're interested in trying different stride lengths then we can use validation data to pick out the stride length which gives the best performance. For more details, see the earlier discussion of how to choose hyper-parameters in a neural network. The same approach may also be used to choose the size of the local receptive field -- there is, of course, nothing special about using a $5\times5$ local receptive field. In general, larger local receptive fields tend to be helpful when the input images are significantly larger than the $28\times28$ pixel MNIST images.}.
 
 \textbf{Shared weights and biases:} I've said that each hidden neuron has a bias and $5\times5$ weights connected to its local receptive field. What I did not yet mention is that we're going to use the same weights and bias for each of the $24\times24$ hidden neurons. In other words, for the $j,k$-th hidden neuron, the output is:
+\begin{keyeq}
 \begin{equation} 
 \sigma\left(b + \sum_{l=0}^4 \sum_{m=0}^4  w_{l,m} a_{j+l, k+m} \right).\tag{125}\label{eq:125}
 \end{equation}
+\end{keyeq}
 Here, $\sigma$ is the neural activation function -- perhaps the sigmoid function we used in earlier chapters. $b$ is the shared value for the bias. $w_{l,m}$ is a $5\times5$ array of shared weights. And, finally, we use $a_{x,y}$ to denote the input activation at position $x,y$.
 
 This means that all the neurons in the first hidden layer detect exactly the same feature\footnote{I haven't precisely defined the notion of a feature. Informally, think of the feature detected by a hidden neuron as the kind of input pattern that will cause the neuron to activate: it might be an edge in the image, for instance, or maybe some other type of shape.}, just at different locations in the input image. To see why this makes sense, suppose the weights and bias are such that the hidden neuron can pick out, say, a vertical edge in a particular local receptive field. That ability is also likely to be useful at other places in the image. And so it is useful to apply the same feature detector everywhere in the image. To put it in slightly more abstract terms, convolutional networks are well adapted to the translation invariance of images: move a picture of a cat (say) a little ways, and it's still an image of a cat\footnote{In fact, for the MNIST digit classification problem we've been studying, the images are centered and size-normalized. So MNIST has less translation invariance than images found ``in the wild'', so to speak. Still, features like edges and corners are likely to be useful across much of the input space.}.
 
-For this reason, we sometimes call the map from the input layer to the hidden layer a \textit{feature map}. We call the weights defining the feature map the \textit{shared weights}. And we call the bias defining the feature map in this way the \textit{shared bias}. The shared weights and bias are often said to define a \textit{kernel} or \textit{filter}. In the literature, people sometimes use these terms in slightly different ways, and for that reason I'm not going to be more precise; rather, in a moment, we'll look at some concrete examples.
+For this reason, we sometimes call the map from the input layer to the hidden layer a \textit{feature map\index{feature map}}. We call the weights defining the feature map the \textit{shared weights}. And we call the bias defining the feature map in this way the \textit{shared bias}. The shared weights and bias are often said to define a \textit{kernel} or \textit{filter}. In the literature, people sometimes use these terms in slightly different ways, and for that reason I'm not going to be more precise; rather, in a moment, we'll look at some concrete examples.
 
 The network structure I've described so far can detect just a single kind of localized feature. To do image recognition we'll need more than one feature map. And so a complete convolutional layer consists of several different feature maps:
 \begin{center}
 	\resizebox{0.78\linewidth}{!}{\input{figures/tikz/ch6/tikz46.tex}}
 \end{center}
 In the example shown, there are 3 feature maps. Each feature map is defined by a set of $5\times5$ shared weights, and a single shared bias. The result is that the network can detect 3 different kinds of features, with each feature being detectable across the entire image.
-I've shown just 3 feature maps, to keep the diagram above simple. However, in practice convolutional networks may use more (and perhaps many more) feature maps. One of the early convolutional networks, LeNet-5, used 6 feature maps, each associated to a $5\times5$ local receptive field, to recognize MNIST digits. So the example illustrated above is actually pretty close to LeNet-5. In the examples we develop later in the chapter we'll use convolutional layers with 20 and 40 feature maps. Let's take a quick peek at some of the features which are learned\footnote{The feature maps illustrated come from the final convolutional network we train, see later.}:
+I've shown just 3 feature maps, to keep the diagram above simple. However, in practice convolutional networks may use more (and perhaps many more) feature maps. One of the early convolutional networks, LeNet-5\index{LeNet-5}, used 6 feature maps, each associated to a $5\times5$ local receptive field, to recognize MNIST digits. So the example illustrated above is actually pretty close to LeNet-5. In the examples we develop later in the chapter we'll use convolutional layers with 20 and 40 feature maps. Let's take a quick peek at some of the features which are learned\footnote{The feature maps illustrated come from the final convolutional network we train, see later.}:
 \begin{center}
 	\nndlbitmap[width=0.64\linewidth]{figures/ch6/net_full_layer_0.png}
 \end{center}
@@ -90,7 +92,7 @@ Incidentally, the name convolutional comes from the fact that the operation in E
 
 \textbf{Pooling layers:} In addition to the convolutional layers just described, convolutional neural networks also contain pooling layers. Pooling layers are usually used immediately after convolutional layers. What the pooling layers do is simplify the information in the output from the convolutional layer.
 
-In detail, a pooling layer takes each feature map\footnote{The nomenclature is being used loosely here. In particular, I'm using ``feature map'' to mean not the function computed by the convolutional layer, but rather the activation of the hidden neurons output from the layer. This kind of mild abuse of nomenclature is pretty common in the research literature.} output from the convolutional layer and prepares a condensed feature map. For instance, each unit in the pooling layer may summarize a region of (say) $2\times2$ neurons in the previous layer. As a concrete example, one common procedure for pooling is known as max-pooling. In max-pooling, a pooling unit simply outputs the maximum activation in the $2\times2$ input region, as illustrated in the following diagram:
+In detail, a pooling layer takes each feature map\footnote{The nomenclature is being used loosely here. In particular, I'm using ``feature map'' to mean not the function computed by the convolutional layer, but rather the activation of the hidden neurons output from the layer. This kind of mild abuse of nomenclature is pretty common in the research literature.} output from the convolutional layer and prepares a condensed feature map. For instance, each unit in the pooling layer may summarize a region of (say) $2\times2$ neurons in the previous layer. As a concrete example, one common procedure for pooling is known as max-pooling\index{pooling!max-pooling}. In max-pooling, a pooling unit simply outputs the maximum activation in the $2\times2$ input region, as illustrated in the following diagram:
 \begin{center}
 	\resizebox{0.66\linewidth}{!}{\input{figures/tikz/ch6/tikz47.tex}}
 \end{center}
@@ -102,7 +104,7 @@ As mentioned above, the convolutional layer usually involves more than a single 
 \end{center}
 We can think of max-pooling as a way for the network to ask whether a given feature is found anywhere in a region of the image. It then throws away the exact positional information. The intuition is that once a feature has been found, its exact location isn't as important as its rough location relative to other features. A big benefit is that there are many fewer pooled features, and so this helps reduce the number of parameters needed in later layers.
 
-Max-pooling isn't the only technique used for pooling. Another common approach is known as \textit{L2 pooling}. Here, instead of taking the maximum activation of a $2\times2$ region of neurons, we take the square root of the sum of the squares of the activations in the $2\times2$ region. While the details are different, the intuition is similar to max-pooling: L2 pooling is a way of condensing information from the convolutional layer. In practice, both techniques have been widely used. And sometimes people use other types of pooling operation. If you're really trying to optimize performance, you may use validation data to compare several different approaches to pooling, and choose the approach which works best. But we're not going to worry about that kind of detailed optimization.
+Max-pooling isn't the only technique used for pooling. Another common approach is known as \textit{L2 pooling\index{pooling!L2 pooling}}. Here, instead of taking the maximum activation of a $2\times2$ region of neurons, we take the square root of the sum of the squares of the activations in the $2\times2$ region. While the details are different, the intuition is similar to max-pooling: L2 pooling is a way of condensing information from the convolutional layer. In practice, both techniques have been widely used. And sometimes people use other types of pooling operation. If you're really trying to optimize performance, you may use validation data to compare several different approaches to pooling, and choose the approach which works best. But we're not going to worry about that kind of detailed optimization.
 
 \textbf{Putting it all together:} We can now put all these ideas together to form a complete convolutional neural network. It's similar to the architecture we were just looking at, but has the addition of a layer of 10 output neurons, corresponding to the 10 possible values for MNIST digits (`0', `1', `2', etc):
 \begin{center}
@@ -120,14 +122,14 @@ In particular, just as earlier in the book, we will train our network using stoc
 	\item \textbf{Backpropagation in a convolutional network:} The core equations of backpropagation in a network with fully-connected layers are (\ref{eq:BP1})--(\ref{eq:BP4}). Suppose we have a network containing a convolutional layer, a max-pooling layer, and a fully-connected output layer, as in the network discussed above. How are the equations of backpropagation modified?
 \end{exercize}
 \section{Convolutional neural networks in practice}
-We've now seen the core ideas behind convolutional neural networks. Let's look at how they work in practice, by implementing some convolutional networks, and applying them to the MNIST digit classification problem. The program we'll use to do this is called \inline{network3.py}, and it's an improved version of the programs \inline{network.py} and \inline{network2.py} developed in earlier chapters\footnote{Note also that \inline{network3.py} incorporates ideas from the Theano library's documentation on convolutional neural nets (notably \href{http://deeplearning.net/tutorial/lenet.html}{the implementation of LeNet-5}), from \href{https://github.com/mdenil/dropout}{Misha Denil's implementation of dropout}, and from \href{http://colah.github.io}{Chris Olah}.}. If you wish to follow along, the code is \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/network3.py}{available on GitHub}. Note that we'll work through the code for \inline{network3.py} itself in the next section. In this section, we'll use \inline{network3.py} as a library to build convolutional networks.
+We've now seen the core ideas behind convolutional neural networks. Let's look at how they work in practice, by implementing some convolutional networks, and applying them to the MNIST digit classification problem. The program we'll use to do this is called \inline{network3.py}, and it's an improved version of the programs \inline{network.py} and \inline{network2.py} developed in earlier chapters\footnote{Note also that \inline{network3.py} incorporates ideas from the Theano\index{Theano}\index{network3.py@\texttt{network3.py}} library's documentation on convolutional neural nets (notably \href{http://deeplearning.net/tutorial/lenet.html}{the implementation of LeNet-5}), from \href{https://github.com/mdenil/dropout}{Misha Denil's implementation of dropout}, and from \href{http://colah.github.io}{Chris Olah}.}. If you wish to follow along, the code is \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/network3.py}{available on GitHub}. Note that we'll work through the code for \inline{network3.py} itself in the next section. In this section, we'll use \inline{network3.py} as a library to build convolutional networks.
 
 The programs \inline{network.py} and \inline{network2.py} were implemented using Python and the matrix library Numpy. Those programs worked from first principles, and got right down into the details of backpropagation, stochastic gradient descent, and so on. But now that we understand those details, for \inline{network3.py} we're going to use a machine learning library known as Theano\footnote{See \href{http://www.iro.umontreal.ca/~lisa/pointeurs/theano_scipy2010.pdf}{Theano: A CPU and GPU Math Expression Compiler in Python}, by James Bergstra, Olivier Breuleux, Frederic Bastien, Pascal Lamblin, Ravzan Pascanu, Guillaume Desjardins, Joseph Turian, David Warde-Farley, and Yoshua Bengio (2010). Theano is also the basis for the popular \href{http://deeplearning.net/software/pylearn2/}{Pylearn2} and \href{http://keras.io/}{Keras} neural networks libraries. Other popular neural nets libraries at the time of this writing include \href{http://caffe.berkeleyvision.org/}{Caffe} and \href{http://torch.ch/}{Torch}.}. Using Theano makes it easy to implement backpropagation for convolutional neural networks, since it automatically computes all the mappings involved. Theano is also quite a bit faster than our earlier code (which was written to be easy to understand, not fast), and this makes it practical to train more complex networks. In particular, one great feature of Theano is that it can run code on either a CPU or, if available, a GPU. Running on a GPU provides a substantial speedup and, again, helps make it practical to train more complex networks.
 
 If you wish to follow along, then you'll need to get Theano running on your system. To install Theano, follow the instructions at \href{http://deeplearning.net/software/theano/}{the project's homepage}. The examples which follow were run using Theano 0.6\footnote{As I release this chapter, the current version of Theano has changed to version 0.7. I've actually rerun the examples under Theano 0.7 and get extremely similar results to those reported in the text.}. Some were run under Mac OS X Yosemite, with no GPU. Some were run on Ubuntu 14.04, with an NVIDIA GPU. And some of the experiments were run under both. To get \inline{network3.py} running you'll need to set the GPU flag to either True or False (as appropriate) in the \inline{network3.py} source. Beyond that, to get Theano up and running on a GPU you may find the instructions \href{http://deeplearning.net/software/theano/tutorial/using_gpu.html}{here} helpful. There are also tutorials on the web, easily found using Google, which can help you get things working. If you don't have a GPU available locally, then you may wish to look into \href{http://aws.amazon.com/ec2/instance-types/}{Amazon Web Services EC2 G2} spot instances. Note that even with a GPU the code will take some time to execute. Many of the experiments take from minutes to hours to run. On a CPU it may take days to run the most complex of the experiments. As in earlier chapters, I suggest setting things running, and continuing to read, occasionally coming back to check the output from the code. If you're using a CPU, you may wish to reduce the number of training epochs for the more complex experiments, or perhaps omit them entirely.
 
 To get a baseline, we'll start with a shallow architecture using just a single hidden layer, containing 100 hidden neurons. We'll train for 60 epochs, using a learning rate of $\eta=0.1$, a mini-batch size of 10, and no regularization. Here we go\footnote{Code for the experiments in this section may be found in \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/conv.py}{this script}. Note that the code in the script simply duplicates and parallels the discussion in this section.\newline Note also that throughout the section I've explicitly specified the number of training epochs. I've done this for clarity about how we're training. In practice, it's worth using early stopping, that is, tracking accuracy on the validation set, and stopping training when we are confident the validation accuracy has stopped improving.}:
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> import network3
 >>> from network3 import Network
 >>> from network3 import ConvPoolLayer, FullyConnectedLayer, SoftmaxLayer
@@ -151,14 +153,14 @@ Let's begin by inserting a convolutional layer, right at the beginning of the ne
 In this architecture, we can think of the convolutional and pooling layers as learning about local spatial structure in the input training image, while the later, fully-connected layer learns at a more abstract level, integrating global information from across the entire image. This is a common pattern in convolutional neural networks.
 
 Let's train such a network, and see how it performs\footnote{I've continued to use a mini-batch size of 10 here. In fact, as we discussed earlier it may be possible to speed up training using larger mini-batches. I've continued to use the same mini-batch size mostly for consistency with the experiments in earlier chapters.}:
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}[style=nndlrepl]
 >>> net = Network([
-		ConvPoolLayer(
-			image_shape=(mini_batch_size, 1, 28, 28), 
-			filter_shape=(20, 1, 5, 5), 
-			poolsize=(2, 2)),
-		FullyConnectedLayer(n_in=20*12*12, n_out=100),
-		SoftmaxLayer(n_in=100, n_out=10)], mini_batch_size)
+        ConvPoolLayer(
+            image_shape=(mini_batch_size, 1, 28, 28), 
+            filter_shape=(20, 1, 5, 5), 
+            poolsize=(2, 2)),
+        FullyConnectedLayer(n_in=20*12*12, n_out=100),
+        SoftmaxLayer(n_in=100, n_out=10)], mini_batch_size)
 >>> net.SGD(training_data, 60, mini_batch_size, 0.1, validation_data, test_data)   
 \end{lstlisting}
 That gets us to 98.78 percent accuracy, which is a considerable improvement over any of our previous results. Indeed, we've reduced our error rate by better than a third, which is a great improvement.
@@ -173,18 +175,18 @@ Can we improve on the 98.78 percent classification accuracy?
 
 Let's try inserting a second convolutional-pooling layer. We'll make the insertion between the existing convolutional-pooling layer and the fully-connected hidden layer. Again, we'll use a $5\times5$ local receptive field, and pool over $2\times2$ regions. Let's see what happens when we train using similar hyper-parameters to before:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = Network([
-		ConvPoolLayer(
-			image_shape=(mini_batch_size, 1, 28, 28), 
-			filter_shape=(20, 1, 5, 5), 
-			poolsize=(2, 2)),
-		ConvPoolLayer(
-			image_shape=(mini_batch_size, 20, 12, 12), 
-			filter_shape=(40, 20, 5, 5), 
-			poolsize=(2, 2)), 
-		FullyConnectedLayer(n_in=40*4*4, n_out=100),
-		SoftmaxLayer(n_in=100, n_out=10)], mini_batch_size)
+        ConvPoolLayer(
+            image_shape=(mini_batch_size, 1, 28, 28), 
+            filter_shape=(20, 1, 5, 5), 
+            poolsize=(2, 2)),
+        ConvPoolLayer(
+            image_shape=(mini_batch_size, 20, 12, 12), 
+            filter_shape=(40, 20, 5, 5), 
+            poolsize=(2, 2)), 
+        FullyConnectedLayer(n_in=40*4*4, n_out=100),
+        SoftmaxLayer(n_in=100, n_out=10)], mini_batch_size)
 >>> net.SGD(training_data, 60, mini_batch_size, 0.1, validation_data, test_data)        
 \end{lstlisting}
 Once again, we get an improvement: we're now at 99.06 percent classification accuracy!
@@ -199,44 +201,44 @@ That's a satisfying point of view, but gives rise to a second question. The outp
 \textbf{Using rectified linear units:} The network we've developed at this point is actually a variant of one of the networks used in the seminal 1998 paper\footnote{\href{http://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf}{Gradient-based learning applied to document recognition}, by Yann LeCun, L\'eon Bottou, Yoshua Bengio, and Patrick Haffner (1998). There are many differences of detail, but broadly speaking our network is quite similar to the networks described in the paper.} introducing the MNIST problem, a network known as LeNet-5. It's a good foundation for further experimentation, and for building up understanding and intuition. In particular, there are many ways we can vary the network in an attempt to improve our results.
 
 As a beginning, let's change our neurons so that instead of using a sigmoid activation function, we use rectified linear units. That is, we'll use the activation function $f(z)\equiv\max(0,z)$. We'll train for 60 epochs, with a learning rate of $\eta=0.03$. I also found that it helps a little to use some l2 regularization, with regularization parameter $\lambda=0.1$:
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> from network3 import ReLU
 >>> net = Network([
-		ConvPoolLayer(
-			image_shape=(mini_batch_size, 1, 28, 28), 
-			filter_shape=(20, 1, 5, 5), poolsize=(2, 2), activation_fn=ReLU),
-		ConvPoolLayer(
-			image_shape=(mini_batch_size, 20, 12, 12), filter_shape=(40, 20, 5, 5), 
-			poolsize=(2, 2), activation_fn=ReLU),FullyConnectedLayer(n_in=40*4*4, n_out=100, activation_fn=ReLU),
-		SoftmaxLayer(n_in=100, n_out=10)], mini_batch_size)
+        ConvPoolLayer(
+            image_shape=(mini_batch_size, 1, 28, 28), 
+            filter_shape=(20, 1, 5, 5), poolsize=(2, 2), activation_fn=ReLU),
+        ConvPoolLayer(
+            image_shape=(mini_batch_size, 20, 12, 12), filter_shape=(40, 20, 5, 5), 
+            poolsize=(2, 2), activation_fn=ReLU),
+        FullyConnectedLayer(n_in=40*4*4, n_out=100, activation_fn=ReLU),
+        SoftmaxLayer(n_in=100, n_out=10)], mini_batch_size)
 >>> net.SGD(training_data, 60, mini_batch_size, 0.03, validation_data, test_data, lmbda=0.1)
-
 \end{lstlisting}
 I obtained a classification accuracy of 99.23 percent. It's a modest improvement over the sigmoid results (99.06). However, across all my experiments I found that networks based on rectified linear units consistently outperformed networks based on sigmoid activation functions. There appears to be a real gain in moving to rectified linear units for this problem.
 
 What makes the rectified linear activation function better than the sigmoid or tanh functions? At present, we have a poor understanding of the answer to this question. Indeed, rectified linear units have only begun to be widely used in the past few years. The reason for that recent adoption is empirical: a few people tried rectified linear units, often on the basis of hunches or heuristic arguments\footnote{A common justification is that $\max(0,z)$ doesn't saturate in the limit of large $z$, unlike sigmoid neurons, and this helps rectified linear units continue learning. The argument is fine, as far it goes, but it's hardly a detailed justification, more of a just-so story. Note that we discussed the problems with saturation back in Chapter 2.}. They got good results classifying benchmark data sets, and the practice has spread. In an ideal world we'd have a theory telling us which activation function to pick for which application. But at present we're a long way from such a world. I should not be at all surprised if further major improvements can be obtained by an even better choice of activation function. And I also expect that in coming decades a powerful theory of activation functions will be developed. Today, we still have to rely on poorly understood rules of thumb and experience.
 
 \textbf{Expanding the training data:} Another way we may hope to improve our results is by algorithmically expanding the training data. A simple way of expanding the training data is to displace each training image by a single pixel, either up one pixel, down one pixel, left one pixel, or right one pixel. We can do this by running the program \inline{expand_mnist.py} from the shell prompt\footnote{The code for \inline{expand_mnist.py} is available \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/expand_mnist.py}{here}.}:
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlshell]
 $ python expand_mnist.py
 \end{lstlisting}
 Running this program takes the 50,000 MNIST training images, and prepares an expanded training set, with 250,000 training images. We can then use those training images to train our network. We'll use the same network as above, with rectified linear units. In my initial experiments I reduced the number of training epochs -- this made sense, since we're training with 5 times as much data. But, in fact, expanding the data turned out to considerably reduce the effect of overfitting. And so, after some experimentation, I eventually went back to training for 60 epochs. In any case, let's train:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> expanded_training_data, _, _ = network3.load_data_shared("../data/mnist_expanded.pkl.gz")
 >>> net = Network([
-		ConvPoolLayer(
-			image_shape=(mini_batch_size, 1, 28, 28),
-			filter_shape=(20, 1, 5, 5), 
-			poolsize=(2, 2), 
-			activation_fn=ReLU),
-		ConvPoolLayer(
-			image_shape=(mini_batch_size, 20, 12, 12),
-			filter_shape=(40, 20, 5, 5), 
-			poolsize=(2, 2),
-			activation_fn=ReLU),
-		FullyConnectedLayer(n_in=40*4*4, n_out=100, activation_fn=ReLU),
-		SoftmaxLayer(n_in=100, n_out=10)], mini_batch_size)
+        ConvPoolLayer(
+            image_shape=(mini_batch_size, 1, 28, 28),
+            filter_shape=(20, 1, 5, 5), 
+            poolsize=(2, 2), 
+            activation_fn=ReLU),
+        ConvPoolLayer(
+            image_shape=(mini_batch_size, 20, 12, 12),
+            filter_shape=(40, 20, 5, 5), 
+            poolsize=(2, 2),
+            activation_fn=ReLU),
+        FullyConnectedLayer(n_in=40*4*4, n_out=100, activation_fn=ReLU),
+        SoftmaxLayer(n_in=100, n_out=10)], mini_batch_size)
 >>> net.SGD(expanded_training_data, 60, mini_batch_size, 0.03, validation_data, test_data, lmbda=0.1)
 \end{lstlisting}
 Using the expanded training data I obtained a 99.37 percent training accuracy. So this almost trivial change gives a substantial improvement in classification accuracy. Indeed, as we discussed earlier this idea of algorithmically expanding the data can be taken further. Just to remind you of the flavour of some of the results in that earlier discussion: in 2003 Simard, Steinkraus and Platt\footnote{\href{http://dx.doi.org/10.1109/ICDAR.2003.1227801}{Best Practices for Convolutional Neural Networks Applied to Visual Document Analysis}, by Patrice Simard, Dave Steinkraus, and John Platt (2003).} improved their MNIST performance to 99.6 percent using a neural network otherwise very similar to ours, using two convolutional-pooling layers, followed by a hidden fully-connected layer with 100 neurons. There were a few differences of detail in their architecture -- they didn't have the advantage of using rectified linear units, for instance -- but the key to their improved performance was expanding the training data. They did this by rotating, translating, and skewing the MNIST training images. They also developed a process of ``elastic distortion'', a way of emulating the random oscillations hand muscles undergo when a person is writing. By combining all these processes they substantially increased the effective size of their training data, and that's how they achieved 99.6 percent accuracy.
@@ -248,46 +250,44 @@ Using the expanded training data I obtained a 99.37 percent training accuracy. S
 
 What about adding an extra fully-connected layer? Let's try inserting an extra fully-connected layer, so that we have two 100-hidden neuron fully-connected layers:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = Network([
-		ConvPoolLayer(image_shape=(mini_batch_size, 1, 28, 28), 
-					filter_shape=(20, 1, 5, 5), 
-					poolsize=(2, 2), 
-					activation_fn=ReLU),
-		ConvPoolLayer(image_shape=(mini_batch_size, 20, 12, 12), 
-					filter_shape=(40, 20, 5, 5), 
-					poolsize=(2, 2), 
-					activation_fn=ReLU),
-		FullyConnectedLayer(n_in=40*4*4, n_out=100, activation_fn=ReLU),
-		FullyConnectedLayer(n_in=100, n_out=100, activation_fn=ReLU),
-		SoftmaxLayer(n_in=100, n_out=10)], mini_batch_size)
+        ConvPoolLayer(image_shape=(mini_batch_size, 1, 28, 28), 
+                    filter_shape=(20, 1, 5, 5), 
+                    poolsize=(2, 2), 
+                    activation_fn=ReLU),
+        ConvPoolLayer(image_shape=(mini_batch_size, 20, 12, 12), 
+                    filter_shape=(40, 20, 5, 5), 
+                    poolsize=(2, 2), 
+                    activation_fn=ReLU),
+        FullyConnectedLayer(n_in=40*4*4, n_out=100, activation_fn=ReLU),
+        FullyConnectedLayer(n_in=100, n_out=100, activation_fn=ReLU),
+        SoftmaxLayer(n_in=100, n_out=10)], mini_batch_size)
 >>> net.SGD(expanded_training_data, 60, mini_batch_size, 0.03, validation_data, test_data, lmbda=0.1)
-
 \end{lstlisting}
 Doing this, I obtained a test accuracy of 99.43 percent. Again, the expanded net isn't helping so much. Running similar experiments with fully-connected layers containing 300 and 1,000 neurons yields results of 99.48 and 99.47 percent. That's encouraging, but still falls short of a really decisive win.
 
 
 What's going on here? Is it that the expanded or extra fully-connected layers really don't help with MNIST? Or might it be that our network has the capacity to do better, but we're going about learning the wrong way? For instance, maybe we could use stronger regularization techniques to reduce the tendency to overfit. One possibility is the dropout technique introduced back in Chapter 3. Recall that the basic idea of dropout is to remove individual activations at random while training the network. This makes the model more robust to the loss of individual pieces of evidence, and thus less likely to rely on particular idiosyncracies of the training data. Let's try applying dropout to the final fully-connected layers:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = Network([
-		ConvPoolLayer(image_shape=(mini_batch_size, 1, 28, 28), 
-					filter_shape=(20, 1, 5, 5), 
-					poolsize=(2, 2), 
-					activation_fn=ReLU),
-		ConvPoolLayer(image_shape=(mini_batch_size, 20, 12, 12), 
-					filter_shape=(40, 20, 5, 5), 
-					poolsize=(2, 2), 
-					activation_fn=ReLU),
-		FullyConnectedLayer(
-					n_in=40*4*4, n_out=1000, activation_fn=ReLU, p_dropout=0.5),
-		FullyConnectedLayer(
-					n_in=1000, n_out=1000, activation_fn=ReLU, p_dropout=0.5),
-		SoftmaxLayer(n_in=1000, n_out=10, p_dropout=0.5)], 
+        ConvPoolLayer(image_shape=(mini_batch_size, 1, 28, 28), 
+                    filter_shape=(20, 1, 5, 5), 
+                    poolsize=(2, 2), 
+                    activation_fn=ReLU),
+        ConvPoolLayer(image_shape=(mini_batch_size, 20, 12, 12), 
+                    filter_shape=(40, 20, 5, 5), 
+                    poolsize=(2, 2), 
+                    activation_fn=ReLU),
+        FullyConnectedLayer(
+                    n_in=40*4*4, n_out=1000, activation_fn=ReLU, p_dropout=0.5),
+        FullyConnectedLayer(
+                    n_in=1000, n_out=1000, activation_fn=ReLU, p_dropout=0.5),
+        SoftmaxLayer(n_in=1000, n_out=10, p_dropout=0.5)], 
 mini_batch_size)
 >>> net.SGD(expanded_training_data, 40, mini_batch_size, 0.03, 
 validation_data, test_data)
-
 \end{lstlisting}
 Using this, we obtain an accuracy of 99.60 percent, which is a substantial improvement over our earlier results, especially our main benchmark, the network with 100 hidden neurons, where we achieved 99.37 percent.
 
@@ -297,7 +297,7 @@ First, I reduced the number of training epochs to 40: dropout reduced overfittin
 
 Second, the fully-connected hidden layers have 1,000 neurons, not the 100 used earlier. Of course, dropout effectively omits many of the neurons while training, so some expansion is to be expected. In fact, I tried experiments with both 300 and 1,000 hidden neurons, and obtained (very slightly) better validation performance with 1,000 hidden neurons.
 
-\textbf{Using an ensemble of networks:} An easy way to improve performance still further is to create several neural networks, and then get them to vote to determine the best classification. Suppose, for example, that we trained 5 different neural networks using the prescription above, with each achieving accuracies near to 99.6 percent. Even though the networks would all have similar accuracies, they might well make different errors, due to the different random initializations. It's plausible that taking a vote amongst our 5 networks might yield a classification better than any individual network.
+\textbf{Using an ensemble of networks\index{ensemble of networks}:} An easy way to improve performance still further is to create several neural networks, and then get them to vote to determine the best classification. Suppose, for example, that we trained 5 different neural networks using the prescription above, with each achieving accuracies near to 99.6 percent. Even though the networks would all have similar accuracies, they might well make different errors, due to the different random initializations. It's plausible that taking a vote amongst our 5 networks might yield a classification better than any individual network.
 
 This sounds too good to be true, but this kind of ensembling is a common trick with both neural networks and other machine learning techniques. And it does in fact yield further improvements: we end up with 99.67 percent accuracy. In other words, our ensemble of networks classifies all but 33 of the 10,000 test images correctly.
 
@@ -367,7 +367,6 @@ class FullyConnectedLayer(object):
     def accuracy(self, y):
         "Return the accuracy for the mini-batch."
         return T.mean(T.eq(y, self.y_out))
-
 \end{lstlisting}
 Much of the \inline{__init__} method is self-explanatory, but a few remarks may help clarify the code. As per usual, we randomly initialize the weights and biases as normal random variables with suitable standard deviations. The lines doing this look a little forbidding. However, most of the complication is just loading the weights and biases into what Theano calls shared variables. This ensures that these variables can be processed on the GPU, if one is available. We won't get too much into the details of this. If you're interested, you can dig into the Theano documentation. Note also that this weight and bias initialization is designed for the sigmoid activation function (as discussed earlier). Ideally, we'd initialize the weights and biases somewhat differently for activation functions such as the tanh and rectified linear function. This is discussed further in problems below. The \inline{__init__} method finishes with \inline{self.params = [self.w, self.b]}. This is a handy way to bundle up all the learnable parameters associated to the layer. Later on, the \inline{Network.SGD} method will use \inline{params} attributes to figure out what variables in a Network instance can learn.
 
@@ -507,7 +506,8 @@ In these lines we symbolically set up the regularized log-likelihood cost functi
 The remainder of the \inline{SGD} method is self-explanatory -- we simply iterate over the epochs, repeatedly training the network on mini-batches of training data, and computing the validation and test accuracies.
 
 Okay, we've now understood the most important pieces of code in \inline{network3.py}. Let's take a brief look at the entire program. You don't need to read through this in detail, but you may enjoy glancing over it, and perhaps diving down into any pieces that strike your fancy. The best way to really understand it is, of course, by modifying it, adding extra features, or refactoring anything you think could be done more elegantly. After the code, there are some problems which contain a few starter suggestions for things to do. Here's the code\footnote{Using Theano on a GPU can be a little tricky. In particular, it's easy to make the mistake of pulling data off the GPU, which can slow things down a lot. I've tried to avoid this. With that said, this code can certainly be sped up quite a bit further with careful optimization of Theano's configuration. See the Theano documentation for more details.}:
-\begin{lstlisting}
+\nndlcodebar{src/network3.py}
+\begin{lstlisting}[style=nndlfile]
 """network3.py
 ~~~~~~~~~~~~~~
 
@@ -822,7 +822,6 @@ def dropout_layer(layer, p_dropout):
     np.random.RandomState(0).randint(999999))
   mask = srng.binomial(n=1, p=1-p_dropout, size=layer.shape)
   return layer*T.cast(mask, theano.config.floatX)
-
 \end{lstlisting}
 \begin{exercize}{Problems}
 \item At present, the SGD method requires the user to manually choose the number of epochs to train for. Earlier in the book we discussed an automated way of selecting the number of epochs to train for, known as early stopping. Modify \inline{network3.py} to implement early stopping.
@@ -841,7 +840,7 @@ The section is different to most of the book. Through the book I've focused on i
 
 Such a skeptic is right that some of the finer details of recent papers will gradually diminish in perceived importance. With that said, the past few years have seen extraordinary improvements using deep nets to attack extremely difficult image recognition tasks. Imagine a historian of science writing about computer vision in the year 2100. They will identify the years 2011 to 2015 (and probably a few years beyond) as a time of huge breakthroughs, driven by deep convolutional nets. That doesn't mean deep convolutional nets will still be used in 2100, much less detailed ideas such as dropout, rectified linear units, and so on. But it does mean that an important transition is taking place, right now, in the history of ideas. It's a bit like watching the discovery of the atom, or the invention of antibiotics: invention and discovery on a historic scale. And so while we won't dig down deep into details, it's worth getting some idea of the exciting discoveries currently being made.
 
-\textbf{The 2012 LRMD paper:} Let me start with a 2012 paper\footnote{\href{http://research.google.com/pubs/pub38115.html}{Building high-level features using large scale unsupervised learning}, by Quoc Le, Marc'Aurelio Ranzato, Rajat Monga, Matthieu Devin, Kai Chen, Greg Corrado, Jeff Dean, and Andrew Ng (2012). Note that the detailed architecture of the network used in the paper differed in many details from the deep convolutional networks we've been studying. Broadly speaking, however, LRMD is based on many similar ideas.} from a group of researchers from Stanford and Google. I'll refer to this paper as LRMD, after the last names of the first four authors. LRMD used a neural network to classify images from \href{http://www.image-net.org}{ImageNet}, a very challenging image recognition problem. The 2011 ImageNet data that they used included 16 million full color images, in 20 thousand categories. The images were crawled from the open net, and classified by workers from Amazon's Mechanical Turk service. Here's a few ImageNet images\footnote{These are from the 2014 dataset, which is somewhat changed from 2011. Qualitatively, however, the dataset is extremely similar. Details about ImageNet are available in the original ImageNet paper, \href{http://www.image-net.org/papers/imagenet_cvpr09.pdf}{ImageNet: a large-scale hierarchical image database}, by Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, and Li Fei-Fei (2009).}:
+\textbf{The 2012 LRMD paper:} Let me start with a 2012 paper\footnote{\href{http://research.google.com/pubs/pub38115.html}{Building high-level features using large scale unsupervised learning}, by Quoc Le, Marc'Aurelio Ranzato, Rajat Monga, Matthieu Devin, Kai Chen, Greg Corrado, Jeff Dean, and Andrew Ng (2012). Note that the detailed architecture of the network used in the paper differed in many details from the deep convolutional networks we've been studying. Broadly speaking, however, LRMD is based on many similar ideas.} from a group of researchers from Stanford and Google. I'll refer to this paper as LRMD, after the last names of the first four authors. LRMD used a neural network to classify images from \href{http://www.image-net.org}{ImageNet\index{ImageNet}}, a very challenging image recognition problem. The 2011 ImageNet data that they used included 16 million full color images, in 20 thousand categories. The images were crawled from the open net, and classified by workers from Amazon's Mechanical Turk service. Here's a few ImageNet images\footnote{These are from the 2014 dataset, which is somewhat changed from 2011. Qualitatively, however, the dataset is extremely similar. Details about ImageNet are available in the original ImageNet paper, \href{http://www.image-net.org/papers/imagenet_cvpr09.pdf}{ImageNet: a large-scale hierarchical image database}, by Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, and Li Fei-Fei (2009).}:
 \begin{center}
 \nndlbitmap[width=0.23\linewidth]{figures/ch6/imagenet1.jpg}\hfill
 \nndlbitmap[width=0.23\linewidth]{figures/ch6/imagenet2.jpg}\hfill
@@ -876,7 +875,7 @@ The KSH network takes advantage of many techniques. Instead of using the sigmoid
 
 That's an overview of many of the core ideas in the KSH paper. I've omitted some details, for which you should look at the paper. You can also look at Alex Krizhevsky's \href{https://code.google.com/p/cuda-convnet/}{cuda-convnet} (and successors), which contains code implementing many of the ideas. A Theano-based implementation has also been developed\footnote{\href{http://arxiv.org/abs/1412.2302}{Theano-based large-scale visual recognition with multiple GPUs}, by Weiguang Ding, Ruoyan Wang, Fei Mao, and Graham Taylor (2014).}, with the code available \href{https://github.com/uoguelph-mlrg/theano_alexnet}{here}. The code is recognizably along similar lines to that developed in this chapter, although the use of multiple GPUs complicates things somewhat. The Caffe neural nets framework also includes a version of the KSH network, see their \href{http://caffe.berkeleyvision.org/model_zoo.html}{Model Zoo} for details.
 
-\textbf{The 2014 ILSVRC competition:} Since 2012, rapid progress continues to be made. Consider the 2014 ILSVRC competition. As in 2012, it involved a training set of 1.2 million images, in 1,000 categories, and the figure of merit was whether the top 5 predictions included the correct category. The winning team, based primarily at Google\footnote{\href{http://arxiv.org/abs/1409.4842}{Going deeper with convolutions}, by Christian Szegedy, Wei Liu, Yangqing Jia, Pierre Sermanet, Scott Reed, Dragomir Anguelov, Dumitru Erhan, Vincent Vanhoucke, and Andrew Rabinovich (2014).}, used a deep convolutional network with 22 layers of neurons. They called their network GoogLeNet, as a homage to LeNet-5. GoogLeNet achieved a top-5 accuracy of 93.33 percent, a giant improvement over the 2013 winner (\href{http://www.clarifai.com/}{Clarifai}, with 88.3 percent), and the 2012 winner (KSH, with 84.7 percent).
+\textbf{The 2014 ILSVRC competition:} Since 2012, rapid progress continues to be made. Consider the 2014 ILSVRC competition. As in 2012, it involved a training set of 1.2 million images, in 1,000 categories, and the figure of merit was whether the top 5 predictions included the correct category. The winning team, based primarily at Google\footnote{\href{http://arxiv.org/abs/1409.4842}{Going deeper with convolutions}, by Christian Szegedy, Wei Liu, Yangqing Jia, Pierre Sermanet, Scott Reed, Dragomir Anguelov, Dumitru Erhan, Vincent Vanhoucke, and Andrew Rabinovich (2014).}, used a deep convolutional network with 22 layers of neurons. They called their network GoogLeNet\index{GoogLeNet}, as a homage to LeNet-5. GoogLeNet achieved a top-5 accuracy of 93.33 percent, a giant improvement over the 2013 winner (\href{http://www.clarifai.com/}{Clarifai}, with 88.3 percent), and the 2012 winner (KSH, with 84.7 percent).
 
 Just how good is GoogLeNet's 93.33 percent accuracy? In 2014 a team of researchers wrote a survey paper about the ILSVRC competition\footnote{\href{http://arxiv.org/abs/1409.0575}{ImageNet large scale visual recognition challenge}, by Olga Russakovsky, Jia Deng, Hao Su, Jonathan Krause, Sanjeev Satheesh, Sean Ma, Zhiheng Huang, Andrej Karpathy, Aditya Khosla, Michael Bernstein, Alexander C. Berg, and Li Fei-Fei (2014).}. One of the questions they address is how well humans perform on ILSVRC. To do this, they built a system which lets humans classify ILSVRC images. As one of the authors, Andrej Karpathy, explains in an informative \href{http://karpathy.github.io/2014/09/02/what-i-learned-from-competing-against-a-convnet-on-imagenet/}{blog post}, it was a lot of trouble to get the humans up to GoogLeNet's performance:
 \begin{quote}\small
@@ -890,7 +889,7 @@ These are astonishing results. Indeed, since this work, several teams have repor
 
 One encouraging practical set of results comes from a team at Google, who applied deep convolutional networks to the problem of recognizing street numbers in Google's Street View imagery\footnote{\href{http://arxiv.org/abs/1312.6082}{Multi-digit Number Recognition from Street View Imagery using Deep Convolutional Neural Networks}, by Ian J. Goodfellow, Yaroslav Bulatov, Julian Ibarz, Sacha Arnoud, and Vinay Shet (2013).}. In their paper, they report detecting and automatically transcribing nearly 100 million street numbers at an accuracy similar to that of a human operator. The system is fast: their system transcribed all of Street View's images of street numbers in France in less than an hour! They say: ``Having this new dataset significantly increased the geocoding quality of Google Maps in several countries especially the ones that did not already have other sources of good geocoding.'' And they go on to make the broader claim: ``We believe with this model we have solved [optical character recognition] for short sequences [of characters] for many applications.''
 
-I've perhaps given the impression that it's all a parade of encouraging results. Of course, some of the most interesting work reports on fundamental things we don't yet understand. For instance, a 2013 paper\footnote{\href{http://arxiv.org/abs/1312.6199}{Intriguing properties of neural networks}, by Christian Szegedy, Wojciech Zaremba, Ilya Sutskever, Joan Bruna, Dumitru Erhan, Ian Goodfellow, and Rob Fergus (2013)} showed that deep networks may suffer from what are effectively blind spots. Consider the lines of images below. On the left is an ImageNet image classified correctly by their network. On the right is a slightly perturbed image (the perturbation is in the middle) which is classified \textit{incorrectly} by the network. The authors found that there are such ``adversarial'' images for every sample image, not just a few special ones.
+I've perhaps given the impression that it's all a parade of encouraging results. Of course, some of the most interesting work reports on fundamental things we don't yet understand. For instance, a 2013 paper\footnote{\href{http://arxiv.org/abs/1312.6199}{Intriguing properties of neural networks}, by Christian Szegedy, Wojciech Zaremba, Ilya Sutskever, Joan Bruna, Dumitru Erhan, Ian Goodfellow, and Rob Fergus (2013)} showed that deep networks may suffer from what are effectively blind spots. Consider the lines of images below. On the left is an ImageNet image classified correctly by their network. On the right is a slightly perturbed image (the perturbation is in the middle) which is classified \textit{incorrectly} by the network. The authors found that there are such ``adversarial\index{adversarial examples}'' images for every sample image, not just a few special ones.
 \begin{center}
 	\nndlbitmap[width=0.65\linewidth]{figures/ch6/adversarial.jpg}
 \end{center}
@@ -905,9 +904,9 @@ Nonetheless, it is distressing that we understand neural nets so poorly that thi
 Despite results like this, the overall picture is encouraging. We're seeing rapid progress on extremely difficult benchmarks, like ImageNet. We're also seeing rapid progress in the solution of real-world problems, like recognizing street numbers in StreetView. But while this is encouraging it's not enough just to see improvements on benchmarks, or even real-world applications. There are fundamental phenomena which we still understand poorly, such as the existence of adversarial images. When such fundamental problems are still being discovered (never mind solved), it is premature to say that we're near solving the problem of image recognition. At the same time such problems are an exciting stimulus to further work.
 
 \section{Other approaches to deep neural nets}
-Through this book, we've concentrated on a single problem: classifying the MNIST digits. It's a juicy problem which forced us to understand many powerful ideas: stochastic gradient descent, backpropagation, convolutional nets, regularization, and more. But it's also a narrow problem. If you read the neural networks literature, you'll run into many ideas we haven't discussed: recurrent neural networks, Boltzmann machines, generative models, transfer learning, reinforcement learning, and so on, on and on ... and on! Neural networks is a vast field. However, many important ideas are variations on ideas we've already discussed, and can be understood with a little effort. In this section I provide a glimpse of these as yet unseen vistas. The discussion isn't detailed, nor comprehensive -- that would greatly expand the book. Rather, it's impressionistic, an attempt to evoke the conceptual richness of the field, and to relate some of those riches to what we've already seen. Through the section, I'll provide a few links to other sources, as entrees to learn more. Of course, many of these links will soon be superseded, and you may wish to search out more recent literature. That point notwithstanding, I expect many of the underlying ideas to be of lasting interest.
+Through this book, we've concentrated on a single problem: classifying the MNIST digits. It's a juicy problem which forced us to understand many powerful ideas: stochastic gradient descent, backpropagation, convolutional nets, regularization, and more. But it's also a narrow problem. If you read the neural networks literature, you'll run into many ideas we haven't discussed: recurrent neural networks, Boltzmann machines, generative models, transfer learning, reinforcement learning\index{reinforcement learning}, and so on, on and on ... and on! Neural networks is a vast field. However, many important ideas are variations on ideas we've already discussed, and can be understood with a little effort. In this section I provide a glimpse of these as yet unseen vistas. The discussion isn't detailed, nor comprehensive -- that would greatly expand the book. Rather, it's impressionistic, an attempt to evoke the conceptual richness of the field, and to relate some of those riches to what we've already seen. Through the section, I'll provide a few links to other sources, as entrees to learn more. Of course, many of these links will soon be superseded, and you may wish to search out more recent literature. That point notwithstanding, I expect many of the underlying ideas to be of lasting interest.
 
-\textbf{Recurrent neural networks (RNNs):} In the feedforward nets we've been using there is a single input which completely determines the activations of all the neurons through the remaining layers. It's a very static picture: everything in the network is fixed, with a frozen, crystalline quality to it. But suppose we allow the elements in the network to keep changing in a dynamic way. For instance, the behaviour of hidden neurons might not just be determined by the activations in previous hidden layers, but also by the activations at earlier times. Indeed, a neuron's activation might be determined in part by its own activation at an earlier time. That's certainly not what happens in a feedforward network. Or perhaps the activations of hidden and output neurons won't be determined just by the current input to the network, but also by earlier inputs.
+\textbf{Recurrent neural networks\index{recurrent neural network (RNN)} (RNNs):} In the feedforward nets we've been using there is a single input which completely determines the activations of all the neurons through the remaining layers. It's a very static picture: everything in the network is fixed, with a frozen, crystalline quality to it. But suppose we allow the elements in the network to keep changing in a dynamic way. For instance, the behaviour of hidden neurons might not just be determined by the activations in previous hidden layers, but also by the activations at earlier times. Indeed, a neuron's activation might be determined in part by its own activation at an earlier time. That's certainly not what happens in a feedforward network. Or perhaps the activations of hidden and output neurons won't be determined just by the current input to the network, but also by earlier inputs.
 
 Neural networks with this kind of time-varying behaviour are known as \textit{recurrent neural networks} or \textit{RNNs}. There are many different ways of mathematically formalizing the informal description of recurrent nets given in the last paragraph. You can get the flavour of some of these mathematical models by glancing at the \href{http://en.wikipedia.org/wiki/Recurrent_neural_network}{Wikipedia article on RNNs}. As I write, that page lists no fewer than 13 different models. But mathematical details aside, the broad idea is that RNNs are neural networks in which there is some notion of dynamic change over time. And, not surprisingly, they're particularly useful in analysing data or processes that change over time. Such data and processes arise naturally in problems such as speech or natural language, for example.
 
@@ -921,9 +920,9 @@ This work is, incidentally, part of a broader use of deep neural nets of all typ
 
 I've said a little about what RNNs can do, but not so much about how they work. It perhaps won't surprise you to learn that many of the ideas used in feedforward networks can also be used in RNNs. In particular, we can train RNNs using straightforward modifications to gradient descent and backpropagation. Many other ideas used in feedforward nets, ranging from regularization techniques to convolutions to the activation and cost functions used, are also useful in recurrent nets. And so many of the techniques we've developed in the book can be adapted for use with RNNs.
 
-\textbf{Long short-term memory units (LSTMs):} One challenge affecting RNNs is that early models turned out to be very difficult to train, harder even than deep feedforward networks. The reason is the unstable gradient problem discussed in Chapter 5. Recall that the usual manifestation of this problem is that the gradient gets smaller and smaller as it is propagated back through layers. This makes learning in early layers extremely slow. The problem actually gets worse in RNNs, since gradients aren't just propagated backward through layers, they're propagated backward through time. If the network runs for a long time that can make the gradient extremely unstable and hard to learn from. Fortunately, it's possible to incorporate an idea known as long short-term memory units (LSTMs) into RNNs. The units were introduced by \href{http://dx.doi.org/10.1162/neco.1997.9.8.1735}{Hochreiter and Schmidhuber in 1997} with the explicit purpose of helping address the unstable gradient problem. LSTMs make it much easier to get good results when training RNNs, and many recent papers (including many that I linked above) make use of LSTMs or related ideas.
+\textbf{Long short-term memory\index{long short-term memory (LSTM)} units (LSTMs):} One challenge affecting RNNs is that early models turned out to be very difficult to train, harder even than deep feedforward networks. The reason is the unstable gradient problem discussed in Chapter 5. Recall that the usual manifestation of this problem is that the gradient gets smaller and smaller as it is propagated back through layers. This makes learning in early layers extremely slow. The problem actually gets worse in RNNs, since gradients aren't just propagated backward through layers, they're propagated backward through time. If the network runs for a long time that can make the gradient extremely unstable and hard to learn from. Fortunately, it's possible to incorporate an idea known as long short-term memory units (LSTMs) into RNNs. The units were introduced by \href{http://dx.doi.org/10.1162/neco.1997.9.8.1735}{Hochreiter and Schmidhuber in 1997} with the explicit purpose of helping address the unstable gradient problem. LSTMs make it much easier to get good results when training RNNs, and many recent papers (including many that I linked above) make use of LSTMs or related ideas.
 
-\textbf{Deep belief nets, generative models, and Boltzmann machines:} Modern interest in deep learning began in 2006, with papers explaining how to train a type of neural network known as a \textit{deep belief network} (DBN)\footnote{See \href{http://www.cs.toronto.edu/~hinton/absps/fastnc.pdf}{A fast learning algorithm for deep belief nets}, by Geoffrey Hinton, Simon Osindero, and Yee-Whye Teh (2006), as well as the related work in \href{http://www.sciencemag.org/content/313/5786/504.short}{Reducing the dimensionality of data with neural networks}, by Geoffrey Hinton and Ruslan Salakhutdinov (2006).}. DBNs were influential for several years, but have since lessened in popularity, while models such as feedforward networks and recurrent neural nets have become fashionable. Despite this, DBNs have several properties that make them interesting.
+\textbf{Deep belief nets, generative models, and Boltzmann machines:} Modern interest in deep learning began in 2006, with papers explaining how to train a type of neural network known as a \textit{deep belief network\index{deep belief network (DBN)}\index{generative model}} (DBN)\footnote{See \href{http://www.cs.toronto.edu/~hinton/absps/fastnc.pdf}{A fast learning algorithm for deep belief nets}, by Geoffrey Hinton, Simon Osindero, and Yee-Whye Teh (2006), as well as the related work in \href{http://www.sciencemag.org/content/313/5786/504.short}{Reducing the dimensionality of data with neural networks}, by Geoffrey Hinton and Ruslan Salakhutdinov (2006).}. DBNs were influential for several years, but have since lessened in popularity, while models such as feedforward networks and recurrent neural nets have become fashionable. Despite this, DBNs have several properties that make them interesting.
 
 One reason DBNs are interesting is that they're an example of what's called a generative model. In a feedforward network, we specify the input activations, and they determine the activations of the feature neurons later in the network. A \textit{generative model} like a DBN can be used in a similar way, but it's also possible to specify the values of some of the feature neurons and then ``run the network backward'', generating values for the input activations. More concretely, a DBN trained on images of handwritten digits can (potentially, and with some care) also be used to generate images that look like handwritten digits. In other words, the DBN would in some sense be learning to write. In this, a generative model is much like the human brain: not only can it read digits, it can also write them. In Geoffrey Hinton's memorable phrase, \href{http://www.sciencedirect.com/science/article/pii/S0079612306650346}{to recognize shapes, first learn to generate images}.
 
@@ -957,7 +956,7 @@ I will make one prediction: I believe deep learning is here to stay. The ability
 
 \textbf{Will neural networks and deep learning soon lead to artificial intelligence?} In this book we've focused on using neural nets to do specific tasks, such as classifying images. Let's broaden our ambitions, and ask: what about general-purpose thinking computers? Can neural networks and deep learning help us solve the problem of (general) artificial intelligence (AI)? And, if so, given the rapid recent progress of deep learning, can we expect general AI any time soon?
 
-Addressing these questions comprehensively would take a separate book. Instead, let me offer one observation. It's based on an idea known as \href{http://en.wikipedia.org/wiki/Conway\%27s_law}{Conway's law}:
+Addressing these questions comprehensively would take a separate book. Instead, let me offer one observation. It's based on an idea known as \href{http://en.wikipedia.org/wiki/Conway\%27s_law}{Conway's law\index{Conway's law}}:
 \begin{quote}\small
 Any organization that designs a system... will inevitably produce a design whose structure is a copy of the organization's communication structure.
 \end{quote}

@@ -2,11 +2,11 @@
 \label{sec:3.1}
 When a golf player is first learning to play golf, they usually spend most of their time developing a basic swing. Only gradually do they develop other shots, learning to chip, draw and fade the ball, building on and modifying their basic swing. In a similar way, up to now we've focused on understanding the backpropagation algorithm. It's our ``basic swing'', the foundation for learning in most work on neural networks. In this chapter I explain a suite of techniques which can be used to improve on our vanilla implementation of backpropagation, and so improve the way our networks learn.
 
-The techniques we'll develop in this chapter include: a better choice of cost function, known as the \hyperref[sec:3.1]{cross-entropy cost function}; four so-called \hyperref[sec:3.2]{``regularization'' methods} (L1 and L2 regularization, dropout, and artificial expansion of the training data), which make our networks better at generalizing beyond the training data; a better method for \hyperref[sec:3.3]{initializing the weights} in the network; and a set of heuristics to help choose good \hyperref[sec:3.5]{hyper-parameters for the network}. I'll also overview several \hyperref[sec:3.6]{other techniques} in less depth. The discussions are largely independent of one another, and so you may jump ahead if you wish. We'll also implement many of the techniques in \hyperref[sec:3.4]{running code}, and use them to improve the results obtained on the handwriting classification problem studied in Chapter 1.
+The techniques we'll develop in this chapter include: a better choice of cost function, known as the \hyperref[sec:3.1]{cross-entropy cost function}; four so-called \hyperref[sec:3.2]{``regularization'' methods} (L1 and L2 regularization\index{regularization!L2 (weight decay)}\index{weight decay}, dropout, and artificial expansion of the training data), which make our networks better at generalizing beyond the training data; a better method for \hyperref[sec:3.3]{initializing the weights} in the network; and a set of heuristics to help choose good \hyperref[sec:3.5]{hyper-parameters for the network}. I'll also overview several \hyperref[sec:3.6]{other techniques} in less depth. The discussions are largely independent of one another, and so you may jump ahead if you wish. We'll also implement many of the techniques in \hyperref[sec:3.4]{running code}, and use them to improve the results obtained on the handwriting classification problem studied in Chapter 1.
 
 Of course, we're only covering a few of the many, many techniques which have been developed for use in neural nets. The philosophy is that the best entree to the plethora of available techniques is in-depth study of a few of the most important. Mastering those important techniques is not just useful in its own right, but will also deepen your understanding of what problems can arise when you use neural networks. That will leave you well prepared to quickly pick up other techniques, as you need them.
 
-\section{The cross-entropy cost function}
+\section{The cross-entropy cost function}\index{cost function!cross-entropy}\index{learning slowdown}
 Most of us find it unpleasant to be wrong. Soon after beginning to learn the piano I gave my first performance before an audience. I was nervous, and began playing the piece an octave too low. I got confused, and couldn't continue until someone pointed out my error. I was very embarrassed. Yet while unpleasant, we also learn quickly when we're decisively wrong. You can bet that the next time I played before an audience I played in the correct octave! By contrast, we learn more slowly when our errors are less well-defined.
 
 Ideally, we hope and expect that our neural networks will learn fast from their errors. Is this what happens in practice? To answer this question, let's look at a toy example. The example involves a neuron with just one input:
@@ -57,10 +57,12 @@ How can we address the learning slowdown? It turns out that we can solve the pro
 	\input{figures/tikz/ch3/tikz29}
 \end{center}
 The output from the neuron is, of course, $a=\sigma(z)$, where $z=\sum_jw_jb_j+b$ is the weighted sum of the inputs. We define the cross-entropy cost function for this neuron by
+\begin{keyeq}
 \begin{equation}
 	C = -\frac{1}{n} \sum_x \left[y \ln a + (1-y ) \ln (1-a) \right],
 	\tag{57}\label{eq:57}
 \end{equation}
+\end{keyeq}
 where $n$ is the total number of items of training data, the sum is over all training inputs, $x$, and $y$ is the corresponding desired output.
 
 It's not obvious that the expression (\ref{eq:57}) fixes the learning slowdown problem. In fact, frankly, it's not even obvious that it makes sense to call this a cost function! Before addressing the learning slowdown, let's see in what sense the cross-entropy can be interpreted as a cost function.
@@ -173,8 +175,8 @@ When should we use the cross-entropy instead of the quadratic cost? In fact, the
 	This shows that if the output neurons are linear neurons then the quadratic cost will not give rise to any problems with a learning slowdown. In this case the quadratic cost is, in fact, an appropriate cost function to use.
 \end{exercize}
 \subsection{Using the cross-entropy to classify MNIST digits}
-The cross-entropy is easy to implement as part of a program which learns using gradient descent and backpropagation. We'll do that later in the chapter, developing an improved version of our earlier program for classifying the MNIST handwritten digits, \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/network.py}{\texttt{network.py}}. The new program is called \inline{network2.py}, and incorporates not just the cross-entropy, but also several other techniques developed in this chapter\footnote{The code is available on \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/network2.py}{GitHub}.}. For now, let's look at how well our new program classifies MNIST digits. As was the case in Chapter 1, we'll use a network with 30 hidden neurons, and we'll use a mini-batch size of 10. We set the learning rate to $\eta=0.5$\footnote{In Chapter 1 we used the quadratic cost and a learning rate of $\eta=3.0$. As discussed above, it's not possible to say precisely what it means to use the ``same'' learning rate when the cost function is changed. For both cost functions I experimented to find a learning rate that provides near-optimal performance, given the other hyper-parameter choices. \newline There is, incidentally, a very rough general heuristic for relating the learning rate for the cross-entropy and the quadratic cost. As we saw earlier, the gradient terms for the quadratic cost have an extra $\sigma' = \sigma(1-\sigma)$ term in them. Suppose we average this over values for $\sigma$, $\int_0^1\mathrm{d}\sigma \sigma(1-\sigma)=1/6$. We see that (very roughly) the quadratic cost learns an average of 6 times slower, for the same learning rate. This suggests that a reasonable starting point is to divide the learning rate for the quadratic cost by 6. Of course, this argument is far from rigorous, and shouldn't be taken too seriously. Still, it can sometimes be a useful starting point.} and we train for 30 epochs. The interface to \inline{network2.py} is slightly different than \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/network.py}{\texttt{network.py}}, but it should still be clear what is going on. You can, by the way, get documentation about \inline{network2.py}'s interface by using commands such as \inline{help(network2.Network.SGD)} in a Python shell.
-\begin{lstlisting}
+The cross-entropy is easy to implement as part of a program which learns using gradient descent and backpropagation. We'll do that later in the chapter, developing an improved version of our earlier program for classifying the MNIST handwritten digits, \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/network.py}{\texttt{network.py}}. The new program is called \inline{network2.py}\index{network2.py@\texttt{network2.py}}, and incorporates not just the cross-entropy, but also several other techniques developed in this chapter\footnote{The code is available on \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/network2.py}{GitHub}.}. For now, let's look at how well our new program classifies MNIST digits. As was the case in Chapter 1, we'll use a network with 30 hidden neurons, and we'll use a mini-batch size of 10. We set the learning rate to $\eta=0.5$\footnote{In Chapter 1 we used the quadratic cost and a learning rate of $\eta=3.0$. As discussed above, it's not possible to say precisely what it means to use the ``same'' learning rate when the cost function is changed. For both cost functions I experimented to find a learning rate that provides near-optimal performance, given the other hyper-parameter choices. \newline There is, incidentally, a very rough general heuristic for relating the learning rate for the cross-entropy and the quadratic cost. As we saw earlier, the gradient terms for the quadratic cost have an extra $\sigma' = \sigma(1-\sigma)$ term in them. Suppose we average this over values for $\sigma$, $\int_0^1\mathrm{d}\sigma \sigma(1-\sigma)=1/6$. We see that (very roughly) the quadratic cost learns an average of 6 times slower, for the same learning rate. This suggests that a reasonable starting point is to divide the learning rate for the quadratic cost by 6. Of course, this argument is far from rigorous, and shouldn't be taken too seriously. Still, it can sometimes be a useful starting point.} and we train for 30 epochs. The interface to \inline{network2.py} is slightly different than \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/network.py}{\texttt{network.py}}, but it should still be clear what is going on. You can, by the way, get documentation about \inline{network2.py}'s interface by using commands such as \inline{help(network2.Network.SGD)} in a Python shell.
+\begin{lstlisting}[style=nndlrepl]
 >>> import mnist_loader
 >>> training_data, validation_data, test_data = mnist_loader.load_data_wrapper()
 >>> import network2
@@ -190,7 +192,7 @@ It's encouraging that the cross-entropy cost gives us similar or better results 
 	
 This, by the way, is part of a general pattern that we'll see through this chapter and, indeed, through much of the rest of the book. We'll develop a new technique, we'll try it out, and we'll get ``improved'' results. It is, of course, nice that we see such improvements. But the interpretation of such improvements is always problematic. They're only truly convincing if we see an improvement after putting tremendous effort into optimizing all the other hyper-parameters. That's a great deal of work, requiring lots of computing power, and we're not usually going to do such an exhaustive investigation. Instead, we'll proceed on the basis of informal tests like those done above. Still, you should keep in mind that such tests fall short of definitive proof, and remain alert to signs that the arguments are breaking down.
 	
-By now, we've discussed the cross-entropy at great length. Why go to so much effort when it gives only a small improvement to our MNIST results? Later in the chapter we'll see other techniques -- notably, regularization -- which give much bigger improvements. So why so much focus on cross-entropy? Part of the reason is that the cross-entropy is a widely-used cost function, and so is worth understanding well. But the more important reason is that neuron saturation is an important problem in neural nets, a problem we'll return to repeatedly throughout the book. And so I've discussed the cross-entropy at length because it's a good laboratory to begin understanding neuron saturation and how it may be addressed.
+By now, we've discussed the cross-entropy at great length. Why go to so much effort when it gives only a small improvement to our MNIST results? Later in the chapter we'll see other techniques -- notably, regularization -- which give much bigger improvements. So why so much focus on cross-entropy? Part of the reason is that the cross-entropy is a widely-used cost function, and so is worth understanding well. But the more important reason is that neuron saturation\index{saturation, neuron} is an important problem in neural nets, a problem we'll return to repeatedly throughout the book. And so I've discussed the cross-entropy at length because it's a good laboratory to begin understanding neuron saturation and how it may be addressed.
 
 \subsection{What does the cross-entropy mean? Where does it come from?}
 Our discussion of the cross-entropy has focused on algebraic analysis and practical implementation. That's useful, but it leaves unanswered broader conceptual questions, like: what does the cross-entropy mean? Is there some intuitive way of thinking about the cross-entropy? And how could we have dreamed up the cross-entropy in the first place?
@@ -234,13 +236,15 @@ What about the intuitive meaning of the cross-entropy? How should we think about
 \end{exercize}
 
 \subsection{Softmax}
-In this chapter we'll mostly use the cross-entropy cost to address the problem of learning slowdown. However, I want to briefly describe another approach to the problem, based on what are called \textit{softmax} layers of neurons. We're not actually going to use softmax layers in the remainder of the chapter, so if you're in a great hurry, you can skip to the next section. However, softmax is still worth understanding, in part because it's intrinsically interesting, and in part because we'll use softmax layers in Chapter 6, in our discussion of deep neural networks.
+In this chapter we'll mostly use the cross-entropy cost to address the problem of learning slowdown. However, I want to briefly describe another approach to the problem, based on what are called \textit{softmax\index{softmax layer}\index{cost function!log-likelihood}} layers of neurons. We're not actually going to use softmax layers in the remainder of the chapter, so if you're in a great hurry, you can skip to the next section. However, softmax is still worth understanding, in part because it's intrinsically interesting, and in part because we'll use softmax layers in Chapter 6, in our discussion of deep neural networks.
 
 The idea of softmax is to define a new type of output layer for our neural networks. It begins in the same way as with a sigmoid layer, by forming the weighted inputs\footnote{In describing the softmax we'll make frequent use of notation introduced in the last chapter. You may wish to revisit that chapter if you need to refresh your memory about the meaning of the notation.} $z^L_j=\sum_kw^L_{jk}a^{L-1}_k+b^L_j$. However, we don't apply the sigmoid function to get the output. Instead, in a softmax layer we apply the so-called softmax function to the $z^L_j$. According to this function, the activation $a^L_j$ of the $j$-th output neuron is
+\begin{keyeq}
 \begin{equation}
-	a^L_j = \frac{e^{x^L_j}}{\sum_ke^{z^L_k}}
+	a^L_j = \frac{e^{z^L_j}}{\sum_k e^{z^L_k}}
 	\tag{78}\label{eq:78}
 \end{equation}
+\end{keyeq}
 where in the denominator we sum over all the output neurons.
 
 If you're not familiar with the softmax function, Equation~(\ref{eq:78}) may look pretty opaque. It's certainly not obvious why we'd want to use this function. And it's also not obvious that this will help us address the learning slowdown problem. To better understand Equation~(\ref{eq:78}), suppose we have a network with four output neurons, and four corresponding weighted inputs, which we'll denote $z^L_1,z^L_2,z^L_3,$ and $z^L_4$. Figure~\ref{fig:softmax} shows  a graph of the corresponding output activations for different inputs\footnote{This paragraph is an adaptation of an animation from online version of the book.}.
@@ -326,7 +330,7 @@ where $c$ is a positive constant. Note that $c=1$ corresponds to the standard so
 Using this expression we can apply the backpropagation algorithm to a network using a softmax output layer and the log-likelihood cost.
 \end{exercize}
 
-\section{Overfitting and regularization}
+\section{Overfitting and regularization}\index{overfitting}\index{regularization}
 \label{sec:3.2}
 The Nobel prize winning physicist Enrico Fermi was once asked his opinion of a mathematical model some colleagues had proposed as the solution to an important unsolved physics problem. The model gave excellent agreement with experiment, but Fermi was skeptical. He asked how many free parameters could be set in the model. ``Four'' was the answer. Fermi replied\footnote{The quote comes from a charming article by \href{http://www.nature.com/nature/journal/v427/n6972/full/427297a.html}{Freeman Dyson}, who is one of the people who proposed the flawed model. A four-parameter elephant may be found \href{http://www.johndcook.com/blog/2011/06/21/how-to-fit-an-elephant/}{here}.} : ``I remember my friend Johnny von Neumann used to say, with four parameters I can fit an elephant, and with five I can make him wiggle his trunk.''.
 
@@ -337,8 +341,7 @@ Fermi and von Neumann were suspicious of models with four parameters. Our 30 hid
 Let's sharpen this problem up by constructing a situation where our network does a bad job generalizing to new situations. We'll use our 30 hidden neuron network, with its 23,860 parameters. But we won't train the network using all 50,000 MNIST training images. Instead, we'll use just the first 1,000 training images. Using that restricted set will make the problem with generalization much more evident. We'll train in a similar way to before, using the cross-entropy cost function, with a learning rate of $\eta=0.5$ and a mini-batch size of 10. However, we'll train for 400 epochs, a somewhat larger number than before, because we're not using as many training examples. Let's use \inline{network2} to look at the way the cost function changes:
 
 
-\begin{lstlisting}
-
+\begin{lstlisting}[style=nndlrepl]
 >>> import mnist_loader 
 >>> training_data, validation_data, test_data = mnist_loader.load_data_wrapper()
 >>> import network2 
@@ -376,15 +379,15 @@ Overfitting is a major problem in neural networks. This is especially true in mo
 The obvious way to detect overfitting is to use the approach above, keeping track of accuracy on the test data as our network trains. If we see that the accuracy on the test data is no longer improving, then we should stop training. Of course, strictly speaking, this is not necessarily a sign of overfitting. It might be that accuracy on the test data and the training data both stop improving at the same time. Still, adopting this strategy will prevent overfitting.
 
 In fact, we'll use a variation on this strategy. Recall that when we load in the MNIST data we load in three data sets:
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> import mnist_loader 
 >>> training_data, validation_data, test_data = mnist_loader.load_data_wrapper()
 \end{lstlisting}
-Up to now we've been using the \inline{training_data} and \inline{test_data}, and ignoring the \texttt{validation\_data}. The \inline{validation_data} contains 10,000 images of digits, images which are different from the 50,000 images in the MNIST training set, and the 10,000 images in the MNIST test set. Instead of using the \inline{test_data} to prevent overfitting, we will use the \inline{validation_data}. To do this, we'll use much the same strategy as was described above for the \inline{test_data}. That is, we'll compute the classification accuracy on the \inline{validation_data} at the end of each epoch. Once the classification accuracy on the \inline{validation_data} has saturated, we stop training. This strategy is called early stopping. Of course, in practice we won't immediately know when the accuracy has saturated. Instead, we continue training until we're confident that the accuracy has saturated\footnote{It requires some judgment to determine when to stop. In my earlier graphs I identified epoch 280 as the place at which accuracy saturated. It's possible that was too pessimistic. Neural networks sometimes plateau for a while in training, before continuing to improve. I wouldn't be surprised if more learning could have occurred even after epoch 400, although the magnitude of any further improvement would likely be small. So it's possible to adopt more or less aggressive strategies for early stopping.}.
+Up to now we've been using the \inline{training_data} and \inline{test_data}, and ignoring the \texttt{validation\_data}. The \inline{validation_data} contains 10,000 images of digits, images which are different from the 50,000 images in the MNIST training set, and the 10,000 images in the MNIST test set. Instead of using the \inline{test_data} to prevent overfitting, we will use the \inline{validation_data}. To do this, we'll use much the same strategy as was described above for the \inline{test_data}. That is, we'll compute the classification accuracy on the \inline{validation_data} at the end of each epoch. Once the classification accuracy on the \inline{validation_data} has saturated, we stop training. This strategy is called early stopping\index{early stopping}. Of course, in practice we won't immediately know when the accuracy has saturated. Instead, we continue training until we're confident that the accuracy has saturated\footnote{It requires some judgment to determine when to stop. In my earlier graphs I identified epoch 280 as the place at which accuracy saturated. It's possible that was too pessimistic. Neural networks sometimes plateau for a while in training, before continuing to improve. I wouldn't be surprised if more learning could have occurred even after epoch 400, although the magnitude of any further improvement would likely be small. So it's possible to adopt more or less aggressive strategies for early stopping.}.
 
 Why use the \inline{validation_data} to prevent overfitting, rather than the \inline{test_data}? In fact, this is part of a more general strategy, which is to use the \inline{validation_data} to evaluate different trial choices of hyper-parameters such as the number of epochs to train for, the learning rate, the best network architecture, and so on. We use such evaluations to find and set good values for the hyper-parameters. Indeed, although I haven't mentioned it until now, that is, in part, how I arrived at the hyper-parameter choices made earlier in this book. (More on this later.)
 
-Of course, that doesn't in any way answer the question of why we're using the \texttt{validation\_data} to prevent overfitting, rather than the \inline{test_data}. Instead, it replaces it with a more general question, which is why we're using the \inline{validation_data} rather than the \inline{test_data} to set good hyper-parameters? To understand why, consider that when setting hyper-parameters we're likely to try many different choices for the hyper-parameters. If we set the hyper-parameters based on evaluations of the \inline{test_data} it's possible we'll end up overfitting our hyper-parameters to the \inline{test_data}. That is, we may end up finding hyper-parameters which fit particular peculiarities of the \inline{test_data}, but where the performance of the network won't generalize to other data sets. We guard against that by figuring out the hyper-parameters using the \inline{validation_data}. Then, once we've got the hyper-parameters we want, we do a final evaluation of accuracy using the \inline{test_data}. That gives us confidence that our results on the \inline{test_data} are a true measure of how well our neural network generalizes. To put it another way, you can think of the validation data as a type of training data that helps us learn good hyper-parameters. This approach to finding good hyper-parameters is sometimes known as the hold out method, since the \inline{validation_data} is kept apart or ``held out'' from the \inline{training_data}.
+Of course, that doesn't in any way answer the question of why we're using the \texttt{validation\_data} to prevent overfitting, rather than the \inline{test_data}. Instead, it replaces it with a more general question, which is why we're using the \inline{validation_data} rather than the \inline{test_data} to set good hyper-parameters? To understand why, consider that when setting hyper-parameters we're likely to try many different choices for the hyper-parameters. If we set the hyper-parameters based on evaluations of the \inline{test_data} it's possible we'll end up overfitting our hyper-parameters to the \inline{test_data}. That is, we may end up finding hyper-parameters which fit particular peculiarities of the \inline{test_data}, but where the performance of the network won't generalize to other data sets. We guard against that by figuring out the hyper-parameters using the \inline{validation_data}. Then, once we've got the hyper-parameters we want, we do a final evaluation of accuracy using the \inline{test_data}. That gives us confidence that our results on the \inline{test_data} are a true measure of how well our neural network generalizes. To put it another way, you can think of the validation data\index{validation data} as a type of training data that helps us learn good hyper-parameters. This approach to finding good hyper-parameters is sometimes known as the hold out method, since the \inline{validation_data} is kept apart or ``held out'' from the \inline{training_data}.
 
 Now, in practice, even after evaluating performance on the \inline{test_data} we may change our minds and want to try another approach -- perhaps a different network architecture -- which will involve finding a new set of hyper-parameters. If we do this, isn't there a danger we'll end up overfitting to the \inline{test_data} as well? Do we need a potentially infinite regress of data sets, so we can be confident our results will generalize? Addressing this concern fully is a deep and difficult problem. But for our practical purposes, we're not going to worry too much about this question. Instead, we'll plunge ahead, using the basic hold out method, based on the \inline{training_data}, \inline{validation_data}, and \inline{test_data}, as described above.
 
@@ -399,9 +402,11 @@ As you can see, the accuracy on the test and training data remain much closer to
 Increasing the amount of training data is one way of reducing overfitting. Are there other ways we can reduce the extent to which overfitting occurs? One possible approach is to reduce the size of our network. However, large networks have the potential to be more powerful than small networks, and so this is an option we'd only adopt reluctantly.
 
 Fortunately, there are other techniques which can reduce overfitting, even when we have a fixed network and fixed training data. These are known as \textit{regularization} techniques. In this section I describe one of the most commonly used regularization techniques, a technique sometimes known as \textit{weight decay} or \textit{L2 regularization}. The idea of L2 regularization is to add an extra term to the cost function, a term called the \textit{regularization term}. Here's the regularized cross-entropy:
+\begin{keyeq}
 \begin{equation}
 C = -\frac{1}{n} \sum_{xj} \left[ y_j \ln a^L_j+(1-y_j) \ln (1-a^L_j)\right] + \frac{\lambda}{2n} \sum_w w^2. \tag{85}\label{eq:85}
 \end{equation}
+\end{keyeq}
 The first term is just the usual expression for the cross-entropy. But we've added a second term, namely the sum of the squares of all the weights in the network. This is scaled by a factor $\lambda/2n$, where $\lambda>0$ is known as the \textit{regularization parameter}, and $n$ is, as usual, the size of our training set. I'll discuss later how $\lambda$ is chosen. It's also worth noting that the regularization term doesn't include the biases. I'll also come back to that below.
 
 Of course, it's possible to regularize other cost functions, such as the quadratic cost. This can be done in a similar way:
@@ -449,8 +454,7 @@ where the sum is over training examples $x$ in the mini-batch.
 
 Let's see how regularization changes the performance of our neural network. We'll use a network with 30 hidden neurons, a mini-batch size of 10, a learning rate of 0.5, and the cross-entropy cost function. However, this time we'll use a regularization parameter of $\lambda =0.1$. Note that in the code, we use the variable name \inline{lmbda}, because \inline{lambda} is a reserved word in Python, with an unrelated meaning. I've also used the \inline{test_data} again, not the \inline{validation_data}. Strictly speaking, we should use the \inline{validation_data}, for all the reasons we discussed earlier. But I decided to use the \inline{test_data} because it makes the results more directly comparable with our earlier, unregularized results. You can easily change the code to use the \inline{validation_data} instead, and you'll find that it gives similar results.
 
-\begin{lstlisting}
-
+\begin{lstlisting}[style=nndlrepl]
 >>> import mnist_loader 
 >>> training_data, validation_data, test_data =  mnist_loader.load_data_wrapper() 
 >>> import network2 
@@ -472,7 +476,7 @@ What happens if we move out of the artificial environment of just having 1,000 t
 
 Okay, let's train our network, stopping first to re-initialize the weights:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net.large_weight_initializer()
 >>> net.SGD(training_data, 30, 10, 0.5, evaluation_data=test_data, lmbda = 5.0,
 ... monitor_evaluation_accuracy=True, monitor_training_accuracy=True)
@@ -486,13 +490,11 @@ There's lots of good news here. First, our classification accuracy on the test d
 
 Finally, let's see what test classification accuracy we get when we use 100 hidden neurons and a regularization parameter of $\lambda =5.0$. I won't go through a detailed analysis of overfitting here, this is purely for fun, just to see how high an accuracy we can get when we use our new tricks: the cross-entropy cost function and L2 regularization.
 
-\begin{lstlisting}
-
+\begin{lstlisting}[style=nndlrepl]
 >>> net = network2.Network([784, 100, 10], cost=network2.CrossEntropyCost)
 >>> net.large_weight_initializer()
 >>> net.SGD(training_data, 30, 10, 0.5, lmbda=5.0, evaluation_data=validation_data,
 ... monitor_evaluation_accuracy=True)
-
 \end{lstlisting}
 The final result is a classification accuracy of 97.92 percent on the validation data. That's a big jump from the 30 hidden neuron case. In fact, tuning just a little more, to run for 60 epochs at $\eta=0.1$ and $\lambda =5.0$ we break the 98 percent barrier, achieving 98.04 percent classification accuracy on the validation data. Not bad for what turns out to be 152 lines of code!
 
@@ -568,7 +570,7 @@ Let me conclude this section by returning to a detail which I left unexplained e
 
 
 \subsection{Other techniques for regularization}
-There are many regularization techniques other than L2 regularization. In fact, so many techniques have been developed that I can't possibly summarize them all. In this section I briefly describe three other approaches to reducing overfitting: L1 regularization, dropout, and artificially increasing the training set size. We won't go into nearly as much depth studying these techniques as we did earlier. Instead, the purpose is to get familiar with the main ideas, and to appreciate something of the diversity of regularization techniques available.
+There are many regularization techniques other than L2 regularization. In fact, so many techniques have been developed that I can't possibly summarize them all. In this section I briefly describe three other approaches to reducing overfitting: L1 regularization\index{regularization!L1}, dropout, and artificially increasing the training set size. We won't go into nearly as much depth studying these techniques as we did earlier. Instead, the purpose is to get familiar with the main ideas, and to appreciate something of the diversity of regularization techniques available.
 
 \textbf{L1 regularization:} In this approach we modify the unregularized cost function by adding the sum of the absolute values of the weights:
 \begin{equation}
@@ -593,7 +595,7 @@ In both expressions the effect of regularization is to shrink the weights. This 
 
 I've glossed over an issue in the above discussion, which is that the partial derivative $\partial{}C/\partial{}w$ isn't defined when $w=0$. The reason is that the function $|w|$ has a sharp ``corner'' at $w=0$, and so isn't differentiable at that point. That's okay, though. What we'll do is just apply the usual (unregularized) rule for stochastic gradient descent when $w=0$. That should be okay -- intuitively, the effect of regularization is to shrink weights, and obviously it can't shrink a weight which is already 0. To put it more precisely, we'll use Equations (\ref{eq:96}) and (\ref{eq:97}) with the convention that $\operatorname{sgn}(0)=0$. That gives a nice, compact rule for doing stochastic gradient descent with L1 regularization.
 
-\textbf{Dropout:}\label{dropout} Dropout is a radically different technique for regularization. Unlike L1 and L2 regularization, dropout doesn't rely on modifying the cost function. Instead, in dropout we modify the network itself. Let me describe the basic mechanics of how dropout works, before getting into why it works, and what the results are.
+\textbf{Dropout:}\index{dropout}\index{regularization!dropout}\label{dropout} Dropout is a radically different technique for regularization. Unlike L1 and L2 regularization, dropout doesn't rely on modifying the cost function. Instead, in dropout we modify the network itself. Let me describe the basic mechanics of how dropout works, before getting into why it works, and what the results are.
 
 Suppose we're trying to train a network:
 \begin{center}
@@ -616,7 +618,7 @@ A related heuristic explanation for dropout is given in one of the earliest pape
 
 Of course, the true measure of dropout is that it has been very successful in improving the performance of neural networks. The original paper\footnote{\href{http://arxiv.org/pdf/1207.0580.pdf}{Improving neural networks by preventing co-adaptation of feature detectors} by Geoffrey Hinton, Nitish Srivastava, Alex Krizhevsky, Ilya Sutskever, and Ruslan Salakhutdinov (2012). Note that the paper discusses a number of subtleties that I have glossed over in this brief introduction.} introducing the technique applied it to many different tasks. For us, it's of particular interest that they applied dropout to MNIST digit classification, using a vanilla feedforward neural network along lines similar to those we've been considering. The paper noted that the best result anyone had achieved up to that point using such an architecture was 98.4 percent classification accuracy on the test set. They improved that to 98.7 percent accuracy using a combination of dropout and a modified form of L2 regularization. Similarly impressive results have been obtained for many other tasks, including problems in image and speech recognition, and natural language processing. Dropout has been especially useful in training large, deep networks, where the problem of overfitting is often acute.
 
-\textbf{Artificially expanding the training data:} We saw earlier that our MNIST classification accuracy dropped down to percentages in the mid-80s when we used only 1,000 training images. It's not surprising that this is the case, since less training data means our network will be exposed to fewer variations in the way human beings write digits. Let's try training our 30 hidden neuron network with a variety of different training data set sizes, to see how performance varies. We train using a mini-batch size of 10, a learning rate $\eta=0.5$, a regularization parameter $\lambda=5.0$, and the cross-entropy cost function. We will train for 30 epochs when the full training data set is used, and scale up the number of epochs proportionally when smaller training sets are used. To ensure the weight decay factor remains the same across training sets, we will use a regularization parameter of $\lambda=5.0$ when the full training data set is used, and scale down $\lambda$ proportionally when smaller training sets are used\footnote{This and the next two graph are produced with the program \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/fig/more_data.py}{\texttt{more\_data.py}}.}.
+\textbf{Artificially expanding\index{data augmentation} the training data:} We saw earlier that our MNIST classification accuracy dropped down to percentages in the mid-80s when we used only 1,000 training images. It's not surprising that this is the case, since less training data means our network will be exposed to fewer variations in the way human beings write digits. Let's try training our 30 hidden neuron network with a variety of different training data set sizes, to see how performance varies. We train using a mini-batch size of 10, a learning rate $\eta=0.5$, a regularization parameter $\lambda=5.0$, and the cross-entropy cost function. We will train for 30 epochs when the full training data set is used, and scale up the number of epochs proportionally when smaller training sets are used. To ensure the weight decay factor remains the same across training sets, we will use a regularization parameter of $\lambda=5.0$ when the full training data set is used, and scale down $\lambda$ proportionally when smaller training sets are used\footnote{This and the next two graph are produced with the program \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/fig/more_data.py}{\texttt{more\_data.py}}.}.
 \begin{center}
 	\input{figures/tikz/ch3/more_data}
 \end{center}
@@ -664,7 +666,7 @@ All this is a caution to keep in mind, both when doing development, and when rea
 \end{exercize}
 \textbf{Summing up:} We've now completed our dive into overfitting and regularization. Of course, we'll return again to the issue. As I've mentioned several times, overfitting is a major problem in neural networks, especially as computers get more powerful, and we have the ability to train larger networks. As a result there's a pressing need to develop powerful regularization techniques to reduce overfitting, and this is an extremely active area of current work.
 
-\section{Weight initialization}
+\section{Weight initialization}\index{weight initialization}
 \label{sec:3.3}
 When we create our neural networks, we have to make choices for the initial weights and biases. Up to now, we've been choosing them according to a prescription which I discussed only briefly back in Chapter 1. Just to remind you, that prescription was to choose both the weights and biases using independent Gaussian random variables, normalized to have mean 0 and standard deviation 1. While this approach has worked well, it was quite ad hoc, and it's worth revisiting to see if we can find a better way of setting our initial weights and biases, and perhaps help our neural networks learn faster.
 
@@ -700,7 +702,7 @@ Such a neuron is much less likely to saturate, and correspondingly much less lik
 I stated above that we'll continue to initialize the biases as before, as Gaussian random variables with a mean of 0 and a standard deviation of 1. This is okay, because it doesn't make it too much more likely that our neurons will saturate. In fact, it doesn't much matter how we initialize the biases, provided we avoid the problem with saturation. Some people go so far as to initialize all the biases to 0, and rely on gradient descent to learn appropriate biases. But since it's unlikely to make much difference, we'll continue with the same initialization procedure as before.
 
 Let's compare the results for both our old and new approaches to weight initialization, using the MNIST digit classification task. As before, we'll use 30 hidden neurons, a mini-batch size of 10, a regularization parameter $\lambda=5.0$, and the cross-entropy cost function. We will decrease the learning rate slightly from $\eta=0.5$ to 0.1, since that makes the results a little more easily visible in the graphs. We can train using the old method of weight initialization:
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> import mnist_loader
 >>> training_data, validation_data, test_data =  mnist_loader.load_data_wrapper()
 >>> import network2
@@ -710,7 +712,7 @@ Let's compare the results for both our old and new approaches to weight initiali
 ... monitor_evaluation_accuracy=True)
 \end{lstlisting}
 We can also train using the new approach to weight initialization. This is actually even easier, since \inline{network2}'s default way of initializing the weights is using this new approach. That means we can omit the \inline{net.large_weight_initializer()} call above: 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = network2.Network([784, 30, 10], cost=network2.CrossEntropyCost)
 >>> net.SGD(training_data, 30, 10, 0.1, lmbda = 5.0, evaluation_data=validation_data, 
 ... monitor_evaluation_accuracy=True)
@@ -738,25 +740,25 @@ Let's implement the ideas we've discussed in this chapter. We'll develop a new p
 As was the case in \inline{network.py}, the star of \inline{network2.py} is the \inline{Network} class, which we use to represent our neural networks. We initialize an instance of \inline{Network} with a list of \inline{sizes} for the respective layers in the network, and a choice for the cost to use, defaulting to the cross-entropy:
 \begin{lstlisting}
 class Network(object):
-	def __init__(self, sizes, cost=CrossEntropyCost):
-		self.num_layers = len(sizes)
-		self.sizes = sizes
-		self.default_weight_initializer()
-		self.cost=cost
+    def __init__(self, sizes, cost=CrossEntropyCost):
+        self.num_layers = len(sizes)
+        self.sizes = sizes
+        self.default_weight_initializer()
+        self.cost=cost
 \end{lstlisting}
 The first couple of lines of the \inline{__init__} method are the same as in \inline{network.py}, and are pretty self-explanatory. But the next two lines are new, and we need to understand what they're doing in detail.
 
 Let's start by examining the \inline{default_weight_initializer} method. This makes use of our new and improved approach to weight initialization. As we've seen, in that approach the weights input to a neuron are initialized as Gaussian random variables with mean 0 and standard deviation 1 divided by the square root of the number of connections input to the neuron. Also in this method we'll initialize the biases, using Gaussian random variables with mean 0 and standard deviation 1. Here's the code:
 \begin{lstlisting}
 def default_weight_initializer(self):
-	self.biases = [np.random.randn(y, 1) for y in self.sizes[1:]]
-	self.weights = [np.random.randn(y, x)/np.sqrt(x) for x, y in zip(self.sizes[:-1], self.sizes[1:])]
+    self.biases = [np.random.randn(y, 1) for y in self.sizes[1:]]
+    self.weights = [np.random.randn(y, x)/np.sqrt(x) for x, y in zip(self.sizes[:-1], self.sizes[1:])]
 \end{lstlisting}
 To understand the code, it may help to recall that \inline{np} is the Numpy library for doing linear algebra. We'll import Numpy at the beginning of our program. Also, notice that we don't initialize any biases for the first layer of neurons. We avoid doing this because the first layer is an input layer, and so any biases would not be used. We did exactly the same thing in \inline{network.py}. Complementing the \inline{default_weight_initializer} we'll also include a \texttt{large\_weight\_initializer} method. This method initializes the weights and biases using the old approach from Chapter 1, with both weights and biases initialized as Gaussian random variables with mean 0 and standard deviation 1. The code is, of course, only a tiny bit different from the \inline{default_weight_initializer}:
 \begin{lstlisting}
 def large_weight_initializer(self):
-	self.biases = [np.random.randn(y, 1) for y in self.sizes[1:]]
-	self.weights = [np.random.randn(y, x) for x, y in zip(self.sizes[:-1], self.sizes[1:])]
+    self.biases = [np.random.randn(y, 1) for y in self.sizes[1:]]
+    self.weights = [np.random.randn(y, x) for x, y in zip(self.sizes[:-1], self.sizes[1:])]
 \end{lstlisting}
 I've included the \inline{large_weight_initializer} method mostly as a convenience to make it easier to compare the results in this chapter to those in Chapter 1. I can't think of many practical situations where I would recommend using it!
 
@@ -780,15 +782,16 @@ In a similar way, \inline{network2.py} also contains a class to represent the qu
 
 \begin{lstlisting}
 class QuadraticCost(object):
-	@staticmethod
-	def fn(a, y):
-		return 0.5*np.linalg.norm(a-y)**2
-	@staticmethod
-	def delta(z, a, y):
-		return (a-y) * sigmoid_prime(z)
+    @staticmethod
+    def fn(a, y):
+        return 0.5*np.linalg.norm(a-y)**2
+    @staticmethod
+    def delta(z, a, y):
+        return (a-y) * sigmoid_prime(z)
 \end{lstlisting}
 We've now understood the main differences between \inline{network2.py} and \inline{network.py}. It's all pretty simple stuff. There are a number of smaller changes, which I'll discuss below, including the implementation of L2 regularization. Before getting to that, let's look at the complete code for \inline{network2.py}. You don't need to read all the code in detail, but it is worth understanding the broad structure, and in particular reading the documentation strings, so you understand what each piece of the program is doing. Of course, you're also welcome to delve as deeply as you wish! If you get lost, you may wish to continue reading the prose below, and return to the code later. Anyway, here's the code:
-\begin{lstlisting}
+\nndlcodebar{src/network2.py}
+\begin{lstlisting}[style=nndlfile]
 """network2.py
 ~~~~~~~~~~~~~~
 
@@ -812,304 +815,304 @@ import numpy as np
 
 class QuadraticCost(object):
 
-	@staticmethod
-	def fn(a, y):
-		"""Return the cost associated with an output ``a`` and desired output	``y``.
-		"""
-		return 0.5*np.linalg.norm(a-y)**2
+    @staticmethod
+    def fn(a, y):
+        """Return the cost associated with an output ``a`` and desired output   ``y``.
+        """
+        return 0.5*np.linalg.norm(a-y)**2
 
-	@staticmethod
-	def delta(z, a, y):
-		"""Return the error delta from the output layer."""
-		return (a-y) * sigmoid_prime(z)
+    @staticmethod
+    def delta(z, a, y):
+        """Return the error delta from the output layer."""
+        return (a-y) * sigmoid_prime(z)
 
 class CrossEntropyCost(object):
 
-	@staticmethod
-		def fn(a, y):
-		"""Return the cost associated with an output ``a`` and desired output
-		``y``.  Note that np.nan_to_num is used to ensure numerical
-		stability.  In particular, if both ``a`` and ``y`` have a 1.0
-		in the same slot, then the expression (1-y)*np.log(1-a)
-		returns nan.  The np.nan_to_num ensures that that is converted
-		to the correct value (0.0).
-		
-		"""
-		return np.sum(np.nan_to_num(-y*np.log(a)-(1-y)*np.log(1-a)))
+    @staticmethod
+        def fn(a, y):
+        """Return the cost associated with an output ``a`` and desired output
+        ``y``.  Note that np.nan_to_num is used to ensure numerical
+        stability.  In particular, if both ``a`` and ``y`` have a 1.0
+        in the same slot, then the expression (1-y)*np.log(1-a)
+        returns nan.  The np.nan_to_num ensures that that is converted
+        to the correct value (0.0).
+        
+        """
+        return np.sum(np.nan_to_num(-y*np.log(a)-(1-y)*np.log(1-a)))
 
-	@staticmethod
-	def delta(z, a, y):
-		"""Return the error delta from the output layer.  Note that the
-		parameter ``z`` is not used by the method.  It is included in
-		the method's parameters in order to make the interface
-		consistent with the delta method for other cost classes.
-		
-		"""
-		return (a-y)
+    @staticmethod
+    def delta(z, a, y):
+        """Return the error delta from the output layer.  Note that the
+        parameter ``z`` is not used by the method.  It is included in
+        the method's parameters in order to make the interface
+        consistent with the delta method for other cost classes.
+        
+        """
+        return (a-y)
 
 
 #### Main Network class
 class Network(object):
-	
-	def __init__(self, sizes, cost=CrossEntropyCost):
-		"""The list ``sizes`` contains the number of neurons in the respective
-		layers of the network.  For example, if the list was [2, 3, 1]
-		then it would be a three-layer network, with the first layer
-		containing 2 neurons, the second layer 3 neurons, and the
-		third layer 1 neuron.  The biases and weights for the network
-		are initialized randomly, using
-		``self.default_weight_initializer`` (see docstring for that
-		method).
-		
-		"""
-		self.num_layers = len(sizes)
-		self.sizes = sizes
-		self.default_weight_initializer()
-		self.cost=cost
+    
+    def __init__(self, sizes, cost=CrossEntropyCost):
+        """The list ``sizes`` contains the number of neurons in the respective
+        layers of the network.  For example, if the list was [2, 3, 1]
+        then it would be a three-layer network, with the first layer
+        containing 2 neurons, the second layer 3 neurons, and the
+        third layer 1 neuron.  The biases and weights for the network
+        are initialized randomly, using
+        ``self.default_weight_initializer`` (see docstring for that
+        method).
+        
+        """
+        self.num_layers = len(sizes)
+        self.sizes = sizes
+        self.default_weight_initializer()
+        self.cost=cost
 
-	def default_weight_initializer(self):
-		"""Initialize each weight using a Gaussian distribution with mean 0
-		and standard deviation 1 over the square root of the number of
-		weights connecting to the same neuron.  Initialize the biases
-		using a Gaussian distribution with mean 0 and standard
-		deviation 1.
-	
-		Note that the first layer is assumed to be an input layer, and
-		by convention we won't set any biases for those neurons, since
-		biases are only ever used in computing the outputs from later
-		layers.
-		
-		"""
-		self.biases = [np.random.randn(y, 1) for y in self.sizes[1:]]
-		self.weights = [np.random.randn(y, x)/np.sqrt(x) for x, y in zip(self.sizes[:-1], self.sizes[1:])]
+    def default_weight_initializer(self):
+        """Initialize each weight using a Gaussian distribution with mean 0
+        and standard deviation 1 over the square root of the number of
+        weights connecting to the same neuron.  Initialize the biases
+        using a Gaussian distribution with mean 0 and standard
+        deviation 1.
+    
+        Note that the first layer is assumed to be an input layer, and
+        by convention we won't set any biases for those neurons, since
+        biases are only ever used in computing the outputs from later
+        layers.
+        
+        """
+        self.biases = [np.random.randn(y, 1) for y in self.sizes[1:]]
+        self.weights = [np.random.randn(y, x)/np.sqrt(x) for x, y in zip(self.sizes[:-1], self.sizes[1:])]
 
-	def large_weight_initializer(self):
-		"""Initialize the weights using a Gaussian distribution with mean 0
-		and standard deviation 1.  Initialize the biases using a
-		Gaussian distribution with mean 0 and standard deviation 1.
-		
-		Note that the first layer is assumed to be an input layer, and
-		by convention we won't set any biases for those neurons, since
-		biases are only ever used in computing the outputs from later
-		layers.
-		
-		This weight and bias initializer uses the same approach as in
-		Chapter 1, and is included for purposes of comparison.  It
-		will usually be better to use the default weight initializer
-		instead.
-		
-		"""
-		self.biases = [np.random.randn(y, 1) for y in self.sizes[1:]]
-		self.weights = [np.random.randn(y, x)
-		for x, y in zip(self.sizes[:-1], self.sizes[1:])]
-	
-	def feedforward(self, a):
-		"""Return the output of the network if ``a`` is input."""
-		for b, w in zip(self.biases, self.weights):
-		a = sigmoid(np.dot(w, a)+b)
-		return a
-	
-	def SGD(self, training_data, epochs, mini_batch_size, eta, lmbda = 0.0, evaluation_data=None, monitor_evaluation_cost=False, monitor_evaluation_accuracy=False, monitor_training_cost=False, monitor_training_accuracy=False):
-		"""Train the neural network using mini-batch stochastic gradient
-		descent.  The ``training_data`` is a list of tuples ``(x, y)``
-		representing the training inputs and the desired outputs.  The
-		other non-optional parameters are self-explanatory, as is the
-		regularization parameter ``lmbda``.  The method also accepts
-		``evaluation_data``, usually either the validation or test
-		data.  We can monitor the cost and accuracy on either the
-		evaluation data or the training data, by setting the
-		appropriate flags.  The method returns a tuple containing four
-		lists: the (per-epoch) costs on the evaluation data, the
-		accuracies on the evaluation data, the costs on the training
-		data, and the accuracies on the training data.  All values are
-		evaluated at the end of each training epoch.  So, for example,
-		if we train for 30 epochs, then the first element of the tuple
-		will be a 30-element list containing the cost on the
-		evaluation data at the end of each epoch. Note that the lists
-		are empty if the corresponding flag is not set.
-		
-		"""
-		if evaluation_data:
-			n_data = len(evaluation_data)
-		n = len(training_data)
-		evaluation_cost, evaluation_accuracy = [], []
-		training_cost, training_accuracy = [], []
-		for j in xrange(epochs):
-			random.shuffle(training_data)
-			mini_batches = [
-				training_data[k:k+mini_batch_size]
-				for k in xrange(0, n, mini_batch_size)]
-			for mini_batch in mini_batches:
-				self.update_mini_batch(
-					mini_batch, eta, lmbda, len(training_data))
-			print "Epoch %s training complete" % j
-			if monitor_training_cost:
-				cost = self.total_cost(training_data, lmbda)
-				training_cost.append(cost)
-				print "Cost on training data: {}".format(cost)
-			if monitor_training_accuracy:
-				accuracy = self.accuracy(training_data, convert=True)
-				training_accuracy.append(accuracy)
-				print "Accuracy on training data: {} / {}".format(accuracy, n)
-			if monitor_evaluation_cost:
-				cost = self.total_cost(evaluation_data, lmbda, convert=True)
-				evaluation_cost.append(cost)
-				print "Cost on evaluation data: {}".format(cost)
-			if monitor_evaluation_accuracy:
-				accuracy = self.accuracy(evaluation_data)
-				evaluation_accuracy.append(accuracy)
-				print "Accuracy on evaluation data: {} / {}".format(self.accuracy(evaluation_data), n_data)
-			print
-		return evaluation_cost, evaluation_accuracy, training_cost, training_accuracy
+    def large_weight_initializer(self):
+        """Initialize the weights using a Gaussian distribution with mean 0
+        and standard deviation 1.  Initialize the biases using a
+        Gaussian distribution with mean 0 and standard deviation 1.
+        
+        Note that the first layer is assumed to be an input layer, and
+        by convention we won't set any biases for those neurons, since
+        biases are only ever used in computing the outputs from later
+        layers.
+        
+        This weight and bias initializer uses the same approach as in
+        Chapter 1, and is included for purposes of comparison.  It
+        will usually be better to use the default weight initializer
+        instead.
+        
+        """
+        self.biases = [np.random.randn(y, 1) for y in self.sizes[1:]]
+        self.weights = [np.random.randn(y, x)
+        for x, y in zip(self.sizes[:-1], self.sizes[1:])]
+    
+    def feedforward(self, a):
+        """Return the output of the network if ``a`` is input."""
+        for b, w in zip(self.biases, self.weights):
+        a = sigmoid(np.dot(w, a)+b)
+        return a
+    
+    def SGD(self, training_data, epochs, mini_batch_size, eta, lmbda = 0.0, evaluation_data=None, monitor_evaluation_cost=False, monitor_evaluation_accuracy=False, monitor_training_cost=False, monitor_training_accuracy=False):
+        """Train the neural network using mini-batch stochastic gradient
+        descent.  The ``training_data`` is a list of tuples ``(x, y)``
+        representing the training inputs and the desired outputs.  The
+        other non-optional parameters are self-explanatory, as is the
+        regularization parameter ``lmbda``.  The method also accepts
+        ``evaluation_data``, usually either the validation or test
+        data.  We can monitor the cost and accuracy on either the
+        evaluation data or the training data, by setting the
+        appropriate flags.  The method returns a tuple containing four
+        lists: the (per-epoch) costs on the evaluation data, the
+        accuracies on the evaluation data, the costs on the training
+        data, and the accuracies on the training data.  All values are
+        evaluated at the end of each training epoch.  So, for example,
+        if we train for 30 epochs, then the first element of the tuple
+        will be a 30-element list containing the cost on the
+        evaluation data at the end of each epoch. Note that the lists
+        are empty if the corresponding flag is not set.
+        
+        """
+        if evaluation_data:
+            n_data = len(evaluation_data)
+        n = len(training_data)
+        evaluation_cost, evaluation_accuracy = [], []
+        training_cost, training_accuracy = [], []
+        for j in xrange(epochs):
+            random.shuffle(training_data)
+            mini_batches = [
+                training_data[k:k+mini_batch_size]
+                for k in xrange(0, n, mini_batch_size)]
+            for mini_batch in mini_batches:
+                self.update_mini_batch(
+                    mini_batch, eta, lmbda, len(training_data))
+            print "Epoch %s training complete" % j
+            if monitor_training_cost:
+                cost = self.total_cost(training_data, lmbda)
+                training_cost.append(cost)
+                print "Cost on training data: {}".format(cost)
+            if monitor_training_accuracy:
+                accuracy = self.accuracy(training_data, convert=True)
+                training_accuracy.append(accuracy)
+                print "Accuracy on training data: {} / {}".format(accuracy, n)
+            if monitor_evaluation_cost:
+                cost = self.total_cost(evaluation_data, lmbda, convert=True)
+                evaluation_cost.append(cost)
+                print "Cost on evaluation data: {}".format(cost)
+            if monitor_evaluation_accuracy:
+                accuracy = self.accuracy(evaluation_data)
+                evaluation_accuracy.append(accuracy)
+                print "Accuracy on evaluation data: {} / {}".format(self.accuracy(evaluation_data), n_data)
+            print
+        return evaluation_cost, evaluation_accuracy, training_cost, training_accuracy
 
-	def update_mini_batch(self, mini_batch, eta, lmbda, n):
-		"""Update the network's weights and biases by applying gradient
-		descent using backpropagation to a single mini batch.  The
-		``mini_batch`` is a list of tuples ``(x, y)``, ``eta`` is the
-		learning rate, ``lmbda`` is the regularization parameter, and
-		``n`` is the total size of the training data set.
-		
-		"""
-		nabla_b = [np.zeros(b.shape) for b in self.biases]
-		nabla_w = [np.zeros(w.shape) for w in self.weights]
-		for x, y in mini_batch:
-			delta_nabla_b, delta_nabla_w = self.backprop(x, y)
-			nabla_b = [nb+dnb for nb, dnb in zip(nabla_b, delta_nabla_b)]
-			nabla_w = [nw+dnw for nw, dnw in zip(nabla_w, delta_nabla_w)]
-		self.weights = [(1-eta*(lmbda/n))*w-(eta/len(mini_batch))*nw
-						for w, nw in zip(self.weights, nabla_w)]
-		self.biases = [b-(eta/len(mini_batch))*nb
-						for b, nb in zip(self.biases, nabla_b)]
+    def update_mini_batch(self, mini_batch, eta, lmbda, n):
+        """Update the network's weights and biases by applying gradient
+        descent using backpropagation to a single mini batch.  The
+        ``mini_batch`` is a list of tuples ``(x, y)``, ``eta`` is the
+        learning rate, ``lmbda`` is the regularization parameter, and
+        ``n`` is the total size of the training data set.
+        
+        """
+        nabla_b = [np.zeros(b.shape) for b in self.biases]
+        nabla_w = [np.zeros(w.shape) for w in self.weights]
+        for x, y in mini_batch:
+            delta_nabla_b, delta_nabla_w = self.backprop(x, y)
+            nabla_b = [nb+dnb for nb, dnb in zip(nabla_b, delta_nabla_b)]
+            nabla_w = [nw+dnw for nw, dnw in zip(nabla_w, delta_nabla_w)]
+        self.weights = [(1-eta*(lmbda/n))*w-(eta/len(mini_batch))*nw
+                        for w, nw in zip(self.weights, nabla_w)]
+        self.biases = [b-(eta/len(mini_batch))*nb
+                        for b, nb in zip(self.biases, nabla_b)]
 
-	def backprop(self, x, y):
-		"""Return a tuple ``(nabla_b, nabla_w)`` representing the
-		gradient for the cost function C_x.  ``nabla_b`` and
-		``nabla_w`` are layer-by-layer lists of numpy arrays, similar
-		to ``self.biases`` and ``self.weights``."""
-		nabla_b = [np.zeros(b.shape) for b in self.biases]
-		nabla_w = [np.zeros(w.shape) for w in self.weights]
-		# feedforward
-		activation = x
-		activations = [x] # list to store all the activations, layer by layer
-		zs = [] # list to store all the z vectors, layer by layer
-		for b, w in zip(self.biases, self.weights):
-			z = np.dot(w, activation)+b
-			zs.append(z)
-			activation = sigmoid(z)
-			activations.append(activation)
-		# backward pass
-		delta = (self.cost).delta(zs[-1], activations[-1], y)
-		nabla_b[-1] = delta
-		nabla_w[-1] = np.dot(delta, activations[-2].transpose())
-		# Note that the variable l in the loop below is used a little
-		# differently to the notation in Chapter 2 of the book.  Here,
-		# l = 1 means the last layer of neurons, l = 2 is the
-		# second-last layer, and so on.  It's a renumbering of the
-		# scheme in the book, used here to take advantage of the fact
-		# that Python can use negative indices in lists.
-		for l in xrange(2, self.num_layers):
-			z = zs[-l]
-			sp = sigmoid_prime(z)
-			delta = np.dot(self.weights[-l+1].transpose(), delta) * sp
-			nabla_b[-l] = delta
-			nabla_w[-l] = np.dot(delta, activations[-l-1].transpose())
-		return (nabla_b, nabla_w)
-	
-	def accuracy(self, data, convert=False):
-		"""Return the number of inputs in ``data`` for which the neural
-		network outputs the correct result. The neural network's
-		output is assumed to be the index of whichever neuron in the
-		final layer has the highest activation.
-		
-		The flag ``convert`` should be set to False if the data set is
-		validation or test data (the usual case), and to True if the
-		data set is the training data. The need for this flag arises
-		due to differences in the way the results ``y`` are
-		represented in the different data sets.  In particular, it
-		flags whether we need to convert between the different
-		representations.  It may seem strange to use different
-		representations for the different data sets.  Why not use the
-		same representation for all three data sets?  It's done for
-		efficiency reasons -- the program usually evaluates the cost
-		on the training data and the accuracy on other data sets.
-		These are different types of computations, and using different
-		representations speeds things up.  More details on the
-		representations can be found in
-		mnist_loader.load_data_wrapper.
-		
-		"""
-		if convert:
-			results = [(np.argmax(self.feedforward(x)), np.argmax(y)) for (x, y) in data]
-		else:
-			results = [(np.argmax(self.feedforward(x)), y)	for (x, y) in data]
-		return sum(int(x == y) for (x, y) in results)
-	
-	def total_cost(self, data, lmbda, convert=False):
-		"""Return the total cost for the data set ``data``.  The flag
-		``convert`` should be set to False if the data set is the
-		training data (the usual case), and to True if the data set is
-		the validation or test data.  See comments on the similar (but
-		reversed) convention for the ``accuracy`` method, above.
-		"""
-		cost = 0.0
-		for x, y in data:
-			a = self.feedforward(x)
-		if convert:
-			y = vectorized_result(y)
-		cost += self.cost.fn(a, y)/len(data)
-		cost += 0.5*(lmbda/len(data))*sum(np.linalg.norm(w)**2 for w in self.weights)
-		return cost
-	
-	def save(self, filename):
-		"""Save the neural network to the file ``filename``."""
-		data = {"sizes": self.sizes,
-			"weights": [w.tolist() for w in self.weights],
-			"biases": [b.tolist() for b in self.biases],
-			"cost": str(self.cost.__name__)}
-		f = open(filename, "w")
-		json.dump(data, f)
-		f.close()
-		
-	#### Loading a Network
-	def load(filename):
-		"""Load a neural network from the file ``filename``.  Returns an
-		instance of Network.
-		
-		"""
-		f = open(filename, "r")
-		data = json.load(f)
-		f.close()
-		cost = getattr(sys.modules[__name__], data["cost"])
-		net = Network(data["sizes"], cost=cost)
-		net.weights = [np.array(w) for w in data["weights"]]
-		net.biases = [np.array(b) for b in data["biases"]]
-		return net
-	
-	#### Miscellaneous functions
-	def vectorized_result(j):
-		"""Return a 10-dimensional unit vector with a 1.0 in the j'th position
-		and zeroes elsewhere.  This is used to convert a digit (0...9)
-		into a corresponding desired output from the neural network.
-		
-		"""
-		e = np.zeros((10, 1))
-		e[j] = 1.0
-		return e
-	
-	def sigmoid(z):
-		"""The sigmoid function."""
-		return 1.0/(1.0+np.exp(-z))
-	
-	def sigmoid_prime(z):
-		"""Derivative of the sigmoid function."""
-		return sigmoid(z)*(1-sigmoid(z))
+    def backprop(self, x, y):
+        """Return a tuple ``(nabla_b, nabla_w)`` representing the
+        gradient for the cost function C_x.  ``nabla_b`` and
+        ``nabla_w`` are layer-by-layer lists of numpy arrays, similar
+        to ``self.biases`` and ``self.weights``."""
+        nabla_b = [np.zeros(b.shape) for b in self.biases]
+        nabla_w = [np.zeros(w.shape) for w in self.weights]
+        # feedforward
+        activation = x
+        activations = [x] # list to store all the activations, layer by layer
+        zs = [] # list to store all the z vectors, layer by layer
+        for b, w in zip(self.biases, self.weights):
+            z = np.dot(w, activation)+b
+            zs.append(z)
+            activation = sigmoid(z)
+            activations.append(activation)
+        # backward pass
+        delta = (self.cost).delta(zs[-1], activations[-1], y)
+        nabla_b[-1] = delta
+        nabla_w[-1] = np.dot(delta, activations[-2].transpose())
+        # Note that the variable l in the loop below is used a little
+        # differently to the notation in Chapter 2 of the book.  Here,
+        # l = 1 means the last layer of neurons, l = 2 is the
+        # second-last layer, and so on.  It's a renumbering of the
+        # scheme in the book, used here to take advantage of the fact
+        # that Python can use negative indices in lists.
+        for l in xrange(2, self.num_layers):
+            z = zs[-l]
+            sp = sigmoid_prime(z)
+            delta = np.dot(self.weights[-l+1].transpose(), delta) * sp
+            nabla_b[-l] = delta
+            nabla_w[-l] = np.dot(delta, activations[-l-1].transpose())
+        return (nabla_b, nabla_w)
+    
+    def accuracy(self, data, convert=False):
+        """Return the number of inputs in ``data`` for which the neural
+        network outputs the correct result. The neural network's
+        output is assumed to be the index of whichever neuron in the
+        final layer has the highest activation.
+        
+        The flag ``convert`` should be set to False if the data set is
+        validation or test data (the usual case), and to True if the
+        data set is the training data. The need for this flag arises
+        due to differences in the way the results ``y`` are
+        represented in the different data sets.  In particular, it
+        flags whether we need to convert between the different
+        representations.  It may seem strange to use different
+        representations for the different data sets.  Why not use the
+        same representation for all three data sets?  It's done for
+        efficiency reasons -- the program usually evaluates the cost
+        on the training data and the accuracy on other data sets.
+        These are different types of computations, and using different
+        representations speeds things up.  More details on the
+        representations can be found in
+        mnist_loader.load_data_wrapper.
+        
+        """
+        if convert:
+            results = [(np.argmax(self.feedforward(x)), np.argmax(y)) for (x, y) in data]
+        else:
+            results = [(np.argmax(self.feedforward(x)), y)  for (x, y) in data]
+        return sum(int(x == y) for (x, y) in results)
+    
+    def total_cost(self, data, lmbda, convert=False):
+        """Return the total cost for the data set ``data``.  The flag
+        ``convert`` should be set to False if the data set is the
+        training data (the usual case), and to True if the data set is
+        the validation or test data.  See comments on the similar (but
+        reversed) convention for the ``accuracy`` method, above.
+        """
+        cost = 0.0
+        for x, y in data:
+            a = self.feedforward(x)
+        if convert:
+            y = vectorized_result(y)
+        cost += self.cost.fn(a, y)/len(data)
+        cost += 0.5*(lmbda/len(data))*sum(np.linalg.norm(w)**2 for w in self.weights)
+        return cost
+    
+    def save(self, filename):
+        """Save the neural network to the file ``filename``."""
+        data = {"sizes": self.sizes,
+            "weights": [w.tolist() for w in self.weights],
+            "biases": [b.tolist() for b in self.biases],
+            "cost": str(self.cost.__name__)}
+        f = open(filename, "w")
+        json.dump(data, f)
+        f.close()
+        
+    #### Loading a Network
+    def load(filename):
+        """Load a neural network from the file ``filename``.  Returns an
+        instance of Network.
+        
+        """
+        f = open(filename, "r")
+        data = json.load(f)
+        f.close()
+        cost = getattr(sys.modules[__name__], data["cost"])
+        net = Network(data["sizes"], cost=cost)
+        net.weights = [np.array(w) for w in data["weights"]]
+        net.biases = [np.array(b) for b in data["biases"]]
+        return net
+    
+    #### Miscellaneous functions
+    def vectorized_result(j):
+        """Return a 10-dimensional unit vector with a 1.0 in the j'th position
+        and zeroes elsewhere.  This is used to convert a digit (0...9)
+        into a corresponding desired output from the neural network.
+        
+        """
+        e = np.zeros((10, 1))
+        e[j] = 1.0
+        return e
+    
+    def sigmoid(z):
+        """The sigmoid function."""
+        return 1.0/(1.0+np.exp(-z))
+    
+    def sigmoid_prime(z):
+        """Derivative of the sigmoid function."""
+        return sigmoid(z)*(1-sigmoid(z))
 \end{lstlisting}
 One of the more interesting changes in the code is to include L2 regularization. Although this is a major conceptual change, it's so trivial to implement that it's easy to miss in the code. For the most part it just involves passing the parameter \inline{lmbda} to various methods, notably the \inline{Network.SGD} method. The real work is done in a single line of the program, the fourth-last line of the \inline{Network.update_mini_batch} method. That's where we modify the gradient descent update rule to include weight decay. But although the modification is tiny, it has a big impact on results!
 
 This is, by the way, common when implementing new techniques in neural networks. We've spent thousands of words discussing regularization. It's conceptually quite subtle and difficult to understand. And yet it was trivial to add to our program! It occurs surprisingly often that sophisticated techniques can be implemented with small changes to code.
 
 Another small but important change to our code is the addition of several optional flags to the stochastic gradient descent method, Network.SGD. These flags make it possible to monitor the cost and accuracy either on the \inline{training_data} or on a set of \inline{evaluation_data} which can be passed to \inline{Network.SGD}. We've used these flags often earlier in the chapter, but let me give an example of how it works, just to remind you:
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> import mnist_loader
 >>> training_data, validation_data, test_data =  mnist_loader.load_data_wrapper()
 >>> import network2
@@ -1119,7 +1122,7 @@ Another small but important change to our code is the addition of several option
 ... monitor_training_cost=True)
 \end{lstlisting}
 Here, we're setting the \inline{evaluation_data} to be the \inline{validation_data}. But we could also have monitored performance on the \inline{test_data} or any other data set. We also have four flags telling us to monitor the cost and accuracy on both the \inline{evaluation_data} and the \inline{training_data}. Those flags are False by default, but they've been turned on here in order to monitor our \inline{Network}'s performance. Furthermore, \inline{network2.py}'s \inline{Network.SGD} method returns a four-element tuple representing the results of the monitoring. We can use this as follows:
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> evaluation_cost, evaluation_accuracy,  training_cost, training_accuracy = net.SGD(training_data, 30, 10, 0.5,  lmbda = 5.0, evaluation_data=validation_data, monitor_evaluation_accuracy=True, monitor_evaluation_cost=True, monitor_training_accuracy=True, monitor_training_cost=True)
 \end{lstlisting}
 So, for example, \inline{evaluation_cost} will be a 30-element list containing the cost on the evaluation data at the end of each epoch. This sort of information is extremely useful in understanding a network's behaviour. It can, for example, be used to draw graphs showing how the network learns over time. Indeed, that's exactly how I constructed all the graphs earlier in the chapter. Note, however, that if any of the monitoring flags are not set, then the corresponding element in the tuple will be the empty list.
@@ -1133,12 +1136,11 @@ There are many other minor changes in the code for \inline{network2.py}, but the
 \item Modify the code above to implement L1 regularization, and use L1 regularization to classify MNIST digits using a 30 hidden neuron network. Can you find a regularization parameter that enables you to do better than running unregularized?
 \item Take a look at the \inline{Network.cost_derivative} method in \inline{network.py}. That method was written for the quadratic cost. How would you rewrite the method for the cross-entropy cost? Can you think of a problem that might arise in the cross-entropy version? In \inline{network2.py} we've eliminated the \inline{Network.cost_derivative} method entirely, instead incorporating its functionality into the \inline{CrossEntropyCost.delta} method. How does this solve the problem you've just identified?
 \end{exercize}
-\section{How to choose a neural network's hyper-parameters?}
+\index{hyper-parameters!choosing}\section{How to choose a neural network's hyper-parameters?}
 \label{sec:3.5}
 Up until now I haven't explained how I've been choosing values for hyper-parameters such as the learning rate, $\eta$, the regularization parameter, $\lambda$, and so on. I've just been supplying values which work pretty well. In practice, when you're using neural nets to attack a problem, it can be difficult to find good hyper-parameters. Imagine, for example, that we've just been introduced to the MNIST problem, and have begun working on it, knowing nothing at all about what hyper-parameters to use. Let's suppose that by good fortune in our first experiments we choose many of the hyper-parameters in the same way as was done earlier this chapter: 30 hidden neurons, a mini-batch size of 10, training for 30 epochs using the cross-entropy. But we choose a learning rate $\eta=10.0$ and regularization parameter $\lambda=1000.0$. Here's what I saw on one such run:
 
-\begin{lstlisting}
-
+\begin{lstlisting}[style=nndlrepl]
 >>> import mnist_loader
 >>> training_data, validation_data, test_data = \
 ... mnist_loader.load_data_wrapper()
@@ -1181,7 +1183,7 @@ Suppose, for example, that you're attacking MNIST for the first time. You start 
 You can further speed up experimentation by stripping your network down to the simplest network likely to do meaningful learning. If you believe a \inline{[784, 10]} network can likely do better-than-chance classification of MNIST digits, then begin your experimentation with such a network. It'll be much faster than training a \inline{[784, 30, 10]} network, and you can build back up to the latter.
 
 You can get another speed up in experimentation by increasing the frequency of monitoring. In \inline{network2.py} we monitor performance at the end of each training epoch. With 50,000 images per epoch, that means waiting a little while -- about ten seconds per epoch, on my laptop, when training a [784, 30, 10] network -- before getting feedback on how well the network is learning. Of course, ten seconds isn't very long, but if you want to trial dozens of hyper-parameter choices it's annoying, and if you want to trial hundreds or thousands of choices it starts to get debilitating. We can get feedback more quickly by monitoring the validation accuracy more often, say, after every 1,000 training images. Furthermore, instead of using the full 10,000 image validation set to monitor performance, we can get a much faster estimate using just 100 validation images. All that matters is that the network sees enough images to do real learning, and to get a pretty good rough estimate of performance. Of course, our program \inline{network2.py} doesn't currently do this kind of monitoring. But as a kludge to achieve a similar effect for the purposes of illustration, we'll strip down our training data to just the first 1,000 MNIST training images. Let's try it and see what happens. (To keep the code below simple I haven't implemented the idea of using only 0 and 1 images. Of course, that can be done with just a little more work.)
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = network2.Network([784, 10])
 >>> net.SGD(training_data[:1000], 30, 10, 10.0, lmbda = 1000.0, \
 ... evaluation_data=validation_data[:100], \
@@ -1199,7 +1201,7 @@ Accuracy on evaluation data: 10 / 100
 We're still getting pure noise! But there's a big win: we're now getting feedback in a fraction of a second, rather than once every ten seconds or so. That means you can more quickly experiment with other choices of hyper-parameter, or even conduct experiments trialling many different choices of hyper-parameter nearly simultaneously.
 
 In the above example I left $\lambda$ as $\lambda=1000.0$, as we used earlier. But since we changed the number of training examples we should really change $\lambda$ to keep the weight decay the same. That means changing $\lambda$ to 20.0. If we do that then this is what happens:
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = network2.Network([784, 10])
 >>> net.SGD(training_data[:1000], 30, 10, 10.0, lmbda = 20.0, \
 ... evaluation_data=validation_data[:100], \
@@ -1219,7 +1221,7 @@ Accuracy on evaluation data: 18 / 100
 \end{lstlisting}
 Ahah! We have a signal. Not a terribly good signal, but a signal nonetheless. That's something we can build on, modifying the hyper-parameters to try to get further improvement. Maybe we guess that our learning rate needs to be higher. (As you perhaps realize, that's a silly guess, for reasons we'll discuss shortly, but please bear with me.) So to test our guess we try dialing $\eta$ up to 100.0:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = network2.Network([784, 10])
 >>> net.SGD(training_data[:1000], 30, 10, 100.0, lmbda = 20.0, \
 ... evaluation_data=validation_data[:100], \
@@ -1239,7 +1241,7 @@ Accuracy on evaluation data: 10 / 100
 \end{lstlisting}
 That's no good! It suggests that our guess was wrong, and the problem wasn't that the learning rate was too low. So instead we try dialing $\eta$ down to $\eta=1.0$:
 
-\begin{lstlisting}
+\begin{lstlisting}[style=nndlrepl]
 >>> net = network2.Network([784, 10])
 >>> net.SGD(training_data[:1000], 30, 10, 1.0, lmbda = 20.0, \
 ... evaluation_data=validation_data[:100], \
@@ -1256,7 +1258,6 @@ Accuracy on evaluation data: 43 / 100
 Epoch 3 training complete
 Accuracy on evaluation data: 61 / 100
 ...
-
 \end{lstlisting}
 That's better! And so we can continue, individually adjusting each hyper-parameter, gradually improving performance. Once we've explored to find an improved value for $\eta$, then we move on to find a good value for $\lambda$. Then experiment with a more complex architecture, say a network with 10 hidden neurons. Then adjust the values for $\eta$ and $\lambda$ again. Then increase to 20 hidden neurons. And then adjust other hyper-parameters some more. And so on, at each stage evaluating performance using our held-out validation data, and using those evaluations to find better and better hyper-parameters. As we do so, it typically takes longer to witness the impact due to modifications of the hyper-parameters, and so we can gradually decrease the frequency of monitoring.
 
@@ -1272,7 +1273,7 @@ With $\eta=0.025$ the cost decreases smoothly until the final epoch. With $\eta=
 \begin{center}
 	\input{figures/tikz/ch3/tikz33}
 \end{center}
-However, if $\eta$ is too large then the steps will be so large that they may actually overshoot the minimum, causing the algorithm to climb up out of the valley instead. That's likely\footnote{This picture is helpful, but it's intended as an intuition-building illustration of what may go on, not as a complete, exhaustive explanation. Briefly, a more complete explanation is as follows: gradient descent uses a first-order approximation to the cost function as a guide to how to decrease the cost. For large $\eta$, higher-order terms in the cost function become more important, and may dominate the behaviour, causing gradient descent to break down. This is especially likely as we approach minima and quasi-minima of the cost function, since near such points the gradient becomes small, making it easier for higher-order terms to dominate behaviour.} what's causing the cost to oscillate when $\eta=2.5$. When we choose $\eta=0.25$ the initial steps do take us toward a minimum of the cost function, and it's only once we get near that minimum that we start to suffer from the overshooting problem. And when we choose $\eta=0.025$ we don't suffer from this problem at all during the first 30 epochs. Of course, choosing $\eta$ so small creates another problem, namely, that it slows down stochastic gradient descent. An even better approach would be to start with $\eta=0.25$, train for 20 epochs, and then switch to $\eta=0.025$. We'll discuss such variable learning rate schedules later. For now, though, let's stick to figuring out how to find a single good value for the learning rate, $\eta$.
+However, if $\eta$ is too large then the steps will be so large that they may actually overshoot the minimum, causing the algorithm to climb up out of the valley instead. That's likely\footnote{This picture is helpful, but it's intended as an intuition-building illustration of what may go on, not as a complete, exhaustive explanation. Briefly, a more complete explanation is as follows: gradient descent uses a first-order approximation to the cost function as a guide to how to decrease the cost. For large $\eta$, higher-order terms in the cost function become more important, and may dominate the behaviour, causing gradient descent to break down. This is especially likely as we approach minima and quasi-minima of the cost function, since near such points the gradient becomes small, making it easier for higher-order terms to dominate behaviour.} what's causing the cost to oscillate when $\eta=2.5$. When we choose $\eta=0.25$ the initial steps do take us toward a minimum of the cost function, and it's only once we get near that minimum that we start to suffer from the overshooting problem. And when we choose $\eta=0.025$ we don't suffer from this problem at all during the first 30 epochs. Of course, choosing $\eta$ so small creates another problem, namely, that it slows down stochastic gradient descent. An even better approach would be to start with $\eta=0.25$, train for 20 epochs, and then switch to $\eta=0.025$. We'll discuss such variable learning rate schedule\index{learning rate@learning rate ($\eta$)!schedule}s later. For now, though, let's stick to figuring out how to find a single good value for the learning rate, $\eta$.
 
 With this picture in mind, we can set $\eta$ as follows. First, we estimate the threshold value for $\eta$ at which the cost on the training data immediately begins decreasing, instead of oscillating or increasing. This estimate doesn't need to be too accurate. You can estimate the order of magnitude by starting with $\eta=0.01$. If the cost decreases during the first few epochs, then you should successively try $\eta=0.1,1.0,\ldots$ until you find a value for $\eta$ where the cost oscillates or increases during the first few epochs. Alternately, if the cost oscillates or increases during the first few epochs when $\eta=0.01$, then try $\eta=0.001,0.0001,\ldots$ until you find a value for $\eta$ where the cost decreases during the first few epochs. Following this procedure will give us an order of magnitude estimate for the threshold value of $\eta$. You may optionally refine your estimate, to pick out the largest value of $\eta$ at which the cost decreases during the first few epochs, say $\eta=0.5$ or $\eta=0.2$ (there's no need for this to be super-accurate). This gives us an estimate for the threshold value of $\eta$.
 
@@ -1354,7 +1355,7 @@ Each technique developed in this chapter is valuable to know in its own right, b
 
 \subsection{Variations on stochastic gradient descent}
 \label{sec:3.6.1}
-Stochastic gradient descent by backpropagation has served us well in attacking the MNIST digit classification problem. However, there are many other approaches to optimizing the cost function, and sometimes those other approaches offer performance superior to mini-batch stochastic gradient descent. In this section I sketch two such approaches, the Hessian and momentum techniques.
+Stochastic gradient descent by backpropagation has served us well in attacking the MNIST digit classification problem. However, there are many other approaches to optimizing the cost function, and sometimes those other approaches offer performance superior to mini-batch stochastic gradient descent. In this section I sketch two such approaches, the Hessian\index{Hessian technique} and momentum techniques.
 
 \textbf{Hessian technique:} To begin our discussion it helps to put neural networks aside for a bit. Instead, we're just going to consider the abstract problem of minimizing a cost function $C$ which is a function of many variables, $w=w_1,w_2,\ldots$, so $C=C(w)$. By Taylor's theorem, the cost function can be approximated near a point $w$ by
 \begin{equation}
@@ -1383,7 +1384,7 @@ In practice, (\ref{eq:105}) is only an approximation, and it's better to take sm
 
 This approach to minimizing a cost function is known as the \textit{Hessian technique} or \textit{Hessian optimization}. There are theoretical and empirical results showing that Hessian methods converge on a minimum in fewer steps than standard gradient descent. In particular, by incorporating information about second-order changes in the cost function it's possible for the Hessian approach to avoid many pathologies that can occur in gradient descent. Furthermore, there are versions of the backpropagation algorithm which can be used to compute the Hessian.
 
-If Hessian optimization is so great, why aren't we using it in our neural networks? Unfortunately, while it has many desirable properties, it has one very undesirable property: it's very difficult to apply in practice. Part of the problem is the sheer size of the Hessian matrix. Suppose you have a neural network with $10^7$ weights and biases. Then the corresponding Hessian matrix will contain $10^7\times10^7=10^{14}$ entries. That's a lot of entries! And that makes computing $H^{-1} \nabla C$ extremely difficult in practice. However, that doesn't mean that it's not useful to understand. In fact, there are many variations on gradient descent which are inspired by Hessian optimization, but which avoid the problem with overly-large matrices. Let's take a look at one such technique, momentum-based gradient descent.
+If Hessian optimization is so great, why aren't we using it in our neural networks? Unfortunately, while it has many desirable properties, it has one very undesirable property: it's very difficult to apply in practice. Part of the problem is the sheer size of the Hessian matrix. Suppose you have a neural network with $10^7$ weights and biases. Then the corresponding Hessian matrix will contain $10^7\times10^7=10^{14}$ entries. That's a lot of entries! And that makes computing $H^{-1} \nabla C$ extremely difficult in practice. However, that doesn't mean that it's not useful to understand. In fact, there are many variations on gradient descent which are inspired by Hessian optimization, but which avoid the problem with overly-large matrices. Let's take a look at one such technique, momentum-based gradient descent\index{momentum-based gradient descent}.
 
 
 \textbf{Momentum-based gradient descent:} Intuitively, the advantage Hessian optimization has is that it incorporates not just information about the gradient, but also information about how the gradient is changing. Momentum-based gradient descent is based on a similar intuition, but avoids large matrices of second derivatives. To understand the momentum technique, think back to our original picture of gradient descent~\ref{gradient_descent}, in which we considered a ball rolling down into a valley. At the time, we observed that gradient descent is, despite its name, only loosely similar to a ball falling to the bottom of a valley. The momentum technique modifies gradient descent in two ways that make it more similar to the physical picture. First, it introduces a notion of ``velocity'' for the parameters we're trying to optimize. The gradient acts to change the velocity, not (directly) the ``position'', in much the same way as physical forces change the velocity, and only indirectly affect position. Second, the momentum method introduces a kind of friction term, which tends to gradually reduce the velocity.
@@ -1418,7 +1419,7 @@ Other approaches to minimizing the cost function: Many other approaches to minim
 \subsection*{Other models of artificial neuron}
 Up to now we've built our neural networks using sigmoid neurons. In principle, a network built from sigmoid neurons can compute any function. In practice, however, networks built using other model neurons sometimes outperform sigmoid networks. Depending on the application, networks based on such alternate models may learn faster, generalize better to test data, or perhaps do both. Let me mention a couple of alternate model neurons, to give you the flavor of some variations in common use.
 
-Perhaps the simplest variation is the tanh (pronounced ``tanch'') neuron, which replaces the sigmoid function by the hyperbolic tangent function. The output of a tanh neuron with input $x$, weight vector $w$, and bias $b$ is given by
+Perhaps the simplest variation is the tanh (pronounced ``tanch'') neuron, which replaces the sigmoid function by the hyperbolic tangent\index{activation function!tanh}\index{tanh neuron} function. The output of a tanh neuron with input $x$, weight vector $w$, and bias $b$ is given by
 \begin{equation}
 \tanh(w \cdot x+b), \tag{109}\label{eq:109}
 \end{equation}
@@ -1440,7 +1441,7 @@ that is, tanh is just a rescaled version of the sigmoid function. We can also se
 \end{center}
 One difference between tanh neurons and sigmoid neurons is that the output from tanh neurons ranges from $-1$ to 1, not 0 to 1. This means that if you're going to build a network based on tanh neurons you may need to normalize your outputs (and, depending on the details of the application, possibly your inputs) a little differently than in sigmoid networks.
 
-Similar to sigmoid neurons, a network of tanh neurons can, in principle, compute any function\footnote{There are some technical caveats to this statement for both tanh and sigmoid neurons, as well as for the rectified linear neurons discussed below. However, informally it's usually fine to think of neural networks as being able to approximate any function to arbitrary accuracy.} mapping inputs to the range $-1$ to 1. Furthermore, ideas such as backpropagation and stochastic gradient descent are as easily applied to a network of tanh neurons as to a network of sigmoid neurons.
+Similar to sigmoid neurons, a network of tanh neurons can, in principle, compute any function\footnote{There are some technical caveats to this statement for both tanh and sigmoid neurons, as well as for the rectified linear\index{activation function!ReLU}\index{rectified linear unit (ReLU)} neurons discussed below. However, informally it's usually fine to think of neural networks as being able to approximate any function to arbitrary accuracy.} mapping inputs to the range $-1$ to 1. Furthermore, ideas such as backpropagation and stochastic gradient descent are as easily applied to a network of tanh neurons as to a network of sigmoid neurons.
 
 \begin{exercize}{Exercise}
 	\item Prove the identity in Equation~(\ref{eq:111}).

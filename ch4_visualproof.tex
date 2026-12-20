@@ -1,4 +1,4 @@
-\chapter{A visual proof that neural nets can compute any function}
+\chapter{A visual proof that neural nets can compute any function}\index{universality theorem}
 One of the most striking facts about neural networks is that they can compute any function at all. That is, suppose someone hands you some complicated, wiggly function, $f(x)$:
 \begin{center} 
 	\begin{tikzpicture}
@@ -144,9 +144,6 @@ It will greatly simplify our lives to describe hidden neurons using just a singl
 		\end{axis}
 	\end{tikzpicture}}
 \end{center}
-%\begin{lstlisting}
-%ANIMATIOIN
-%\end{lstlisting}
 As noted above, we've implicitly set the weight $w$ on the input to be some large value -- big enough that the step function is a very good approximation. We can easily convert a neuron parameterized in this way back into the conventional model, by choosing the bias $b=-ws$.
 
 Up to now we've been focusing on the output from just the top hidden neuron. Let's take a look at the behavior of the entire network. In particular, we'll suppose the hidden neurons are computing step functions parameterized by step points $s_1$ (top neuron) and $s_2$ (bottom neuron). And they'll have respective output weights $w_1$ and $w_2$. Here's the network:
@@ -158,9 +155,6 @@ Up to now we've been focusing on the output from just the top hidden neuron. Let
 		\end{axis}
 	\end{tikzpicture}}
 \end{center}
-%\begin{lstlisting}
-%ANIMATIOIN
-%\end{lstlisting}
 What's being plotted on the right is the weighted output $w_1a_1+w_2a_2$ from the hidden layer. Here, $a_1$ and $a_2$ are the outputs from the top and bottom hidden neurons, respectively\footnote{Note, by the way, that the output from the whole network is $\sigma(w_1a_1+w_2a_2+b)$, where $b$ is the bias on the output neuron. Obviously, this isn't the same as the weighted output from the hidden layer, which is what we're plotting here. We're going to focus on the weighted output from the hidden layer right now, and only later will we think about how that relates to the output from the whole network.}. These outputs are denoted with $a$s because they're often known as the neurons' \textit{activations}.
 
 Try increasing and decreasing the step point $s_1$ of the top hidden neuron. Get a feel for how this changes the weighted output from the hidden layer. It's particularly worth understanding what happens when $s_1$ goes past $s_2$. You'll see that the graph changes shape when this happens, since we have moved from a situation where the top hidden neuron is the first to be activated to a situation where the bottom hidden neuron is the first to be activated.
@@ -169,7 +163,7 @@ Similarly, try manipulating the step point $s_2$ of the bottom hidden neuron, an
 
 Try increasing and decreasing each of the output weights. Notice how this rescales the contribution from the respective hidden neurons. What happens when one of the weights is zero?
 
-Finally, try setting $w_1$ to be 0.8 and $w_2$ to be -0.8. You get a ``bump'' function, which starts at point $s_1$, ends at point $s_2$, and has height 0.8. For instance, the weighted output might look like this:
+Finally, try setting $w_1$ to be 0.8 and $w_2$ to be -0.8. You get a ``bump\index{bump function}'' function, which starts at point $s_1$, ends at point $s_2$, and has height 0.8. For instance, the weighted output might look like this:
 \begin{center}
 	\raisebox{-0.5\height}{\resizebox{0.42\linewidth}{!}{\input{figures/tikz/ch4/tikz408.tex}}}\hfill
 	\raisebox{-0.5\height}{\begin{tikzpicture}[declare function = {step(\x,\s,\h)=0.5*\h*(sign(\x-\s)+1);}]
@@ -192,9 +186,9 @@ Try changing the value of $h$ up and down, to see how the height of the bump cha
 You'll notice, by the way, that we're using our neurons in a way that can be thought of not just in graphical terms, but in more conventional programming terms, as a kind of \texttt{if-then-else} statement, e.g.:
 \begin{lstlisting}
 if input >= step point:
-	add 1 to the weighted output
+    add 1 to the weighted output
 else:
-	add 0 to the weighted output
+    add 0 to the weighted output
 \end{lstlisting}
 For the most part I'm going to stick with the graphical point of view. But in what follows you may sometimes find it helpful to switch points of view, and think about things in terms of \texttt{if-then-else}.
 
@@ -465,7 +459,7 @@ To simplify the diagram I've dropped the connections with zero weight. For now, 
 %
 Try varying the parameter $h$. As you can see, this causes the output weights to change, and also the heights of both the $x$ and $y$ bump functions.
 %
-What we've built looks a little like a \textit{tower} function:
+What we've built looks a little like a \textit{tower\index{tower function}} function:
 \begin{center}
 \includegraphics[width=0.32\linewidth]{./figures/ch4/3d/towerfunction.pdf}%	\begin{tikzpicture}[scale=0.8]
 %			\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={Tower function},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
@@ -490,16 +484,16 @@ Of course, we haven't yet figured out how to build a tower function. What we hav
 But we can make a tower function. Remember that earlier we saw neurons can be used to implement a type of \texttt{if-then-else} statement:
 \begin{lstlisting}
 if input >= threshold: 
-	output 1
+    output 1
 else:
-	output 0
+    output 0
 \end{lstlisting}
 That was for a neuron with just a single input. What we want is to apply a similar idea to the combined output from the hidden neurons:
 \begin{lstlisting}
 if combined output from hidden neurons >= threshold:
-	output 1
+    output 1
 else:
-	output 0
+    output 0
 \end{lstlisting}
 If we choose the threshold appropriately --- say, a value of $3h/2$, which is sandwiched between the height of the plateau and the height of the central tower -- we could squash the plateau down to zero, and leave just the tower standing.
 
@@ -537,9 +531,6 @@ The same idea can be used to compute as many towers as we like. We can also make
 \begin{center}
 \includegraphics[width=0.32\linewidth]{figures/ch4/3d/manytowers2.pdf}
 \end{center}
-%\begin{lstlisting}
-%ANIMATION
-%\end{lstlisting}
 %%
 %x=1y=1Many towers
 In particular, by making the weighted output from the second hidden layer a good approximation to $\sigma^{-1}\circ f$, we ensure the output from our network will be a good approximation to any desired function, $f$.
@@ -624,7 +615,7 @@ What properties does $s(z)$ need to satisfy in order for this to work? We do nee
 \item Suppose we consider linear neurons, i.e., neurons with the activation function $s(z)=z$. Explain why linear neurons don't satisfy the conditions just given for universality. Show that such neurons can't be used to do universal computation.
 \end{exercize}
 \section{Fixing up the step functions}
-Up to now, we've been assuming that our neurons can produce step functions exactly. That's a pretty good approximation, but it is only an approximation. In fact, there will be a narrow window of failure, illustrated in the following graph, in which the function behaves very differently from a step function:
+Up to now, we've been assuming that our neurons can produce step functions exactly. That's a pretty good approximation, but it is only an approximation. In fact, there will be a narrow window of failure\index{window of failure}, illustrated in the following graph, in which the function behaves very differently from a step function:
 \begin{center}
 	\resizebox{0.62\linewidth}{!}{\input{figures/tikz/ch4/tikz453.tex}}
 \end{center}

@@ -40,6 +40,7 @@
 \linespread{1.16}
 \setlength{\parindent}{1.25em}
 \setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.2em}
 \clubpenalty=10000
 \widowpenalty=10000
 \displaywidowpenalty=10000
@@ -261,31 +262,83 @@
 
 \newenvironment{exercisebox}[1]{\begin{exercize}{#1}}{\end{exercize}}
 
-% --- Code Listings (clean academic Python highlighting) ---------------------
+% --- Refined Blockquote Environment (subtle left accent bar, breakable) -----
+\renewenvironment{quote}{%
+  \begin{tcolorbox}[
+    blanker,
+    breakable,
+    left=12pt,
+    right=8pt,
+    top=2pt,
+    bottom=2pt,
+    before skip=9pt,
+    after skip=9pt,
+    borderline west={2pt}{0pt}{nndlBlue!35},
+    fontupper=\small\color{nndlInk!88}
+  ]%
+}{%
+  \end{tcolorbox}%
+}
+
+% --- Key Equation Emphasis Box (restrained highlight for landmark formulas) -
+\newenvironment{keyeq}{%
+  \begin{tcolorbox}[
+    enhanced,
+    sharp corners,
+    colback=nndlBlueLight!58,
+    colframe=nndlBlue!30,
+    boxrule=0.35pt,
+    leftrule=2.2pt,
+    borderline west={2.2pt}{0pt}{nndlBlue},
+    top=2pt,
+    bottom=4pt,
+    left=10pt,
+    right=10pt,
+    before skip=10pt,
+    after skip=10pt
+  ]%
+  \setlength{\abovedisplayskip}{3pt}%
+  \setlength{\belowdisplayskip}{2pt}%
+  \setlength{\abovedisplayshortskip}{2pt}%
+  \setlength{\belowdisplayshortskip}{2pt}%
+}{%
+  \end{tcolorbox}%
+}
+
+% --- Code Listings (multi-semantic academic highlighting, 4 block styles) ---
 \RequirePackage{listings}
 
 \definecolor{codeKeyword}{HTML}{1B4965}
-\definecolor{codeString}{HTML}{2A7F78}
-\definecolor{codeComment}{HTML}{6C7A89}
-\definecolor{codeNumber}{HTML}{9AA5B1}
+\definecolor{codeBuiltin}{HTML}{2A7F78}
+\definecolor{codeClass}{HTML}{6B4C9A}
+\definecolor{codeString}{HTML}{A64B2A}
+\definecolor{codeComment}{HTML}{6E7B8B}
+\definecolor{codePrompt}{HTML}{8A99A8}
+\definecolor{codeNumber}{HTML}{8C9BA5}
+\definecolor{codeShellBg}{HTML}{F5F6F8}
 
-\lstset{
+\lstdefinestyle{nndlpython}{
   language=Python,
   backgroundcolor=\color{nndlCodeBg},
-  basicstyle=\ttfamily\fontsize{8.1}{10.6}\selectfont\color{nndlInk},
+  basicstyle=\ttfamily\fontsize{8.2}{10.8}\selectfont\color{nndlInk},
   keywordstyle=\bfseries\color{codeKeyword},
+  morekeywords={as,assert,with,yield,None,True,False},
+  keywords=[2]{self,len,range,xrange,zip,sum,max,min,abs,float,int,list,dict,set,tuple,open,print,map,enumerate,object,super,np,numpy,T,theano,cPickle,gzip,random,json,sys,os,format,str,bool,isinstance},
+  keywordstyle=[2]\color{codeBuiltin},
+  keywords=[3]{Network,QuadraticCost,CrossEntropyCost,ConvPoolLayer,FullyConnectedLayer,SoftmaxLayer,ReLU,sigmoid,sigmoid_prime,tanh,linear,softmax,load_data,load_data_wrapper,load_data_shared,vectorized_result,dropout_layer,SGD,backprop,feedforward,evaluate},
+  keywordstyle=[3]\color{codeClass},
   stringstyle=\color{codeString},
   commentstyle=\itshape\color{codeComment},
   numberstyle=\sffamily\tiny\color{codeNumber},
   numbers=none,
   frame=leftline,
   framerule=1.8pt,
-  rulecolor=\color{nndlBlue!45},
+  rulecolor=\color{nndlBlue!50},
   framesep=6pt,
   xleftmargin=8pt,
   xrightmargin=2pt,
-  aboveskip=10pt,
-  belowskip=10pt,
+  aboveskip=9pt,
+  belowskip=9pt,
   breaklines=true,
   breakatwhitespace=true,
   columns=fullflexible,
@@ -299,7 +352,105 @@
   escapeinside={\%*}{*)},
 }
 
-\newcommand{\inline}{\lstinline[basicstyle=\ttfamily\fontsize{9}{11}\selectfont\color{nndlBlue},keywordstyle={},breaklines=true]}
+\lstdefinestyle{nndlfile}{
+  style=nndlpython,
+  numbers=left,
+  numbersep=8pt,
+  xleftmargin=18pt,
+  aboveskip=0pt,
+  belowskip=10pt,
+  frame=leftline,
+  framerule=2pt,
+  rulecolor=\color{nndlBlue!65},
+}
+
+\lstdefinestyle{nndlrepl}{
+  style=nndlpython,
+  rulecolor=\color{nndlTeal!55},
+  literate={>>>}{{\textcolor{codePrompt}{\bfseries>>>}}}3
+           {...}{{\textcolor{codePrompt}{\bfseries...}}}3,
+}
+
+\lstdefinestyle{nndlshell}{
+  language=bash,
+  backgroundcolor=\color{codeShellBg},
+  basicstyle=\ttfamily\fontsize{8.2}{10.8}\selectfont\color{nndlInk},
+  keywordstyle=\bfseries\color{codeKeyword},
+  morekeywords={git,python},
+  stringstyle=\color{codeString},
+  commentstyle=\itshape\color{codeComment},
+  numbers=none,
+  frame=leftline,
+  framerule=1.8pt,
+  rulecolor=\color{nndlMuted!60},
+  framesep=6pt,
+  xleftmargin=8pt,
+  xrightmargin=2pt,
+  aboveskip=8pt,
+  belowskip=8pt,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  literate={\$}{{\textcolor{codePrompt}{\bfseries\$}}}1,
+}
+
+\lstset{style=nndlpython}
+
+% Filename header bar placed directly above full source listings (style=nndlfile)
+\newcommand{\nndlcodebar}[1]{%
+  \par\vspace{10pt}%
+  \noindent\hspace*{10.8pt}%
+  \begin{tikzpicture}[baseline]
+    \node[
+      anchor=west,
+      fill=nndlBlueSoft!75,
+      draw=nndlBlue!35,
+      line width=0.4pt,
+      inner xsep=8pt,
+      inner ysep=3.2pt,
+      minimum width=\dimexpr\linewidth-12.8pt\relax,
+      align=left,
+      text width=\dimexpr\linewidth-28.8pt\relax,
+      font=\sffamily\footnotesize\bfseries\color{nndlBlue}
+    ]{\texttt{\detokenize{#1}}};
+    \fill[nndlBlue] (0,0) ++(0,-0.255) rectangle ++(2pt,0.51);
+  \end{tikzpicture}%
+  \par\nopagebreak\vspace{-1pt}%
+}
+
+\newcommand{\inline}{\lstinline[basicstyle=\ttfamily\fontsize{9}{11}\selectfont\color{nndlBlue},keywordstyle={},keywordstyle={[2]},keywordstyle={[3]},breaklines=true]}
+
+% --- Book Index (imakeidx with custom clean styling) ------------------------
+\RequirePackage{imakeidx}
+\makeindex[
+  title=Index,
+  intoc=true,
+  columns=2,
+  columnsep=18pt,
+  options=-s styles/nndl-index.ist
+]
+\AtBeginEnvironment{theindex}{\footnotesize}
+
+% --- Pure Vector CC BY-NC 3.0 Badge (replaces low-res ccbync.png) -----------
+\newcommand{\nndlccbadge}{%
+  \begin{tikzpicture}[x=1mm, y=1mm, baseline=-0.6mm]
+    \fill[nndlInk!82, rounded corners=1.2mm] (0,0) rectangle (30, 8.6);
+    \fill[white, rounded corners=0.6mm] (0.8, 0.8) rectangle (10.0, 7.8);
+    \node[font=\sffamily\bfseries\fontsize{8.2}{9}\selectfont, text=nndlInk!88] at (5.4, 4.3) {CC};
+    % BY circle + stylized person
+    \draw[white, line width=0.45pt] (14.2, 4.3) circle (2.65);
+    \fill[white] (14.2, 5.55) circle (0.62);
+    \draw[white, line width=0.65pt, line cap=round] (13.3, 4.55) -- (15.1, 4.55);
+    \fill[white, rounded corners=0.25mm] (13.65, 2.55) rectangle (14.75, 4.45);
+    % NC circle + crossed dollar
+    \draw[white, line width=0.45pt] (20.8, 4.3) circle (2.65);
+    \node[font=\sffamily\bfseries\fontsize{6.8}{7}\selectfont, text=white] at (20.8, 4.3) {\$};
+    \draw[white, line width=0.55pt] (18.95, 6.15) -- (22.65, 2.45);
+    % Version tag
+    \node[font=\sffamily\bfseries\fontsize{5.4}{6}\selectfont, text=white!90, align=center] at (26.6, 4.3) {BY-NC\\3.0};
+  \end{tikzpicture}%
+}
 
 % --- TikZ & PGFPlots Unified Library ----------------------------------------
 \RequirePackage{styles/nndl-tikz}
@@ -384,7 +535,7 @@
     \href{https://github.com/shenxiangzhuang/nndl}{\texttt{github.com/shenxiangzhuang/nndl}}.\\[1.1em]
 
     \textbf{\color{nndlInk}License}\\[5pt]
-    \includegraphics[height=16pt]{ccbync}\\[6pt]
+    \nndlccbadge\\[6pt]
     This work is licensed under a
     \href{https://creativecommons.org/licenses/by-nc/3.0/}{Creative Commons Attribution-NonCommercial 3.0 Unported License (CC BY-NC 3.0)}.
     You are free to share and adapt the material for non-commercial purposes provided you give appropriate credit,

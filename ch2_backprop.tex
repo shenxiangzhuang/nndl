@@ -1,4 +1,4 @@
-\chapter{How the backpropagation algorithm works}
+\chapter{How the backpropagation algorithm works}\index{backpropagation}
 \label{ch:backprop}
 In the last chapter we saw how neural networks can learn their weights and biases using the gradient descent algorithm. There was, however, a gap in our explanation: we didn't discuss how to compute the gradient of the cost function. That's quite a gap! In this chapter I'll explain a fast algorithm for computing such gradients, an algorithm known as\textit{ backpropagation}.
 
@@ -70,7 +70,7 @@ C = \frac{1}{2} \left\|y-a^L\right\|^2 = \frac{1}{2} \sum_j \left(y_j-a^L_j\righ
 \tag{27}\label{eq:27}
 \end{equation}
 and thus is a function of the output activations. Of course, this cost function also depends on the desired output $y$, and you may wonder why we're not regarding the cost also as a function of $y$. Remember, though, that the input training example $x$ is fixed, and so the output $y$ is also a fixed parameter. In particular, it's not something we can modify by changing the weights and biases in any way, i.e., it's not something which the neural network learns. And so it makes sense to regard $C$ as a function of the output activations $a^L$ alone, with $y$ merely a parameter that helps define that function.
-\section{The Hadamard product, \texorpdfstring{$s\odot{}t$}{s ⊙ t}}
+\section{The Hadamard product\index{Hadamard product ($\odot$)}, \texorpdfstring{$s\odot{}t$}{s ⊙ t}}
 The backpropagation algorithm is based on common linear algebraic operations -- things like vector addition, multiplying a vector by a matrix, and so on. But one of the operations is a little less commonly used. In particular, suppose $s$ and $t$ are two vectors of the same dimension. Then we use $s\odot{}t$ to denote the elementwise product of the two vectors. Thus the components of $s\odot{}t$ are just $(s \odot t)_j = s_j t_j$. As an example,
 \begin{equation}
 	\left[\begin{array}{c} 1 \\ 2 \end{array}\right] 
@@ -81,7 +81,7 @@ The backpropagation algorithm is based on common linear algebraic operations -- 
 \end{equation}
 This kind of elementwise multiplication is sometimes called the \textit{Hadamard product} or \textit{Schur product}. We'll refer to it as the Hadamard product. Good matrix libraries usually provide fast implementations of the Hadamard product, and that comes in handy when implementing backpropagation.
 
-\section{The four fundamental equations behind backpropagation}
+\section{The four fundamental equations behind backpropagation}\index{backpropagation!four fundamental equations (BP1--BP4)}
 \label{sec:2.4}
 Backpropagation is about understanding how changing the weights and biases in a network changes the cost function. Ultimately, this means computing the partial derivatives $\partial{}C/\partial{}w^l_{jk}$ and $\partial{}C/\partial{}b^l_j$. But to compute those, we first introduce an intermediate quantity, $\delta^l_j$, which we call the \textit{error} in the $j$-th neuron in the $l$-th layer. Backpropagation will give us a procedure to compute the error $\delta^l_j$, and then will relate $\delta^l_j$ to $\partial{}C/\partial{}w^l_{jk}$ and $\partial{}C/\partial{}b^l_j$.
 
@@ -107,10 +107,12 @@ You might wonder why the demon is changing the weighted input $z^l_j$. Surely it
 Here's a preview of the ways we'll delve more deeply into the equations later in the chapter: I'll give a \hyperref[sec:2.5]{short proof of the equations}, which helps explain why they are true; we'll restate the equations in algorithmic form as \hyperref[sec:2.6]{pseudocode}, and see how the pseudocode can be implemented as real, \hyperref[sec:2.7]{running Python code}; and, in the final section of the chapter, we'll develop an intuitive picture of what the backpropagation equations mean, and how someone \hyperref[sec:2.9]{might discover them from scratch}. Along the way we'll return repeatedly to the four fundamental equations, and as you deepen your understanding those equations will come to seem comfortable and, perhaps, even beautiful and natural.
 
 \textbf{An equation for the error in the output layer,} $\delta^L$: The components of $\delta^L$ are given by
+\begin{keyeq}
 \begin{equation}
 	\delta^L_j = \frac{\partial C}{\partial a^L_j} \sigma'(z^L_j).
 	\tag{BP1}\label{eq:BP1}
 \end{equation}
+\end{keyeq}
 This is a very natural expression. The first term on the right, $\partial{}C/\partial{}a^L_j$, just measures how fast the cost is changing as a function of the $j$-th output activation. If, for example, $C$ doesn't depend much on a particular output neuron, $j$, then $\delta^L_j$ will be small, which is what we'd expect. The second term on the right, $\sigma'(z^L_j)$, measures how fast the activation function $\sigma$ is changing at $z^L_j$.
 
 Notice that everything in Eq.~(\ref{eq:BP1}) is easily computed. In particular, we compute $z^L_j$ while computing the behaviour of the network, and it's only a small additional overhead to compute $\sigma'(z^L_j)$. The exact form of $\partial{}C/\partial{}a^L_j$ will, of course, depend on the form of the cost function. However, provided the cost function is known there should be little trouble computing $\partial{}C/\partial{}a^L_j$. For example, if we're using the quadratic cost function then $C=\frac12\sum_j(y_j-a^L_j)^2$, and so $\partial{}C/\partial{}a^L_j=(a^L_j-y_j)$, which obviously is easily computable.
@@ -128,20 +130,24 @@ Here, $\nabla_a C$ is defined to be a vector whose components are the partial de
 As you can see, everything in this expression has a nice vector form, and is easily computed using a library such as Numpy.
 
 \textbf{An equation for the error $\delta^l$ in terms of the error in the next layer}, $\delta^{l+1}$: In particular
+\begin{keyeq}
 \begin{equation}
 	\delta^l = \left((w^{l+1})^T \delta^{l+1}\right) \odot \sigma'(z^l),
 	\tag{BP2}\label{eq:BP2}
 \end{equation}
+\end{keyeq}
 where $(w^{l+1})^T$ is the transpose of the weight matrix $w^{l+1}$ for the ($l$+1)-th layer. This equation appears complicated, but each element has a nice interpretation. Suppose we know the error $\delta^{l+1}$ at the ($l$+1)-th layer. When we apply the transpose weight matrix, $(w^{l+1})^T$, we can think intuitively of this as moving the error \textit{backward} through the network, giving us some sort of measure of the error at the output of the $l$-th layer. We then take the Hadamard product $\odot \sigma'(z^l)$. This moves the error backward through the activation function in layer $l$, giving us the error $\delta^l$ in the weighted input to layer $l$.
 
 By combining (\ref{eq:BP2}) with (\ref{eq:BP1}) we can compute the error $\delta^l$ for any layer in the network. We start by using (\ref{eq:BP1}) to compute $\delta^L$, then apply Equation~(\ref{eq:BP2}) to compute $\delta^{L-1}$, then Equation~(\ref{eq:BP2}) again to compute $\delta^{L-2}$, and so on, all the way back through the network.
 
 \textbf{An equation for the rate of change of the cost with respect to any bias in the network:} In particular:
 %\partial{}C\partial{}b^l_j=\delta^l_j.(\ref{eq:BP3})
+\begin{keyeq}
 \begin{equation}
 \frac{\partial C}{\partial b^l_j} = \delta^l_j.
 \tag{BP3}\label{eq:BP3}
 \end{equation}
+\end{keyeq}
 That is, the error $\delta^l_j$ is \textit{exactly equal} to the rate of change $\partial{}C/\partial{}b^l_j$. This is great news, since (\ref{eq:BP1}) and (\ref{eq:BP2}) have already told us how to compute $\delta^l_j$. We can rewrite (\ref{eq:BP3}) in shorthand as
 \begin{equation}
 \frac{\partial C}{\partial b} = \delta,\tag{31}\label{eq:31}
@@ -150,10 +156,12 @@ where it is understood that $\delta$ is being evaluated at the same neuron as th
 
 \textbf{An equation for the rate of change of the cost with respect to any weight in the network:} In particular:
 %\partial{}C\partial{}w^l_{jk}=al-1k\delta^l_j.(\ref{eq:BP4})
+\begin{keyeq}
 \begin{equation}
 \frac{\partial C}{\partial w^l_{jk}} = a^{l-1}_k \delta^l_j.
 \tag{BP4}\label{eq:BP4}
 \end{equation}
+\end{keyeq}
 This tells us how to compute the partial derivatives $\partial{}C/\partial{}w^l_{jk}$ in terms of the quantities $\delta^l$ and $a^{l-1}$, which we already know how to compute. The equation can be rewritten in a less index-heavy notation as
 %\partial{}C\partial{}w=ain\Delta{}out,(32)
 \begin{equation}
@@ -254,7 +262,7 @@ The final two equations we want to prove are (\ref{eq:BP3}) and (\ref{eq:BP4}). 
 \end{exercize}
 That completes the proof of the four fundamental equations of backpropagation. The proof may seem complicated. But it's really just the outcome of carefully applying the chain rule. A little less succinctly, we can think of backpropagation as a way of computing the gradient of the cost function by systematically applying the chain rule from multi-variable calculus. That's all there really is to backpropagation -- the rest is details.
 
-\section{The backpropagation algorithm}
+\section{The backpropagation algorithm}\index{backpropagation!algorithm}
 \label{sec:backprop_algorithm}
 \label{sec:2.6}
 The backpropagation equations provide us with a way of computing the gradient of the cost function. Let's explicitly write this out in the form of an algorithm:
@@ -290,72 +298,71 @@ Having understood backpropagation in the abstract, we can now understand the cod
 \begin{lstlisting}
 class Network(object):
 ...
-	def update_mini_batch(self, mini_batch, eta):
-		"""Update the network's weights and biases by applying
-		gradient descent using backpropagation to a single mini batch.
-		The "mini_batch" is a list of tuples "(x, y)", and "eta"
-		is the learning rate."""
-		nabla_b = [np.zeros(b.shape) for b in self.biases]
-		nabla_w = [np.zeros(w.shape) for w in self.weights]
-		for x, y in mini_batch:
-			delta_nabla_b, delta_nabla_w = self.backprop(x, y)
-			nabla_b = [nb+dnb for nb, dnb in zip(nabla_b, delta_nabla_b)]
-			nabla_w = [nw+dnw for nw, dnw in zip(nabla_w, delta_nabla_w)]
-		self.weights = [w-(eta/len(mini_batch))*nw 
-						for w, nw in zip(self.weights, nabla_w)]
-		self.biases = [b-(eta/len(mini_batch))*nb 
-						for b, nb in zip(self.biases, nabla_b)]
-
+    def update_mini_batch(self, mini_batch, eta):
+        """Update the network's weights and biases by applying
+        gradient descent using backpropagation to a single mini batch.
+        The "mini_batch" is a list of tuples "(x, y)", and "eta"
+        is the learning rate."""
+        nabla_b = [np.zeros(b.shape) for b in self.biases]
+        nabla_w = [np.zeros(w.shape) for w in self.weights]
+        for x, y in mini_batch:
+            delta_nabla_b, delta_nabla_w = self.backprop(x, y)
+            nabla_b = [nb+dnb for nb, dnb in zip(nabla_b, delta_nabla_b)]
+            nabla_w = [nw+dnw for nw, dnw in zip(nabla_w, delta_nabla_w)]
+        self.weights = [w-(eta/len(mini_batch))*nw 
+                        for w, nw in zip(self.weights, nabla_w)]
+        self.biases = [b-(eta/len(mini_batch))*nb 
+                        for b, nb in zip(self.biases, nabla_b)]
 \end{lstlisting}
 Most of the work is done by the line \inline{delta_nabla_b}, \inline{delta_nabla_w = self.backprop(x, y)} which uses the \inline{backprop} method to figure out the partial derivatives $\partial{}C_x/\partial{}b^l_j$ and $\partial{}C_x/\partial{}w^l_{jk}$. The \inline{backprop} method follows the algorithm in the last section closely. There is one small change -- we use a slightly different approach to indexing the layers. This change is made to take advantage of a feature of Python, namely the use of negative list indices to count backward from the end of a list, so, e.g., \inline{l[-3]} is the third last entry in a list \inline{l}. The code for \inline{backprop} is below, together with a few helper functions, which are used to compute the $\sigma$ function, the derivative $\sigma'$, and the derivative of the cost function. With these inclusions you should be able to understand the code in a self-contained way. If something's tripping you up, you may find it helpful to consult the original description (and complete listing) of the code.
 
 \begin{lstlisting}
 class Network(object):
 ...
-	def backprop(self, x, y):
-		"""Return a tuple "(nabla_b, nabla_w)" representing the
-		gradient for the cost function C_x.  "nabla_b" and
-		"nabla_w" are layer-by-layer lists of numpy arrays, similar
-		to "self.biases" and "self.weights"."""
-		nabla_b = [np.zeros(b.shape) for b in self.biases]
-		nabla_w = [np.zeros(w.shape) for w in self.weights]
-		# feedforward
-		activation = x
-		activations = [x] # list to store all the activations, layer by layer
-		zs = [] # list to store all the z vectors, layer by layer
-		for b, w in zip(self.biases, self.weights):
-			z = np.dot(w, activation)+b
-			zs.append(z)
-			activation = sigmoid(z)
-			activations.append(activation)
-		# backward pass
-		delta = self.cost_derivative(activations[-1], y) * sigmoid_prime(zs[-1])
-		nabla_b[-1] = delta
-		nabla_w[-1] = np.dot(delta, activations[-2].transpose())
-		# Note that the variable l in the loop below is used a little
-		# differently to the notation in Chapter 2 of the book.  Here,
-		# l = 1 means the last layer of neurons, l = 2 is the
-		# second-last layer, and so on.  It's a renumbering of the
-		# scheme in the book, used here to take advantage of the fact
-		# that Python can use negative indices in lists.
-		for l in xrange(2, self.num_layers):
-			z = zs[-l]
-			sp = sigmoid_prime(z)
-			delta = np.dot(self.weights[-l+1].transpose(), delta) * sp
-			nabla_b[-l] = delta
-			nabla_w[-l] = np.dot(delta, activations[-l-1].transpose())
-		return (nabla_b, nabla_w)
+    def backprop(self, x, y):
+        """Return a tuple "(nabla_b, nabla_w)" representing the
+        gradient for the cost function C_x.  "nabla_b" and
+        "nabla_w" are layer-by-layer lists of numpy arrays, similar
+        to "self.biases" and "self.weights"."""
+        nabla_b = [np.zeros(b.shape) for b in self.biases]
+        nabla_w = [np.zeros(w.shape) for w in self.weights]
+        # feedforward
+        activation = x
+        activations = [x] # list to store all the activations, layer by layer
+        zs = [] # list to store all the z vectors, layer by layer
+        for b, w in zip(self.biases, self.weights):
+            z = np.dot(w, activation)+b
+            zs.append(z)
+            activation = sigmoid(z)
+            activations.append(activation)
+        # backward pass
+        delta = self.cost_derivative(activations[-1], y) * sigmoid_prime(zs[-1])
+        nabla_b[-1] = delta
+        nabla_w[-1] = np.dot(delta, activations[-2].transpose())
+        # Note that the variable l in the loop below is used a little
+        # differently to the notation in Chapter 2 of the book.  Here,
+        # l = 1 means the last layer of neurons, l = 2 is the
+        # second-last layer, and so on.  It's a renumbering of the
+        # scheme in the book, used here to take advantage of the fact
+        # that Python can use negative indices in lists.
+        for l in xrange(2, self.num_layers):
+            z = zs[-l]
+            sp = sigmoid_prime(z)
+            delta = np.dot(self.weights[-l+1].transpose(), delta) * sp
+            nabla_b[-l] = delta
+            nabla_w[-l] = np.dot(delta, activations[-l-1].transpose())
+        return (nabla_b, nabla_w)
 ...
-	def cost_derivative(self, output_activations, y):
-		"""Return the vector of partial derivatives \partial{} C_x /
-		\partial{} a for the output activations."""
-		return (output_activations-y) 
-	def sigmoid(z):
-		"""The sigmoid function."""
-		return 1.0/(1.0+np.exp(-z))
-	def sigmoid_prime(z):
-		"""Derivative of the sigmoid function."""
-		return sigmoid(z)*(1-sigmoid(z))
+    def cost_derivative(self, output_activations, y):
+        """Return the vector of partial derivatives \partial{} C_x /
+        \partial{} a for the output activations."""
+        return (output_activations-y) 
+    def sigmoid(z):
+        """The sigmoid function."""
+        return 1.0/(1.0+np.exp(-z))
+    def sigmoid_prime(z):
+        """Derivative of the sigmoid function."""
+        return sigmoid(z)*(1-sigmoid(z))
 \end{lstlisting}
 
 

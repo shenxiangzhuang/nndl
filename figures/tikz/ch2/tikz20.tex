@@ -1,0 +1,11 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl hidden, minimum size=8.5mm] (in) at (0, 0) {};
+  \node[nndl output, minimum size=8.5mm] (out) at (3.6, 0) {};
+
+  \draw[nndl arrow, line width=1.0pt] (in) -- (out);
+
+  \node[above=4pt, font=\normalsize, text=nndlBlue] at (0.85, 0.08) {$a_{\mathrm{in}}$};
+  \node[above=4pt, font=\normalsize, text=nndlMuted] at (1.80, 0.08) {$\times$};
+  \node[above=4pt, font=\normalsize, text=nndlAccent] at (2.75, 0.08) {$\delta_{\mathrm{out}}$};
+  \node[font=\large, text=nndlInk] at (1.80, 1.15) {$\dfrac{\partial C}{\partial w} =$};
+\end{tikzpicture}

@@ -1,11 +1,8 @@
-\documentclass[a4paper,twoside,10pt]{book}
-\include{header}
-\begin{document}
 \chapter{How the backpropagation algorithm works}
 \label{ch:backprop}
 In the last chapter we saw how neural networks can learn their weights and biases using the gradient descent algorithm. There was, however, a gap in our explanation: we didn't discuss how to compute the gradient of the cost function. That's quite a gap! In this chapter I'll explain a fast algorithm for computing such gradients, an algorithm known as\textit{ backpropagation}.
 
-The backpropagation algorithm was originally introduced in the 1970s, but its importance wasn't fully appreciated until a famous 1986 \href{http://www.nature.com/nature/journal/v323/n6088/pdf/323533a0.pdf}{paper} by David Rumelhart, Geoffrey Hinton, and Ronald Williams. That paper describes several neural networks where backpropagation works far faster than earlier approaches to learning, making it possible to use neural nets to solve problems which had previously been insoluble. Today, the backpropagation algorithm is the workhorse of learning in neural networks.
+The backpropagation algorithm was originally introduced in the 1970s, but its importance wasn't fully appreciated until a famous 1986 \href{http://www.nature.com/nature/journal/v323/n6088/pdf/323533a0.pdf}{paper} by \href{http://en.wikipedia.org/wiki/David_Rumelhart}{David Rumelhart}, \href{http://www.cs.toronto.edu/~hinton/}{Geoffrey Hinton}, and \href{http://en.wikipedia.org/wiki/Ronald_J._Williams}{Ronald Williams}. That paper describes several neural networks where backpropagation works far faster than earlier approaches to learning, making it possible to use neural nets to solve problems which had previously been insoluble. Today, the backpropagation algorithm is the workhorse of learning in neural networks.
 
 This chapter is more mathematically involved than the rest of the book. If you're not crazy about mathematics you may be tempted to skip the chapter, and to treat backpropagation as a black box whose details you're willing to ignore. Why take the time to study those details?
 
@@ -19,12 +16,12 @@ Before discussing backpropagation, let's warm up with a fast matrix-based algori
 Let's begin with a notation which lets us refer to weights in the network in an unambiguous way. We'll use $w^l_{jk}$ to denote the weight for the connection from the $k$-th neuron in the $(l-1)$-th layer to the $j$-th neuron in the $l$-th layer. So, for example, the diagram below shows the weight on a connection from the fourth neuron in the second layer to the second neuron in the third layer of a network:
 
 \begin{center}
-	\includegraphics[width=0.7\linewidth]{./figures/ch2/tikz16.png}
+	\resizebox{0.96\linewidth}{!}{\input{figures/tikz/ch2/tikz16}}
 \end{center}
 This notation is cumbersome at first, and it does take some work to master. But with a little effort you'll find the notation becomes easy and natural. One quirk of the notation is the ordering of the j and k indices. You might think that it makes more sense to use j to refer to the input neuron, and k to the output neuron, not vice versa, as is actually done. I'll explain the reason for this quirk below.
 We use a similar notation for the network's biases and activations. Explicitly, we use $b^l_j$ for the bias of the $j$-th neuron in the $l$-th layer. And we use $a^l_j$ for the activation of the $j$-th neuron in the $l$-th layer. The following diagram shows examples of these notations in use:
 \begin{center}
-\includegraphics[width=0.45\linewidth]{./figures/ch2/tikz17.png}
+\input{figures/tikz/ch2/tikz17}
 \end{center}
 With these notations, the activation $a^l_j$ of the $j$-th neuron in the $l$-th layer is related to the activations in the $(l-1)$-th layer by the equation (compare Equation~(\ref{eq:4}) and surrounding discussion in the last chapter)
 
@@ -65,7 +62,7 @@ The reason we need this assumption is because what backpropagation actually lets
 The second assumption we make about the cost is that it can be written as a function of the outputs from the neural network:
 
 \begin{center}
-\includegraphics[width=0.7\linewidth]{./figures/ch2/tikz18.png}
+\input{figures/tikz/ch2/tikz18}
 \end{center}
 For example, the quadratic cost function satisfies this requirement, since the quadratic cost for a single training example $x$ may be written as
 \begin{equation}
@@ -91,7 +88,7 @@ Backpropagation is about understanding how changing the weights and biases in a 
 To understand how the error is defined, imagine there is a demon in our neural network:
 
 \begin{center}
-	\includegraphics[width=0.6\linewidth]{./figures/ch2/tikz19.png}
+	\resizebox{0.94\linewidth}{!}{\input{figures/tikz/ch2/tikz19}}
 \end{center}
 The demon sits at the $j$-th neuron in layer $l$. As the input to the neuron comes in, the demon messes with the neuron's operation. It adds a little change $\Delta{}z^l_j$ to the neuron's weighted input, so that instead of outputting $\sigma(z^l_j)$, the neuron instead outputs $\sigma(z^l_j+\Delta{}z^l_j)$. This change propagates through later layers in the network, finally causing the overall cost to change by an amount $\frac{\partial{}C}{\partial{}z^l_j}\Delta{}z^l_j$.
 
@@ -119,7 +116,6 @@ This is a very natural expression. The first term on the right, $\partial{}C/\pa
 Notice that everything in Eq.~(\ref{eq:BP1}) is easily computed. In particular, we compute $z^L_j$ while computing the behaviour of the network, and it's only a small additional overhead to compute $\sigma'(z^L_j)$. The exact form of $\partial{}C/\partial{}a^L_j$ will, of course, depend on the form of the cost function. However, provided the cost function is known there should be little trouble computing $\partial{}C/\partial{}a^L_j$. For example, if we're using the quadratic cost function then $C=\frac12\sum_j(y_j-a^L_j)^2$, and so $\partial{}C/\partial{}a^L_j=(a^L_j-y_j)$, which obviously is easily computable.
 
 Equation~(\ref{eq:BP1}) is a componentwise expression for $\delta^L$. It's a perfectly good expression, but not the matrix-based form we want for backpropagation. However, it's easy to rewrite the equation in a matrix-based form, as
-%$\delta^l$=∇aC⊙$\sigma$′(zL).(BP1a)
 \begin{equation}
 \delta^L = \nabla_a C \odot \sigma'(z^L).
 \tag{BP1a}\label{eq:BP1a}
@@ -136,7 +132,6 @@ As you can see, everything in this expression has a nice vector form, and is eas
 	\delta^l = \left((w^{l+1})^T \delta^{l+1}\right) \odot \sigma'(z^l),
 	\tag{BP2}\label{eq:BP2}
 \end{equation}
-%$\delta^l$=(($w^{l+1}$)T$\delta^{l+1}$)⊙$\sigma$′(zl),(\ref{eq:BP2})
 where $(w^{l+1})^T$ is the transpose of the weight matrix $w^{l+1}$ for the ($l$+1)-th layer. This equation appears complicated, but each element has a nice interpretation. Suppose we know the error $\delta^{l+1}$ at the ($l$+1)-th layer. When we apply the transpose weight matrix, $(w^{l+1})^T$, we can think intuitively of this as moving the error \textit{backward} through the network, giving us some sort of measure of the error at the output of the $l$-th layer. We then take the Hadamard product $\odot \sigma'(z^l)$. This moves the error backward through the activation function in layer $l$, giving us the error $\delta^l$ in the weighted input to layer $l$.
 
 By combining (\ref{eq:BP2}) with (\ref{eq:BP1}) we can compute the error $\delta^l$ for any layer in the network. We start by using (\ref{eq:BP1}) to compute $\delta^L$, then apply Equation~(\ref{eq:BP2}) to compute $\delta^{L-1}$, then Equation~(\ref{eq:BP2}) again to compute $\delta^{L-2}$, and so on, all the way back through the network.
@@ -162,13 +157,13 @@ where it is understood that $\delta$ is being evaluated at the same neuron as th
 This tells us how to compute the partial derivatives $\partial{}C/\partial{}w^l_{jk}$ in terms of the quantities $\delta^l$ and $a^{l-1}$, which we already know how to compute. The equation can be rewritten in a less index-heavy notation as
 %\partial{}C\partial{}w=ain\Delta{}out,(32)
 \begin{equation}
-\frac{\partial C}{\partial w} = a_{\rm in} \delta_{\rm out},
+\frac{\partial C}{\partial w} = a_{\mathrm{in}} \delta_{\mathrm{out}},
 \tag{32}\label{eq:32}
 \end{equation}
 where it's understood that $a_\mathrm{in}$ is the activation of the neuron input to the weight $w$, and $\delta_\mathrm{out}$ is the error of the neuron output from the weight $w$. Zooming in to look at just the weight $w$, and the two neurons connected by that weight, we can depict this as:
 
 \begin{center}
-	\includegraphics[width=0.35\linewidth]{./figures/ch2/tikz20.png}
+	\input{figures/tikz/ch2/tikz20}
 \end{center}
 A nice consequence of Equation~(\ref{eq:32}) is that when the activation $a_\mathrm{in}$ is small, $a_\mathrm{in}\approx0$, the gradient term $\partial{}C/\partial{}w$ will also tend to be small. In this case, we'll say the weight \textit{learns slowly}, meaning that it's not changing much during gradient descent. In other words, one consequence of (\ref{eq:BP4}) is that weights output from low-activation neurons learn slowly.
 
@@ -179,9 +174,7 @@ We can obtain similar insights for earlier layers. In particular, note the $\sig
 Summing up, we've learnt that a weight will learn slowly if either the input neuron is low-activation, or if the output neuron has saturated, i.e., is either high- or low-activation.
 
 None of these observations is too greatly surprising. Still, they help improve our mental model of what's going on as a neural network learns. Furthermore, we can turn this type of reasoning around. The four fundamental equations turn out to hold for any activation function, not just the standard sigmoid function (that's because, as we'll see in a moment, the proofs don't use any special properties of $\sigma$). And so we can use these equations to design activation functions which have particular desired learning properties. As an example to give you the idea, suppose we were to choose a (non-sigmoid) activation function $\sigma$ so that $\sigma'$ is always positive, and never gets close to zero. That would prevent the slow-down of learning that occurs when ordinary sigmoid neurons saturate. Later in the book we'll see examples where this kind of modification is made to the activation function. Keeping the four equations (\ref{eq:BP1})--(\ref{eq:BP4}) in mind can help explain why such modifications are tried, and what impact they can have.
-\begin{center}
-	\includegraphics[width=0.65\linewidth]{figures/ch2/tikz21.png}
-\end{center}
+\input{figures/tikz/ch2/tikz21}
 
 \begin{exercize}{Problem}
 	\item \textbf{Alternate presentation of the equations of backpropagation:} I've stated the equations of backpropagation (notably (\ref{eq:BP1}) and (\ref{eq:BP2})) using the Hadamard product. This presentation may be disconcerting if you're unused to the Hadamard product. There's an alternative approach, based on conventional matrix multiplication, which some readers may find enlightening.
@@ -219,14 +212,13 @@ Applying the chain rule, we can re-express the partial derivative above in terms
 \begin{equation}
 	\delta^L_j = \sum_k \frac{\partial C}{\partial a^L_k} \frac{\partial a^L_k}{\partial z^L_j},
 	\tag{37}\label{eq:37}
-\end{equation}%$\delta^l$j=∑k\partial{}C\partial{}aLk\partial{}aLk\partial{}z^L_j,(37)
+\end{equation}
 where the sum is over all neurons $k$ in the output layer. Of course, the output activation $a^L_k$ of the $k$-th neuron depends only on the weighted input $z^L_j$ for the $j$-th neuron when $k=j$. And so $\partial{}a^L_k/\partial{}z^L_j$ vanishes when $k\ne{}j$. As a result we can simplify the previous equation to
 \begin{equation}
 	\delta^L_j = \frac{\partial C}{\partial a^L_j} \frac{\partial a^L_j}{\partial z^L_j}.
 	\tag{38}\label{eq:38}
-\end{equation}%$\delta^l$j=\partial{}C\partial{}a^L_j\partial{}a^L_j\partial{}z^L_j.(38)
+\end{equation}
 Recalling that $a^L_j=\sigma(z^L_j)$ the second term on the right can be written as $\sigma'(z^L_j)$, and the equation becomes
-%$\delta^l$j=\partial{}C\partial{}a^L_j$\sigma$′(z^L_j),(39)
 \begin{equation}
 	\delta^L_j = \frac{\partial C}{\partial a^L_j} \sigma'(z^L_j),
 	\tag{39}\label{eq:39}
@@ -238,15 +230,12 @@ Next, we'll prove (\ref{eq:BP2}), which gives an equation for the error $\delta^
 \delta^l_j =  \frac{\partial C}{\partial z^l_j} =  \sum_k \frac{\partial C}{\partial z^{l+1}_k} \frac{\partial z^{l+1}_k}{\partial z^l_j} = \sum_k \frac{\partial z^{l+1}_k}{\partial z^l_j} \delta^{l+1}_k,
 \tag{42}\label{eq:42}
 \end{equation}
-%\delta^l_j===\partial{}C\partial{}z^l_j∑k\partial{}C\partial{}zl+1k\partial{}zl+1k\partial{}z^l_j∑k\partial{}zl+1k\partial{}z^l_j$\delta^{l+1}$k,(40)(41)(42)
 where in the last line we have interchanged the two terms on the right-hand side, and substituted the definition of $\delta^{l+1}_k$. To evaluate the first term on the last line, note that
-%zl+1k=∑j$w^{l+1}$kjalj+bl+1k=∑j$w^{l+1}$kj$\sigma$(z^l_j)+bl+1k.(43)
 \begin{equation}
 	z^{l+1}_k = \sum_j w^{l+1}_{kj} a^l_j +b^{l+1}_k = \sum_j w^{l+1}_{kj} \sigma(z^l_j) +b^{l+1}_k.
 	\tag{43}\label{eq:43}
 \end{equation}
 Differentiating, we obtain
-%\partial{}zl+1k\partial{}z^l_j=$w^{l+1}$kj$\sigma$′(z^l_j).(44)
 \begin{equation}
 	\frac{\partial z^{l+1}_k}{\partial z^l_j} = w^{l+1}_{kj} \sigma'(z^l_j).
 	\tag{44}\label{eq:44}
@@ -255,7 +244,7 @@ Substituting back into (\ref{eq:42}) we obtain
 \begin{equation}
 	\delta^l_j = \sum_k w^{l+1}_{kj}  \delta^{l+1}_k \sigma'(z^l_j).
 	\tag{45}\label{eq:45}
-\end{equation}%\delta^l_j=∑k$w^{l+1}$kj$\delta^{l+1}$k$\sigma$′(z^l_j).(45)
+\end{equation}
 This is just (\ref{eq:BP2}) written in component form.
 
 The final two equations we want to prove are (\ref{eq:BP3}) and (\ref{eq:BP4}). These also follow from the chain rule, in a manner similar to the proofs of the two equations above. I leave them to you as an exercise.
@@ -381,7 +370,6 @@ In what sense is backpropagation a fast algorithm? To answer this question, let'
 	\frac{\partial C}{\partial w_{j}} \approx \frac{C(w+\epsilon e_j)-C(w)}{\epsilon},
 	\tag{46}\label{eq:46}
 \end{equation}
-%\partial{}C\partial{}wj≈C(w+\epsilon{}ej)-C(w)\epsilon{},(46)
 where $\epsilon>0$ is a small positive number, and $e_j$ is the unit vector in the $j$-th direction. In other words, we can estimate $\partial{}C/\partial{}w_j$ by computing the cost $C$ for two slightly different values of $w_j$, and then applying Equation~(\ref{eq:46}). The same idea will let us compute the partial derivatives $\partial{}C/\partial{}b$ with respect to the biases.
 
 This approach looks very promising. It's simple conceptually, and extremely easy to implement, using just a few lines of code. Certainly, it looks much more promising than the idea of using the chain rule to compute the gradient!
@@ -398,45 +386,42 @@ As I've explained it, backpropagation presents two mysteries. First, what's the 
 
 To improve our intuition about what the algorithm is doing, let's imagine that we've made a small change $\Delta{}w^l_{jk}$ to some weight in the network, $w^l_{jk}$:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch2/tikz22.png}
+	\resizebox{0.94\linewidth}{!}{\input{figures/tikz/ch2/tikz22}}
 \end{center}
 That change in weight will cause a change in the output activation from the corresponding neuron:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch2/tikz23.png}
+	\resizebox{0.94\linewidth}{!}{\input{figures/tikz/ch2/tikz23}}
 \end{center}
 That, in turn, will cause a change in all the activations in the next layer:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch2/tikz24.png}
+	\resizebox{0.94\linewidth}{!}{\input{figures/tikz/ch2/tikz24}}
 \end{center}
 Those changes will in turn cause changes in the next layer, and then the next, and so on all the way through to causing a change in the final layer, and then in the cost function:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch2/tikz25.png}
+	\resizebox{0.94\linewidth}{!}{\input{figures/tikz/ch2/tikz25}}
 \end{center}
 The change $\Delta{}C$ in the cost is related to the change $\Delta{}w^l_{jk}$ in the weight by the equation
 \begin{equation}
 	\Delta C \approx \frac{\partial C}{\partial w^l_{jk}} \Delta w^l_{jk}.
 	\tag{47}\label{eq:47}
 \end{equation}
-%\Delta{}C≈\partial{}C\partial{}w^l_{jk}\Delta{}w^l_{jk}.(47)
 This suggests that a possible approach to computing $\partial{}C/\partial{}w^l_{jk}$ is to carefully track how a small change in $w^l_{jk}$ propagates to cause a small change in $C$. If we can do that, being careful to express everything along the way in terms of easily computable quantities, then we should be able to compute $\partial{}C/\partial{}w^l_{jk}$.
 
 Let's try to carry this out. The change $\Delta{}w^l_{jk}$ causes a small change $\Delta{}a^l_j$ in the activation of the $j$-th neuron in the $l$-th layer. This change is given by
-%\Delta{}alj≈\partial{}alj\partial{}w^l_{jk}\Delta{}w^l_{jk}.(48)
 \begin{equation}
 	\Delta a^l_j \approx \frac{\partial a^l_j}{\partial w^l_{jk}} \Delta w^l_{jk}.
 	\tag{48}\label{eq:48}
 \end{equation}
 The change in activation $\Delta{}a^l_j$ will cause changes in all the activations in the next layer, i.e., the ($l$+1)-th layer. We'll concentrate on the way just a single one of those activations is affected, say $a^{l+1}_q$,
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch2/tikz26.png}
+	\resizebox{0.94\linewidth}{!}{\input{figures/tikz/ch2/tikz26}}
 \end{center}
 In fact, it'll cause the following change:
 \begin{equation}
 	\Delta a^{l+1}_q \approx \frac{\partial a^{l+1}_q}{\partial a^l_j} \Delta a^l_j.
 	\tag{49}\label{eq:49}
-\end{equation}%\Delta{}al+1q≈\partial{}al+1q\partial{}alj\Delta{}alj.(49)
+\end{equation}
 Substituting in the expression from Equation~(\ref{eq:48}), we get:
-%\Delta{}al+1q≈\partial{}al+1q\partial{}alj\partial{}alj\partial{}w^l_{jk}\Delta{}w^l_{jk}.(50)
 \begin{equation}
 	\Delta a^{l+1}_q \approx \frac{\partial a^{l+1}_q}{\partial a^l_j} \frac{\partial a^l_j}{\partial w^l_{jk}} \Delta w^l_{jk}.
 	\tag{50}\label{eq:50}
@@ -450,7 +435,6 @@ Of course, the change $\Delta{}a^{l+1}_q$ will, in turn, cause changes in the ac
 	\frac{\partial a^l_j}{\partial w^l_{jk}} \Delta w^l_{jk},
 	\tag{51}\label{eq:51}
 \end{equation}
-%\Delta{}C≈\partial{}C\partial{}aLm\partial{}aLm\partial{}aL-1n\partial{}aL-1n\partial{}aL-2p…\partial{}al+1q\partial{}alj\partial{}alj\partial{}w^l_{jk}\Delta{}w^l_{jk},(51)
 that is, we've picked up a $\partial{}a/\partial{}a$ type term for each additional neuron we've passed through, as well as the $\partial{}C/\partial{}a^L_m$ term at the end. This represents the change in $C$ due to changes in the activations along this particular path through the network. Of course, there's many paths by which a change in $w^l_{jk}$ can propagate to affect the cost, and we've been considering just a single path. To compute the total change in $C$ it is plausible that we should sum over all the possible paths between the weight and the final cost, i.e.,
 \begin{equation}
 	\Delta C \approx \sum_{mnp\ldots q} \frac{\partial C}{\partial a^L_m} 
@@ -460,9 +444,7 @@ that is, we've picked up a $\partial{}a/\partial{}a$ type term for each addition
 	\frac{\partial a^l_j}{\partial w^l_{jk}} \Delta w^l_{jk},
 	\tag{52}\label{eq:52}
 \end{equation}
-%\Delta{}C≈∑mnp…q\partial{}C\partial{}aLm\partial{}aLm\partial{}aL-1n\partial{}aL-1n\partial{}aL-2p…\partial{}al+1q\partial{}alj\partial{}alj\partial{}w^l_{jk}\Delta{}w^l_{jk},(52)
 where we've summed over all possible choices for the intermediate neurons along the path. Comparing with (\ref{eq:47}) we see that
-%\partial{}C\partial{}w^l_{jk}=∑mnp…q\partial{}C\partial{}aLm\partial{}aLm\partial{}aL-1n\partial{}aL-1n\partial{}aL-2p…\partial{}al+1q\partial{}alj\partial{}alj\partial{}w^l_{jk}.(53)
 \begin{equation}
 	\frac{\partial C}{\partial w^l_{jk}} = \sum_{mnp\ldots q} \frac{\partial C}{\partial a^L_m} 
 	\frac{\partial a^L_m}{\partial a^{L-1}_n}
@@ -473,11 +455,10 @@ where we've summed over all possible choices for the intermediate neurons along 
 \end{equation}
 Now, Equation~(\ref{eq:53}) looks complicated. However, it has a nice intuitive interpretation. We're computing the rate of change of $C$ with respect to a weight in the network. What the equation tells us is that every edge between two neurons in the network is associated with a rate factor which is just the partial derivative of one neuron's activation with respect to the other neuron's activation. The edge from the first weight to the first neuron has a rate factor $\partial{}a^l_j/\partial{}w^l_{jk}$. The rate factor for a path is just the product of the rate factors along the path. And the total rate of change $\partial{}C/\partial{}w^l_{jk}$ is just the sum of the rate factors of all paths from the initial weight to the final cost. This procedure is illustrated here, for a single path:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch2/tikz27.png}
+	\resizebox{0.94\linewidth}{!}{\input{figures/tikz/ch2/tikz27}}
 \end{center}
 What I've been providing up to now is a heuristic argument, a way of thinking about what's going on when you perturb a weight in a network. Let me sketch out a line of thinking you could use to further develop this argument. First, you could derive explicit expressions for all the individual partial derivatives in Equation~(\ref{eq:53}). That's easy to do with a bit of calculus. Having done that, you could then try to figure out how to write all the sums over indices as matrix multiplications. This turns out to be tedious, and requires some persistence, but not extraordinary insight. After doing all this, and then simplifying as much as possible, what you discover is that you end up with exactly the backpropagation algorithm! And so you can think of the backpropagation algorithm as providing a way of computing the sum over the rate factor for all these paths. Or, to put it slightly differently, the backpropagation algorithm is a clever way of keeping track of small perturbations to the weights (and biases) as they propagate through the network, reach the output, and then affect the cost.
 
 Now, I'm not going to work through all this here. It's messy and requires considerable care to work through all the details. If you're up for a challenge, you may enjoy attempting it. And even if not, I hope this line of thinking gives you some insight into what backpropagation is accomplishing.
 
 What about the other mystery -- how backpropagation could have been discovered in the first place? In fact, if you follow the approach I just sketched you will discover a proof of backpropagation. Unfortunately, the proof is quite a bit longer and more complicated than the one I described earlier in this chapter. So how was that short (but more mysterious) proof discovered? What you find when you write out all the details of the long proof is that, after the fact, there are several obvious simplifications staring you in the face. You make those simplifications, get a shorter proof, and write that out. And then several more obvious simplifications jump out at you. So you repeat again. The result after a few iterations is the proof we saw earlier\footnote{There is one clever step required. In Equation~(\ref{eq:53}) the intermediate variables are activations like $a^{l+1}_q$. The clever idea is to switch to using weighted inputs, like $z^{l+1}_q$, as the intermediate variables. If you don't have this idea, and instead continue using the activations $a^{l+1}_q$, the proof you obtain turns out to be slightly more complex than the proof given earlier in the chapter.} -- short, but somewhat obscure, because all the signposts to its construction have been removed! I am, of course, asking you to trust me on this, but there really is no great mystery to the origin of the earlier proof. It's just a lot of hard work simplifying the proof I've sketched in this section.
-\end{document}

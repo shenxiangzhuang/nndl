@@ -1,0 +1,26 @@
+\begin{tikzpicture}[nndl diagram]
+  \foreach \i in {1,...,3} {
+    \node[nndl input] (l1\i) at (0, {1.2 - 1.2*(\i-1)}) {};
+  }
+  \foreach \i in {1,...,4} {
+    \node[nndl hidden] (l2\i) at (2.2, {1.5 - 1.0*(\i-1)}) {};
+  }
+  \foreach \i in {1,...,2} {
+    \node[nndl output] (l3\i) at (4.4, {0.5 - 1.0*(\i-1)}) {};
+  }
+
+  \foreach \i in {1,...,3} {
+    \foreach \j in {1,...,4} {
+      \draw[nndl arrow muted] (l1\i) -- (l2\j);
+    }
+  }
+  \foreach \i in {1,...,4} {
+    \foreach \j in {1,...,2} {
+      \draw[nndl arrow muted] (l2\i) -- (l3\j);
+    }
+  }
+
+  \node[right=1.8cm of l31.east, yshift=-0.5cm, anchor=west, text=nndlInk] (cost) {cost $C = C(a^L)$};
+  \draw[nndl arrow] (l31) -- node[above, pos=0.35, font=\footnotesize] {$a^L_1$} ($(cost.west)+(0, 0.12)$);
+  \draw[nndl arrow] (l32) -- node[above, pos=0.35, font=\footnotesize] {$a^L_2$} ($(cost.west)+(0, -0.12)$);
+\end{tikzpicture}

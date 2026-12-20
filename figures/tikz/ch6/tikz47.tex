@@ -1,0 +1,28 @@
+\begin{tikzpicture}[nndl diagram, x=0.145cm, y=0.145cm]
+  \node[nndl layer label, font=\sffamily\small] at (11.5, 26.2) {hidden neurons (output from feature map)};
+  \node[nndl layer label, font=\sffamily\small] at (38.5, 24.0) {max-pooling units};
+  % 24x24 hidden grid
+  \foreach \x in {0,...,23} {
+    \foreach \y in {0,...,23} {
+      \draw[nndlMuted!40, fill=white, line width=0.30pt] (\x, \y) circle (0.36);
+    }
+  }
+  % 12x12 pooling grid (top aligned at y=21 down to y=10)
+  \foreach \x in {0,...,11} {
+    \foreach \y in {0,...,11} {
+      \draw[nndlMuted!40, fill=white, line width=0.30pt] (33+\x, 10+\y) circle (0.36);
+    }
+  }
+  % Highlight 2x2 pooling window (x=2..3, y=20..21)
+  \draw[nndlTeal, fill=nndlTealSoft!65, rounded corners=1pt, line width=0.6pt]
+    (1.45, 19.45) rectangle (3.55, 21.55);
+  \foreach \x in {2,3} {
+    \foreach \y in {20,21} {
+      \draw[nndlTeal, fill=nndlTealSoft, line width=0.55pt] (\x, \y) circle (0.36);
+    }
+  }
+  % Corresponding pooling unit at (34, 20)
+  \node[circle, draw=nndlAccent, fill=nndlAccentSoft!75, line width=0.75pt,
+        minimum size=2.1mm, inner sep=0pt] (p11) at (34, 20) {};
+  \draw[nndl arrow, draw=nndlTeal, line width=0.75pt] (3.6, 20.5) -- (p11.west);
+\end{tikzpicture}

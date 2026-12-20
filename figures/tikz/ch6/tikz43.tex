@@ -1,0 +1,25 @@
+\begin{tikzpicture}[nndl diagram, x=0.145cm, y=0.145cm]
+  \node[nndl layer label, font=\sffamily\small] at (13.5, 29.8) {input neurons};
+  % Full 28x28 muted grid
+  \foreach \x in {0,...,27} {
+    \foreach \y in {0,...,27} {
+      \draw[nndlMuted!40, fill=white, line width=0.30pt] (\x, \y) circle (0.35);
+    }
+  }
+  % Highlighted 5x5 local receptive field at cols 21..25, rows 9..13
+  \draw[nndlBlue, fill=nndlBlueSoft!45, rounded corners=1.2pt, line width=0.6pt]
+    (20.45, 8.45) rectangle (25.55, 13.55);
+  \foreach \x in {21,...,25} {
+    \foreach \y in {9,...,13} {
+      \draw[nndlBlue, fill=nndlBlueLight, line width=0.55pt] (\x, \y) circle (0.36);
+    }
+  }
+  % Single hidden neuron on the right
+  \node[circle, draw=nndlAccent, fill=nndlAccentSoft!70, line width=0.75pt,
+        minimum size=2.4mm, inner sep=0pt] (h) at (35.5, 11) {};
+  \node[nndl layer label, font=\sffamily\small, text=nndlInk] at (35.5, 13.8) {hidden neuron};
+  % Fan-in arrows from 5x5 patch corners/rows to hidden neuron
+  \foreach \y in {9,...,13} {
+    \draw[nndl arrow muted, draw=nndlBlue!70, line width=0.45pt] (25.4, \y) -- (h.west);
+  }
+\end{tikzpicture}

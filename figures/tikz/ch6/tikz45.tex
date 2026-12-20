@@ -1,0 +1,30 @@
+\begin{tikzpicture}[nndl diagram, x=0.135cm, y=0.135cm]
+  \node[nndl layer label, font=\sffamily\small] at (13.5, 29.8) {input neurons};
+  \node[nndl layer label, font=\sffamily\small] at (47.5, 27.6) {first hidden layer};
+  % 28x28 input grid
+  \foreach \x in {0,...,27} {
+    \foreach \y in {0,...,27} {
+      \draw[nndlMuted!40, fill=white, line width=0.28pt] (\x, \y) circle (0.35);
+    }
+  }
+  % 24x24 hidden grid
+  \foreach \x in {0,...,23} {
+    \foreach \y in {0,...,23} {
+      \draw[nndlMuted!40, fill=white, line width=0.28pt] (36+\x, 2+\y) circle (0.35);
+    }
+  }
+  % Highlight shifted 5x5 patch (x=1..5, y=23..27)
+  \draw[nndlBlue, fill=nndlBlueSoft!45, rounded corners=1pt, line width=0.55pt]
+    (0.45, 22.45) rectangle (5.55, 27.55);
+  \foreach \x in {1,...,5} {
+    \foreach \y in {23,...,27} {
+      \draw[nndlBlue, fill=nndlBlueLight, line width=0.50pt] (\x, \y) circle (0.35);
+    }
+  }
+  % Target hidden neuron at (37, 25)
+  \node[circle, draw=nndlAccent, fill=nndlAccentSoft!75, line width=0.7pt,
+        minimum size=2.0mm, inner sep=0pt] (h10) at (37, 25) {};
+  \foreach \y in {23,...,27} {
+    \draw[nndl arrow muted, draw=nndlBlue!75, line width=0.45pt] (5.4, \y) -- (h10.west);
+  }
+\end{tikzpicture}

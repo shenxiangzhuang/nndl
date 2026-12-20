@@ -1,0 +1,40 @@
+\begin{tikzpicture}[nndl diagram]
+  \foreach \i in {1,...,8} {
+    \pgfmathsetmacro{\y}{(4.5-\i)*0.60}
+    \node[nndl input, minimum size=4.6mm] (I\i) at (0, \y) {};
+  }
+  \foreach \l/\x in {1/2.2, 2/4.4, 3/6.6} {
+    \foreach \j in {1,...,9} {
+      \pgfmathsetmacro{\y}{(5.0-\j)*0.60}
+      \node[nndl hidden, minimum size=4.6mm] (H\l-\j) at (\x, \y) {};
+    }
+  }
+  \foreach \k in {1,...,4} {
+    \pgfmathsetmacro{\y}{(2.5-\k)*0.60}
+    \node[nndl output, minimum size=4.6mm] (O\k) at (8.8, \y) {};
+    \draw[nndl arrow] (O\k) -- ++(0.8, 0);
+  }
+  \begin{scope}[on background layer]
+    \foreach \i in {1,...,8} {
+      \foreach \j in {1,...,9} {
+        \draw[nndl arrow muted, line width=0.30pt] (I\i) -- (H1-\j);
+      }
+    }
+    \foreach \i in {1,...,9} {
+      \foreach \j in {1,...,9} {
+        \draw[nndl arrow muted, line width=0.28pt] (H1-\i) -- (H2-\j);
+        \draw[nndl arrow muted, line width=0.28pt] (H2-\i) -- (H3-\j);
+      }
+    }
+    \foreach \j in {1,...,9} {
+      \foreach \k in {1,...,4} {
+        \draw[nndl arrow muted, line width=0.30pt] (H3-\j) -- (O\k);
+      }
+    }
+  \end{scope}
+  \node[nndl layer label] at (0, 2.75) {input layer};
+  \node[nndl layer label] at (2.2, 3.05) {hidden layer 1};
+  \node[nndl layer label] at (4.4, 3.05) {hidden layer 2};
+  \node[nndl layer label] at (6.6, 3.05) {hidden layer 3};
+  \node[nndl layer label] at (8.8, 1.65) {output layer};
+\end{tikzpicture}

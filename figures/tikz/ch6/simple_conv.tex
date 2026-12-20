@@ -1,0 +1,49 @@
+\begin{tikzpicture}[nndl diagram]
+  % Input 28x28
+  \draw[nndlMuted, fill=nndlGrid!40, line width=0.8pt] (0, 0) rectangle (2.3, 2.3);
+  \node[nndl layer label, font=\sffamily\footnotesize, text=nndlInk] at (1.15, 2.65) {$28\times 28$};
+
+  % Conv layer 20x24x24 (stacked planes with dashed depth edges)
+  \draw[nndlBlue!65, fill=nndlBlueLight!35, line width=0.65pt] (3.05, -0.05) rectangle (4.95, 1.85);
+  \draw[dashed, nndlBlue!70, line width=0.6pt] (3.05, 1.85) -- (3.48, 2.28);
+  \draw[dashed, nndlBlue!70, line width=0.6pt] (3.05, -0.05) -- (3.48, 0.38);
+  \draw[dashed, nndlBlue!70, line width=0.6pt] (4.95, -0.05) -- (5.38, 0.38);
+  \draw[nndlBlue, fill=nndlBlueLight!65, line width=0.7pt] (3.34, 0.24) rectangle (5.24, 2.14);
+  \draw[nndlBlue, fill=white, line width=0.85pt] (3.48, 0.38) rectangle (5.38, 2.28);
+  \node[nndl layer label, font=\sffamily\footnotesize, text=nndlInk, align=center]
+    at (4.22, 2.86) {convolutional layer\\$20\times 24\times 24$};
+
+  \draw[nndl arrow] (2.30, 1.15) -- (3.05, 1.15);
+
+  % Pooling layer 20x12x12
+  \draw[nndlTeal!65, fill=nndlTealSoft!35, line width=0.65pt] (6.10, 0.45) rectangle (7.05, 1.40);
+  \draw[dashed, nndlTeal!70, line width=0.6pt] (6.10, 1.40) -- (6.52, 1.82);
+  \draw[dashed, nndlTeal!70, line width=0.6pt] (6.10, 0.45) -- (6.52, 0.87);
+  \draw[dashed, nndlTeal!70, line width=0.6pt] (7.05, 0.45) -- (7.47, 0.87);
+  \draw[nndlTeal, fill=nndlTealSoft!65, line width=0.7pt] (6.38, 0.73) rectangle (7.33, 1.68);
+  \draw[nndlTeal, fill=white, line width=0.85pt] (6.52, 0.87) rectangle (7.47, 1.82);
+  \node[nndl layer label, font=\sffamily\footnotesize, text=nndlInk, align=center]
+    at (6.78, 2.38) {pooling layer\\$20\times 12\times 12$};
+
+  \draw[nndl arrow] (5.38, 1.15) -- (6.10, 1.15);
+
+  % 100 sigmoid neurons
+  \foreach \i in {0,...,6} {
+    \pgfmathsetmacro{\y}{2.22 - \i*0.36}
+    \node[nndl hidden, minimum size=2.9mm] (FC\i) at (8.45, \y) {};
+  }
+  \node[font=\small, text=nndlMuted] at (8.45, -0.32) {$\vdots$};
+  \node[nndl layer label, font=\sffamily\footnotesize, text=nndlInk, align=center]
+    at (8.45, 2.86) {100 sigmoid\\neurons};
+  \draw[nndl arrow] (7.47, 1.15) -- (8.24, 1.15);
+
+  % 10 neuron output layer (softmax)
+  \foreach \i in {0,...,4} {
+    \pgfmathsetmacro{\y}{1.86 - \i*0.36}
+    \node[nndl output, minimum size=2.9mm] (SM\i) at (9.95, \y) {};
+  }
+  \node[font=\small, text=nndlMuted] at (9.95, 0.04) {$\vdots$};
+  \node[nndl layer label, font=\sffamily\footnotesize, text=nndlInk, align=center]
+    at (9.95, 2.68) {10 neuron\\output layer\\(softmax)};
+  \draw[nndl arrow] (8.66, 1.15) -- (9.74, 1.15);
+\end{tikzpicture}

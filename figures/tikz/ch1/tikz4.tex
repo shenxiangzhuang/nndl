@@ -1,0 +1,29 @@
+\begin{tikzpicture}[nndl diagram]
+  \node (x1) at (0, 1.35) {$x_1$};
+  \node (x2) at (0, -0.55) {$x_2$};
+
+  \node[nndl hidden] (p1) at (1.7, 0.4) {};
+  \node[nndl hidden] (p2) at (3.6, 1.35) {};
+  \node[nndl hidden] (p3) at (3.6, -0.55) {};
+  \node[nndl output] (p4) at (5.5, 0.4) {};
+  \node[nndl output] (p5) at (3.6, -1.65) {};
+
+  \node[right=1.1cm of p4, text=nndlInk] (sum) {sum: $x_1 \oplus x_2$};
+  \node[text=nndlInk, anchor=west] at (sum.west |- p5) (carry) {carry bit: $x_1 x_2$};
+
+  \draw[nndl arrow] (x1.east) -- (p1);
+  \draw[nndl arrow] (x1.east) -- (p2);
+  \draw[nndl arrow] (x2.east) -- (p1);
+  \draw[nndl arrow] (x2.east) -- (p3);
+
+  \draw[nndl arrow] (p1) -- (p2);
+  \draw[nndl arrow] (p1) -- (p3);
+  % Two parallel connections to carry perceptron
+  \draw[nndl arrow] (p1.-55) -- (p5.135);
+  \draw[nndl arrow] (p1.-72) -- (p5.160);
+
+  \draw[nndl arrow] (p2) -- (p4);
+  \draw[nndl arrow] (p3) -- (p4);
+  \draw[nndl arrow] (p4) -- (sum);
+  \draw[nndl arrow] (p5) -- (carry);
+\end{tikzpicture}

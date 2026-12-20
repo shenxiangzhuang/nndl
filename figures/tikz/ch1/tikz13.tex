@@ -1,0 +1,45 @@
+\begin{tikzpicture}[nndl diagram]
+  % Input layer (10 illustrative nodes)
+  \foreach \i in {1,...,10} {
+    \node[nndl input, minimum size=4.6mm] (in\i) at (0, {2.475 - 0.55*(\i-1)}) {};
+  }
+  % Hidden layer (5 nodes)
+  \foreach \i in {1,...,5} {
+    \node[nndl hidden, minimum size=4.6mm] (h\i) at (2.7, {1.1 - 0.55*(\i-1)}) {};
+  }
+  % Old output layer (10 nodes)
+  \foreach \i in {1,...,10} {
+    \node[nndl hidden, minimum size=4.6mm] (old\i) at (5.4, {2.475 - 0.55*(\i-1)}) {};
+  }
+  % New output layer (4 nodes)
+  \foreach \i in {1,...,4} {
+    \node[nndl output, minimum size=4.6mm] (new\i) at (8.0, {0.825 - 0.55*(\i-1)}) {};
+    \draw[nndl arrow, line width=0.65pt] (new\i) -- ++(0.9, 0);
+  }
+
+  \begin{scope}[on background layer]
+    \foreach \i in {1,...,10} {
+      \foreach \j in {1,...,5} {
+        \draw[draw=nndlMuted!50, line width=0.38pt, -{Stealth[length=1.2mm,width=0.9mm]}] (in\i) -- (h\j);
+      }
+    }
+    \foreach \i in {1,...,5} {
+      \foreach \j in {1,...,10} {
+        \draw[draw=nndlMuted!50, line width=0.38pt, -{Stealth[length=1.2mm,width=0.9mm]}] (h\i) -- (old\j);
+      }
+    }
+    \foreach \i in {1,...,10} {
+      \foreach \j in {1,...,4} {
+        \draw[draw=nndlMuted!55, line width=0.4pt, -{Stealth[length=1.2mm,width=0.9mm]}] (old\i) -- (new\j);
+      }
+    }
+  \end{scope}
+
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, draw=nndlMuted, line width=0.65pt]
+    ($(in1.north west)+(-0.2, 0.1)$) -- ($(in10.south west)+(-0.2, -0.1)$)
+    node[midway, left=6pt, nndl layer label] {input layer\\(784 neurons)};
+
+  \node[above=10pt of h1, nndl layer label] {hidden layer};
+  \node[above=7pt of old1, nndl layer label] {old output layer};
+  \node[above=10pt of new1, nndl layer label] {new output layer};
+\end{tikzpicture}

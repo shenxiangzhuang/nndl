@@ -1,0 +1,37 @@
+\begin{tikzpicture}[nndl diagram, every node/.style={transform shape}]
+  % Input layer (8 illustrative nodes)
+  \foreach \i in {1,...,8} {
+    \node[nndl input, minimum size=4.8mm] (in\i) at (0, {2.1 - 0.6*(\i-1)}) {};
+  }
+  % Hidden layer (15 nodes)
+  \foreach \i in {1,...,15} {
+    \node[nndl hidden, minimum size=4.8mm] (h\i) at (3.6, {3.85 - 0.55*(\i-1)}) {};
+  }
+  % Output layer (10 nodes: 0..9)
+  \foreach \i in {0,...,9} {
+    \node[nndl output, minimum size=4.8mm] (o\i) at (7.2, {2.7 - 0.6*\i}) {};
+    \draw[nndl arrow, line width=0.6pt] (o\i) -- ++(0.85, 0) node[right, font=\sffamily\scriptsize, text=nndlInk] {\i};
+  }
+
+  % Dense connections (light, clean weight)
+  \begin{scope}[on background layer]
+    \foreach \i in {1,...,8} {
+      \foreach \j in {1,...,15} {
+        \draw[draw=nndlMuted!45, line width=0.35pt, -{Stealth[length=1.2mm,width=0.9mm]}] (in\i) -- (h\j);
+      }
+    }
+    \foreach \i in {1,...,15} {
+      \foreach \j in {0,...,9} {
+        \draw[draw=nndlMuted!45, line width=0.35pt, -{Stealth[length=1.2mm,width=0.9mm]}] (h\i) -- (o\j);
+      }
+    }
+  \end{scope}
+
+  % Labels
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, draw=nndlMuted, line width=0.65pt]
+    ($(in1.north west)+(-0.22, 0.1)$) -- ($(in8.south west)+(-0.22, -0.1)$)
+    node[midway, left=6pt, nndl layer label] {input layer\\(784 neurons)};
+
+  \node[above=6pt of h1, nndl layer label] {hidden layer\\($n = 15$ neurons)};
+  \node[above=8pt of o0, nndl layer label] {output layer};
+\end{tikzpicture}

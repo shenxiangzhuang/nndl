@@ -1,0 +1,39 @@
+\begin{tikzpicture}[nndl diagram, circuit logic US, every circuit symbol/.style={draw=nndlBlue, fill=nndlBlueLight, line width=0.85pt}]
+  \node (x1) at (0, 1.35) {$x_1$};
+  \node (x2) at (0, -0.45) {$x_2$};
+
+  \node[nand gate, minimum width=10mm, minimum height=7.5mm] (g1) at (1.9, 0.45) {};
+  \node[nand gate, minimum width=10mm, minimum height=7.5mm] (g2) at (4.1, 1.25) {};
+  \node[nand gate, minimum width=10mm, minimum height=7.5mm] (g3) at (4.1, -0.35) {};
+  \node[nand gate, minimum width=10mm, minimum height=7.5mm] (g4) at (6.3, 0.45) {};
+  \node[nand gate, minimum width=10mm, minimum height=7.5mm] (g5) at (6.3, -1.35) {};
+
+  \coordinate (j1) at (0.75, 1.35);
+  \coordinate (j2) at (0.75, -0.45);
+  \coordinate (j3) at (3.0, 0.45);
+  \coordinate (j4) at (3.0, -0.20);
+  \coordinate (j5) at (3.0, -1.20);
+
+  % Wires
+  \draw[nndl line] (x1) -- (j1) |- (g2.input 1);
+  \draw[nndl line] (j1) |- (g1.input 1);
+  \draw[nndl line] (x2) -- (j2) |- (g3.input 2);
+  \draw[nndl line] (j2) |- (g1.input 2);
+
+  \draw[nndl line] (g1.output) -- (j3);
+  \draw[nndl line] (j3) |- (g2.input 2);
+  \draw[nndl line] (j3) |- (g3.input 1);
+  \draw[nndl line] (j3) |- (g5.input 1);
+  \draw[nndl line] (j5) |- (g5.input 2);
+
+  \draw[nndl line] (g2.output) -- ++(0.35, 0) |- (g4.input 1);
+  \draw[nndl line] (g3.output) -- ++(0.35, 0) |- (g4.input 2);
+
+  \draw[nndl line] (g4.output) -- ++(1.1, 0) node[right, text=nndlInk] {sum: $x_1 \oplus x_2$};
+  \draw[nndl line] (g5.output) -- ++(1.1, 0) node[right, text=nndlInk] {carry bit: $x_1 x_2$};
+
+  % Junction dots
+  \foreach \pt in {j1, j2, j3, j4, j5} {
+    \fill[nndlInk] (\pt) circle (1.3pt);
+  }
+\end{tikzpicture}

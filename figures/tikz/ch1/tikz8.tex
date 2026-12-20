@@ -1,0 +1,36 @@
+\begin{tikzpicture}[nndl diagram]
+  % Input layer (3)
+  \foreach \i in {1,...,3} {
+    \node[nndl input] (in\i) at (0, {1.2 - 1.2*(\i-1)}) {};
+  }
+  % Hidden layer (4)
+  \foreach \i in {1,...,4} {
+    \node[nndl hidden] (h\i) at (2.3, {1.65 - 1.1*(\i-1)}) {};
+  }
+  % Output layer (1)
+  \node[nndl output] (o1) at (4.5, 0) {};
+  \node[right=1.1cm of o1, text=nndlInk] (out) {$\text{output} + \Delta\text{output}$};
+
+  % Connections
+  \foreach \i in {1,...,3} {
+    \foreach \j in {1,...,4} {
+      \ifnum\i=1\ifnum\j=1
+        \draw[nndl arrow accent] (in1) -- (h1);
+      \else
+        \draw[nndl arrow muted] (in\i) -- (h\j);
+      \fi\else
+        \draw[nndl arrow muted] (in\i) -- (h\j);
+      \fi
+    }
+  }
+  \foreach \i in {1,...,4} {
+    \draw[nndl arrow] (h\i) -- (o1);
+  }
+  \draw[nndl arrow] (o1) -- (out);
+
+  % Weight perturbation callout
+  \node[nndl weight, text=nndlAccent] (dw) at (1.15, 2.15) {$w + \Delta w$};
+  \draw[nndl arrow accent] (dw.east) -| node[pos=0.25, above, align=center, font=\sffamily\footnotesize, text=nndlMuted]
+    {small change in any weight (or bias)\\causes a small change in the output}
+    ($(out.north)+(0.55, 0.12)$);
+\end{tikzpicture}

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl perceptron] (p) at (2.6, 0) {$3$};
+  \node (x1) at (0, 0.85) {$x_1$};
+  \node (x2) at (0, -0.85) {$x_2$};
+  \coordinate (out) at (5.0, 0);
+
+  \draw[nndl arrow] (x1) -- node[nndl weight, above, sloped] {$-2$} (p);
+  \draw[nndl arrow] (x2) -- node[nndl weight, above, sloped] {$-2$} (p);
+  \draw[nndl arrow] (p) -- (out);
+\end{tikzpicture}

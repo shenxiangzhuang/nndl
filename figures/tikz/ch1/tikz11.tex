@@ -1,0 +1,45 @@
+\begin{tikzpicture}[nndl diagram]
+  % Input layer (6)
+  \foreach \i in {1,...,6} {
+    \node[nndl input] (in\i) at (0, {2.5 - 1.0*(\i-1)}) {};
+  }
+  % Hidden layer 1 (4)
+  \foreach \i in {1,...,4} {
+    \node[nndl hidden] (h1\i) at (2.4, {1.5 - 1.0*(\i-1)}) {};
+  }
+  % Hidden layer 2 (3)
+  \foreach \i in {1,...,3} {
+    \node[nndl hidden] (h2\i) at (4.8, {1.0 - 1.0*(\i-1)}) {};
+  }
+  % Output layer (1)
+  \node[nndl output] (o1) at (7.0, 0) {};
+  \draw[nndl arrow] (o1) -- ++(1.4, 0);
+
+  % Connections
+  \foreach \i in {1,...,6} {
+    \foreach \j in {1,...,4} {
+      \draw[nndl arrow muted, line width=0.55pt] (in\i) -- (h1\j);
+    }
+  }
+  \foreach \i in {1,...,4} {
+    \foreach \j in {1,...,3} {
+      \draw[nndl arrow muted, line width=0.6pt] (h1\i) -- (h2\j);
+    }
+  }
+  \foreach \i in {1,...,3} {
+    \draw[nndl arrow] (h2\i) -- (o1);
+  }
+
+  % Braces and labels
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, draw=nndlMuted, line width=0.65pt]
+    ($(in1.north west)+(-0.25, 0.1)$) -- ($(in6.south west)+(-0.25, -0.1)$)
+    node[midway, left=6pt, nndl layer label] {input layer};
+
+  \draw[decorate, decoration={brace, amplitude=5pt}, draw=nndlMuted, line width=0.65pt]
+    ($(h11.north west)+(-0.05, 0.25)$) -- ($(h21.north east)+(0.05, 0.75)$)
+    node[midway, above=6pt, nndl layer label] {hidden layers};
+
+  \draw[decorate, decoration={brace, amplitude=4pt}, draw=nndlMuted, line width=0.65pt]
+    ($(o1.north west)+(0, 0.22)$) -- ($(o1.north east)+(0, 0.22)$)
+    node[midway, above=5pt, nndl layer label] {output layer};
+\end{tikzpicture}

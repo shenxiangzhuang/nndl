@@ -1,0 +1,12 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl perceptron] (p) at (2.2, 0) {};
+  \node (x1) at (0, 1.0) {$x_1$};
+  \node (x2) at (0, 0.0) {$x_2$};
+  \node (x3) at (0, -1.0) {$x_3$};
+  \node[right=1.4cm of p] (out) {output};
+
+  \draw[nndl arrow] (x1) -- (p);
+  \draw[nndl arrow] (x2) -- (p);
+  \draw[nndl arrow] (x3) -- (p);
+  \draw[nndl arrow] (p) -- (out);
+\end{tikzpicture}

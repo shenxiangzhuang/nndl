@@ -1,12 +1,9 @@
-\documentclass[a4paper,twoside,10pt]{book}
-\include{header}
-\begin{document}
-
 \chapter{Using neural nets to recognize handwritten digits}
+\label{ch:digits}
 
 The human visual system is one of the wonders of the world. Consider the following sequence of handwritten digits:
 \begin{center}
-	\includegraphics[width=0.25\textwidth]{./figures/ch1/digits.png}
+	\nndlbitmap[width=0.32\textwidth]{./figures/ch1/digits.png}
 \end{center}
 Most people effortlessly recognize those digits as 504192. That ease is deceptive. In each hemisphere of our brain, humans have a primary visual cortex, also known as V$_1$, containing 140 million neurons, with tens of billions of connections between them. And yet human vision involves not just V$_1$, but an entire series of visual cortices -- V$_2$, V$_3$, V$_4$, and V$_5$ -- doing progressively more complex image processing. We carry in our heads a supercomputer, tuned by evolution over hundreds of millions of years, and superbly adapted to understand the visual world. Recognizing handwritten digits isn't easy. Rather, we humans are stupendously, astoundingly good at making sense of what our eyes show us. But nearly all that work is done unconsciously. And so we don't usually appreciate how tough a problem our visual systems solve.
 
@@ -14,7 +11,7 @@ The difficulty of visual pattern recognition becomes apparent if you attempt to 
 
 Neural networks approach the problem in a different way. The idea is to take a large number of handwritten digits, known as training examples,
 \begin{center}
-	\includegraphics[width=0.5\textwidth]{./figures/ch1/mnist_100_digits.png}
+	\nndlbitmap[width=0.52\textwidth]{./figures/ch1/mnist_100_digits.png}
 \end{center}
 and then develop a system which can learn from those training examples. In other words, the neural network uses the examples to automatically infer rules for recognizing handwritten digits. Furthermore, by increasing the number of training examples, the network can learn more about handwriting, and so improve its accuracy. So while I've shown just 100 training digits above, perhaps we could build a better handwriting recognizer by using thousands or even millions or billions of training examples.
 
@@ -25,11 +22,11 @@ We're focusing on handwriting recognition because it's an excellent prototype pr
 Of course, if the point of the chapter was only to write a computer program to recognize handwritten digits, then the chapter would be much shorter! But along the way we'll develop many key ideas about neural networks, including two important types of artificial neuron (the perceptron and the sigmoid neuron), and the standard learning algorithm for neural networks, known as stochastic gradient descent. Throughout, I focus on explaining \textit{why} things are done the way they are, and on building your neural networks intuition. That requires a lengthier discussion than if I just presented the basic mechanics of what's going on, but it's worth it for the deeper understanding you'll attain. Amongst the payoffs, by the end of the chapter we'll be in position to understand what deep learning is, and why it matters.
 
 \section{Perceptrons}
-What is a neural network? To get started, I'll explain a type of artificial neuron called a \textit{perceptron}. Perceptrons were \href{http://books.google.ca/books/about/Principles_of_neurodynamics.html?id=7FhRAAAAMAAJ}{developed} in the 1950s and 1960s by the scientist Frank Rosenblatt, inspired by earlier \href{http://scholar.google.ca/scholar?cluster=4035975255085082870}{work} by Warren McCulloch and Walter Pitts. Today, it's more common to use other models of artificial neurons -- in this book, and in much modern work on neural networks, the main neuron model used is one called the \textit{sigmoid neuron}. We'll get to sigmoid neurons shortly. But to understand why sigmoid neurons are defined the way they are, it's worth taking the time to first understand perceptrons.
+What is a neural network? To get started, I'll explain a type of artificial neuron called a \textit{perceptron}. Perceptrons were \href{http://books.google.ca/books/about/Principles_of_neurodynamics.html?id=7FhRAAAAMAAJ}{developed} in the 1950s and 1960s by the scientist \href{http://en.wikipedia.org/wiki/Frank_Rosenblatt}{Frank Rosenblatt}, inspired by earlier \href{http://scholar.google.ca/scholar?cluster=4035975255085082870}{work} by \href{http://en.wikipedia.org/wiki/Warren_McCulloch}{Warren McCulloch} and \href{http://en.wikipedia.org/wiki/Walter_Pitts}{Walter Pitts}. Today, it's more common to use other models of artificial neurons -- in this book, and in much modern work on neural networks, the main neuron model used is one called the \textit{sigmoid neuron}. We'll get to sigmoid neurons shortly. But to understand why sigmoid neurons are defined the way they are, it's worth taking the time to first understand perceptrons.
 
-So how do perceptrons work? A perceptron takes several binary inputs, $x_1, x_2, \ldots$,  and produces a single binary output:
+So how do perceptrons work? A perceptron takes several binary inputs, $x_1, x_2, \ldots$, and produces a single binary output:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz0.png}
+	\input{figures/tikz/ch1/tikz0}
 \end{center}
 In the example shown the perceptron has three inputs, $x_1$, $x_2$, $x_3$. In general it could have more or fewer inputs. Rosenblatt proposed a simple rule to compute the output. He introduced \textit{weights}, $w_1$,$w_2$, $\ldots$, real numbers expressing the importance of the respective inputs to the output. The neuron's output, 0 or 1, is determined by whether the weighted sum  $\sum_j w_jx_j$ is less than or greater than some \textit{threshold value}. Just like the weights, the threshold is a real number which is a parameter of the neuron. To put it in more precise algebraic terms:
 \begin{equation}
@@ -54,13 +51,13 @@ By varying the weights and the threshold, we can get different models of decisio
 
 Obviously, the perceptron isn't a complete model of human decision-making! But what the example illustrates is how a perceptron can weigh up different kinds of evidence in order to make decisions. And it should seem plausible that a complex network of perceptrons could make quite subtle decisions:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz1.png}
-\end{center}	
+	\input{figures/tikz/ch1/tikz1}
+\end{center}
 In this network, the first column of perceptrons -- what we'll call the first \textit{layer} of perceptrons -- is making three very simple decisions, by weighing the input evidence. What about the perceptrons in the second layer? Each of those perceptrons is making a decision by weighing up the results from the first layer of decision-making. In this way a perceptron in the second layer can make a decision at a more complex and more abstract level than perceptrons in the first layer. And even more complex decisions can be made by the perceptron in the third layer. In this way, a many-layer network of perceptrons can engage in sophisticated decision making.
 
 Incidentally, when I defined perceptrons I said that a perceptron has just a single output. In the network above the perceptrons look like they have multiple outputs. In fact, they're still single output. The multiple output arrows are merely a useful way of indicating that the output from a perceptron is being used as the input to several other perceptrons. It's less unwieldy than drawing a single output line which then splits.
 
-Let's simplify the way we describe perceptrons. The condition $\sum_j w_jx_j>$threshold is cumbersome, and we can make two notational changes to simplify it. The first change is to write $\sum_j w_jx_j$ as a dot product, $w\cdot x = \sum_j w_jx_j$, where $w$ and $x$ are vectors whose components are the weights and inputs, respectively. The second change is to move the threshold to the other side of the inequality, and to replace it by what's known as the perceptron's \textit{bias}, b$\equiv-$threshold. Using the bias instead of the threshold, the perceptron rule can be rewritten:
+Let's simplify the way we describe perceptrons. The condition $\sum_j w_j x_j > \mathrm{threshold}$ is cumbersome, and we can make two notational changes to simplify it. The first change is to write $\sum_j w_j x_j$ as a dot product, $w \cdot x = \sum_j w_j x_j$, where $w$ and $x$ are vectors whose components are the weights and inputs, respectively. The second change is to move the threshold to the other side of the inequality, and to replace it by what's known as the perceptron's \textit{bias}, $b \equiv -\mathrm{threshold}$. Using the bias instead of the threshold, the perceptron rule can be rewritten:
 \begin{equation}
 \textrm{output} = \begin{cases}
 0 \quad \textrm{if}\quad w\cdot x + b  \le 0 \\
@@ -69,32 +66,32 @@ Let's simplify the way we describe perceptrons. The condition $\sum_j w_jx_j>$th
 \end{equation}
 You can think of the bias as a measure of how easy it is to get the perceptron to output a 1. Or to put it in more biological terms, the bias is a measure of how easy it is to get the perceptron to \textit{fire}. For a perceptron with a really big bias, it's extremely easy for the perceptron to output a 1. But if the bias is very negative, then it's difficult for the perceptron to output a 1. Obviously, introducing the bias is only a small change in how we describe perceptrons, but we'll see later that it leads to further notational simplifications. Because of this, in the remainder of the book we won't use the threshold, we'll always use the bias.
 
-I've described perceptrons as a method for weighing evidence to make decisions. Another way perceptrons can be used is to compute the elementary logical functions we usually think of as underlying computation, functions such as AND, OR, and NAND. For example, suppose we have a perceptron with two inputs, each with weight --2, and an overall bias of 3. Here's our perceptron:
+I've described perceptrons as a method for weighing evidence to make decisions. Another way perceptrons can be used is to compute the elementary logical functions we usually think of as underlying computation, functions such as AND, OR, and NAND. For example, suppose we have a perceptron with two inputs, each with weight $-2$, and an overall bias of $3$. Here's our perceptron:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz2.png}
+	\input{figures/tikz/ch1/tikz2}
 \end{center}
 Then we see that input 00 produces output 1, since $(-2)\ast0+(-2)\ast0+3=3$ is positive. Here, I've introduced the $\ast$ symbol to make the multiplications explicit. Similar calculations show that the inputs 01 and 10 produce output 1. But the input 11 produces output 0, since $(-2)\ast1+(-2)\ast1+3=-1$ is negative. And so our perceptron implements a NAND gate!
 
-The NAND example shows that we can use perceptrons to compute simple logical functions. In fact, we can use networks of perceptrons to compute \textit{any} logical function at all. The reason is that the NAND gate is universal for computation, that is, we can build any computation up out of NAND gates. For example, we can use NAND gates to build a circuit which adds two bits, $x_1$ and $x_2$. This requires computing the bitwise sum, $x_1\bigoplus x_2$, as well as a carry bit which is set to 1 when both $x_1$ and $x_2$ are 1, i.e., the carry bit is just the bitwise product $x_1x_2$:
+The NAND example shows that we can use perceptrons to compute simple logical functions. In fact, we can use networks of perceptrons to compute \textit{any} logical function at all. The reason is that the NAND gate is universal for computation, that is, we can build any computation up out of NAND gates. For example, we can use NAND gates to build a circuit which adds two bits, $x_1$ and $x_2$. This requires computing the bitwise sum, $x_1 \oplus x_2$, as well as a carry bit which is set to 1 when both $x_1$ and $x_2$ are 1, i.e., the carry bit is just the bitwise product $x_1 x_2$:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz3.png}
-\end{center}	
-To get an equivalent network of perceptrons we replace all the NAND gates by perceptrons with two inputs, each with weight --2, and an overall bias of 3. Here's the resulting network. Note that I've moved the perceptron corresponding to the bottom right NAND gate a little, just to make it easier to draw the arrows on the diagram:
+	\input{figures/tikz/ch1/tikz3}
+\end{center}
+To get an equivalent network of perceptrons we replace all the NAND gates by perceptrons with two inputs, each with weight $-2$, and an overall bias of $3$. Here's the resulting network. Note that I've moved the perceptron corresponding to the bottom right NAND gate a little, just to make it easier to draw the arrows on the diagram:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz4.png}
-\end{center}	
-One notable aspect of this network of perceptrons is that the output from the leftmost perceptron is used twice as input to the bottommost perceptron. When I defined the perceptron model I didn't say whether this kind of double-output-to-the-same-place was allowed. Actually, it doesn't much matter. If we don't want to allow this kind of thing, then it's possible to simply merge the two lines, into a single connection with a weight of --4 instead of two connections with --2 weights. (If you don't find this obvious, you should stop and prove to yourself that this is equivalent.) With that change, the network looks as follows, with all unmarked weights equal to --2, all biases equal to 3, and a single weight of --4, as marked:
+	\input{figures/tikz/ch1/tikz4}
+\end{center}
+One notable aspect of this network of perceptrons is that the output from the leftmost perceptron is used twice as input to the bottommost perceptron. When I defined the perceptron model I didn't say whether this kind of double-output-to-the-same-place was allowed. Actually, it doesn't much matter. If we don't want to allow this kind of thing, then it's possible to simply merge the two lines, into a single connection with a weight of $-4$ instead of two connections with $-2$ weights. (If you don't find this obvious, you should stop and prove to yourself that this is equivalent.) With that change, the network looks as follows, with all unmarked weights equal to $-2$, all biases equal to $3$, and a single weight of $-4$, as marked:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz5.png}
-\end{center}		
+	\input{figures/tikz/ch1/tikz5}
+\end{center}
 Up to now I've been drawing inputs like $x_1$ and $x_2$ as variables floating to the left of the network of perceptrons. In fact, it's conventional to draw an extra layer of perceptrons -- the input layer -- to encode the inputs:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz6.png}
-\end{center}		
+	\input{figures/tikz/ch1/tikz6}
+\end{center}
 This notation for input perceptrons, in which we have an output, but no inputs,
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz7.png}
-\end{center}	
+	\input{figures/tikz/ch1/tikz7}
+\end{center}
 is a shorthand. It doesn't actually mean a perceptron with no inputs. To see this, suppose we did have a perceptron with no inputs. Then the weighted sum $\sum_jw_jx_j$ would always be zero, and so the perceptron would output 1 if $b>0$, and 0 if $b\le0$. That is, the perceptron would simply output a fixed value, not the desired value ($x_1$, in the example above). It's better to think of the input perceptrons as not really being perceptrons at all, but rather special units which are simply defined to output the desired values, $x_1,x_2,\ldots$ .
 
 The adder example demonstrates how a network of perceptrons can be used to simulate a circuit containing many NAND gates. And because NAND gates are universal for computation, it follows that perceptrons are also universal for computation.
@@ -107,7 +104,7 @@ However, the situation is better than this view suggests. It turns out that we c
 Learning algorithms sound terrific. But how can we devise such algorithms for a neural network? Suppose we have a network of perceptrons that we'd like to use to learn to solve some problem. For example, the inputs to the network might be the raw pixel data from a scanned, handwritten image of a digit. And we'd like the network to learn weights and biases so that the output from the network correctly classifies the digit. To see how learning might work, suppose we make a small change in some weight (or bias) in the network. What we'd like is for this small change in weight to cause only a small corresponding change in the output from the network. As we'll see in a moment, this property will make learning possible. Schematically, here's what we want (obviously this network is too simple to do handwriting recognition!):
 
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz8.png}
+	\input{figures/tikz/ch1/tikz8}
 \end{center}
 If it were true that a small change in a weight (or bias) causes only a small change in output, then we could use this fact to modify the weights and biases to get our network to behave more in the manner we want. For example, suppose the network was mistakenly classifying an image as an ``8'' when it should be a ``9''. We could figure out how to make a small change in the weights and biases so the network gets a little closer to classifying the image as a ``9''. And then we'd repeat this, changing the weights and biases over and over to produce better and better output. The network would be learning.
 
@@ -117,9 +114,9 @@ We can overcome this problem by introducing a new type of artificial neuron call
 
 Okay, let me describe the sigmoid neuron. We'll depict sigmoid neurons in the same way we depicted perceptrons:
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz9.png}
-\end{center}	
-Just like a perceptron, the sigmoid neuron has inputs, $x_1, x_2, \ldots$. But instead of being just 0 or 1, these inputs can also take on any values between 0 and 1. So, for instance, $0.638\ldots$ is a valid input for a sigmoid neuron. Also just like a perceptron, the sigmoid neuron has weights for each input, $w_1,w_2,\ldots$, and an overall bias, $b$. But the output is not 0 or 1. Instead, it's $\sigma(w⋅x+b)$, where $\sigma$ is called the sigmoid function\footnote{Incidentally, $\sigma$ is sometimes called the logistic function, and this new class of neurons called logistic neurons. It's useful to remember this terminology, since these terms are used by many people working with neural nets. However, we'll stick with the sigmoid terminology.}, and is defined by:
+	\input{figures/tikz/ch1/tikz9}
+\end{center}
+Just like a perceptron, the sigmoid neuron has inputs, $x_1, x_2, \ldots$. But instead of being just 0 or 1, these inputs can also take on any values between 0 and 1. So, for instance, $0.638\ldots$ is a valid input for a sigmoid neuron. Also just like a perceptron, the sigmoid neuron has weights for each input, $w_1,w_2,\ldots$, and an overall bias, $b$. But the output is not 0 or 1. Instead, it's $\sigma(w\cdot x+b)$, where $\sigma$ is called the sigmoid function\footnote{Incidentally, $\sigma$ is sometimes called the logistic function, and this new class of neurons called logistic neurons. It's useful to remember this terminology, since these terms are used by many people working with neural nets. However, we'll stick with the sigmoid terminology.}, and is defined by:
 
 \begin{equation}
 \sigma(z) \equiv \frac1{1+e^{-z}}.\tag{3}\label{eq:sigma}
@@ -134,17 +131,41 @@ To understand the similarity to the perceptron model, suppose $z\equiv w\cdot x+
 
 What about the algebraic form of $\sigma$? How can we understand that? In fact, the exact form of $\sigma$ isn't so important -- what really matters is the shape of the function when plotted. Here's the shape:
 \begin{center}
-\begin{tikzpicture}[scale=0.75]
-\begin{axis}[title={Sigmoid function}]
-\addplot[blue,domain=-5:5,samples=81]{1/(1+exp(-x)};
+\begin{tikzpicture}[nndl diagram]
+\begin{axis}[
+  nndl axis,
+  width=7.8cm,
+  height=4.8cm,
+  title={Sigmoid function},
+  title style={font=\sffamily\small\bfseries, text=nndlInk},
+  xlabel={$z$},
+  ylabel={$\sigma(z)$},
+  xmin=-5.2, xmax=5.2,
+  ymin=-0.05, ymax=1.08,
+  xtick={-4,-2,0,2,4},
+  ytick={0,0.5,1},
+]
+\addplot[nndlBlue, line width=1.4pt, domain=-5:5, samples=120]{1/(1+exp(-x))};
 \end{axis}
 \end{tikzpicture}
 \end{center}
 This shape is a smoothed out version of a step function:
-\begin{center} 
-\begin{tikzpicture}[scale=0.75]
-\begin{axis}[title={Step function}]
-\addplot[domain=-5:5,samples=161,blue]{1/(1+exp(-1000*x)};
+\begin{center}
+\begin{tikzpicture}[nndl diagram]
+\begin{axis}[
+  nndl axis,
+  width=7.8cm,
+  height=4.8cm,
+  title={Step function},
+  title style={font=\sffamily\small\bfseries, text=nndlInk},
+  xlabel={$z$},
+  ylabel={output},
+  xmin=-5.2, xmax=5.2,
+  ymin=-0.05, ymax=1.08,
+  xtick={-4,-2,0,2,4},
+  ytick={0,0.5,1},
+]
+\addplot[nndlBlue, line width=1.4pt] coordinates {(-5,0) (0,0) (0,1) (5,1)};
 \end{axis}
 \end{tikzpicture}
 \end{center}
@@ -159,21 +180,21 @@ If it's the shape of $\sigma$ which really matters, and not its exact form, then
 How should we interpret the output from a sigmoid neuron? Obviously, one big difference between perceptrons and sigmoid neurons is that sigmoid neurons don't just output 0 or 1. They can have as output any real number between 0 and 1, so values such as 0.173$\ldots$ and 0.689$\ldots$ are legitimate outputs. This can be useful, for example, if we want to use the output value to represent the average intensity of the pixels in an image input to a neural network. But sometimes it can be a nuisance. Suppose we want the output from the network to indicate either ``the input image is a 9'' or ``the input image is not a 9''. Obviously, it'd be easiest to do this if the output was a 0 or a 1, as in a perceptron. But in practice we can set up a convention to deal with this, for example, by deciding to interpret any output of at least 0.5 as indicating a ``9'', and any output less than 0.5 as indicating ``not a 9''. I'll always explicitly state when we're using such a convention, so it shouldn't cause any confusion.
 
 \begin{exercize}{Exercises}
-\item \textbf{Sigmoid neurons simulating perceptrons, part I} Suppose we take all the weights and biases in a network of perceptrons, and multiply them by a positive constant, c>0. Show that the behavior of the network doesn't change.
+\item \textbf{Sigmoid neurons simulating perceptrons, part I} Suppose we take all the weights and biases in a network of perceptrons, and multiply them by a positive constant, $c > 0$. Show that the behavior of the network doesn't change.
 
-\item \textbf{Sigmoid neurons simulating perceptrons, part II} Suppose we have the same setup as the last problem -- a network of perceptrons. Suppose also that the overall input to the network of perceptrons has been chosen. We won't need the actual input value, we just need the input to have been fixed. Suppose the weights and biases are such that $w\cdot x + b \ne 0$ for the input x to any particular perceptron in the network. Now replace all the perceptrons in the network by sigmoid neurons, and multiply the weights and biases by a positive constant $c>0$. Show that in the limit as $c\to\infty$ the behaviour of this network of sigmoid neurons is exactly the same as the network of perceptrons. How can this fail when $w\cdot x+b=0$ for one of the perceptrons?
+\item \textbf{Sigmoid neurons simulating perceptrons, part II} Suppose we have the same setup as the last problem -- a network of perceptrons. Suppose also that the overall input to the network of perceptrons has been chosen. We won't need the actual input value, we just need the input to have been fixed. Suppose the weights and biases are such that $w \cdot x + b \ne 0$ for the input $x$ to any particular perceptron in the network. Now replace all the perceptrons in the network by sigmoid neurons, and multiply the weights and biases by a positive constant $c > 0$. Show that in the limit as $c \to \infty$ the behaviour of this network of sigmoid neurons is exactly the same as the network of perceptrons. How can this fail when $w \cdot x + b = 0$ for one of the perceptrons?
 \end{exercize}
 
 \section{The architecture of neural networks}
 In the next section I'll introduce a neural network that can do a pretty good job classifying handwritten digits. In preparation for that, it helps to explain some terminology that lets us name different parts of a network. Suppose we have the network:
 
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz10.png}
+	\input{figures/tikz/ch1/tikz10}
 \end{center}
 As mentioned earlier, the leftmost layer in this network is called the input layer, and the neurons within the layer are called \textit{input neurons}. The rightmost or \textit{output} layer contains the \textit{output neurons}, or, as in this case, a single output neuron. The middle layer is called a \textit{hidden layer}, since the neurons in this layer are neither inputs nor outputs. The term ``hidden'' perhaps sounds a little mysterious -- the first time I heard the term I thought it must have some deep philosophical or mathematical significance -- but it really means nothing more than ``not an input or an output''. The network above has just a single hidden layer, but some networks have multiple hidden layers. For example, the following four-layer network has two hidden layers:
 
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz11.png}
+	\input{figures/tikz/ch1/tikz11}
 \end{center}
 Somewhat confusingly, and for historical reasons, such multiple layer networks are sometimes called \textit{multilayer perceptrons} or \textit{MLPs}, despite being made up of sigmoid neurons, not perceptrons. I'm not going to use the MLP terminology in this book, since I think it's confusing, but wanted to warn you of its existence.
 
@@ -183,22 +204,22 @@ While the design of the input and output layers of a neural network is often str
 
 Up to now, we've been discussing neural networks where the output from one layer is used as input to the next layer. Such networks are called \textit{feedforward} neural networks. This means there are no loops in the network -- information is always fed forward, never fed back. If we did have loops, we'd end up with situations where the input to the $\sigma$ function depended on the output. That'd be hard to make sense of, and so we don't allow such loops.
 
-However, there are other models of artificial neural networks in which feedback loops are possible. These models are called recurrent neural networks. The idea in these models is to have neurons which fire for some limited duration of time, before becoming quiescent. That firing can stimulate other neurons, which may fire a little while later, also for a limited duration. That causes still more neurons to fire, and so over time we get a cascade of neurons firing. Loops don't cause problems in such a model, since a neuron's output only affects its input at some later time, not instantaneously.
+However, there are other models of artificial neural networks in which feedback loops are possible. These models are called \href{http://en.wikipedia.org/wiki/Recurrent_neural_network}{recurrent neural networks}. The idea in these models is to have neurons which fire for some limited duration of time, before becoming quiescent. That firing can stimulate other neurons, which may fire a little while later, also for a limited duration. That causes still more neurons to fire, and so over time we get a cascade of neurons firing. Loops don't cause problems in such a model, since a neuron's output only affects its input at some later time, not instantaneously.
 
 Recurrent neural nets have been less influential than feedforward networks, in part because the learning algorithms for recurrent nets are (at least to date) less powerful. But recurrent networks are still extremely interesting. They're much closer in spirit to how our brains work than feedforward networks. And it's possible that recurrent networks can solve important problems which can only be solved with great difficulty by feedforward networks. However, to limit our scope, in this book we're going to concentrate on the more widely-used feedforward networks.
 
 \section{A simple network to classify handwritten digits}
 Having defined neural networks, let's return to handwriting recognition. We can split the problem of recognizing handwritten digits into two sub-problems. First, we'd like a way of breaking an image containing many digits into a sequence of separate images, each containing a single digit. For example, we'd like to break the image
 \begin{center}
-	\includegraphics[scale=0.25]{./figures/ch1/digits.png}
+	\nndlbitmap[width=0.30\textwidth]{./figures/ch1/digits.png}
 \end{center}
 into six separate images,
 \begin{center}
-	\includegraphics[scale=0.35]{./figures/ch1/digits_separate.png}
+	\nndlbitmap[width=0.52\textwidth]{./figures/ch1/digits_separate.png}
 \end{center}
 We humans solve this \textit{segmentation problem} with ease, but it's challenging for a computer program to correctly break up the image. Once the image has been segmented, the program then needs to classify each individual digit. So, for instance, we'd like our program to recognize that the first digit above,
 \begin{center}
-	\includegraphics[scale=0.65]{./figures/ch1/mnist_first_digit.png}
+	\nndlbitmap[width=0.14\textwidth]{./figures/ch1/mnist_first_digit.png}
 \end{center}
 is a 5.
 
@@ -206,7 +227,7 @@ We'll focus on writing a program to solve the second problem, that is, classifyi
 
 To recognize individual digits we will use a three-layer neural network:
 \begin{center}
-	\includegraphics[width=\linewidth]{./figures/ch1/tikz12.png}
+	\resizebox{\linewidth}{!}{\input{figures/tikz/ch1/tikz12}}
 \end{center}
 The input layer of the network contains neurons encoding the values of the input pixels. As discussed in the next section, our training data for the network will consist of many 28 by 28 pixel images of scanned handwritten digits, and so the input layer contains $784=28\times28$ neurons. For simplicity I've omitted most of the 784 input neurons in the diagram above. The input pixels are greyscale, with a value of 0.0 representing white, a value of 1.0 representing black, and in between values representing gradually darkening shades of grey.
 
@@ -218,15 +239,15 @@ You might wonder why we use 10 output neurons. After all, the goal of the networ
 
 To understand why we do this, it helps to think about what the neural network is doing from first principles. Consider first the case where we use 10 output neurons. Let's concentrate on the first output neuron, the one that's trying to decide whether or not the digit is a 0. It does this by weighing up evidence from the hidden layer of neurons. What are those hidden neurons doing? Well, just suppose for the sake of argument that the first neuron in the hidden layer detects whether or not an image like the following is present:
 \begin{center}
-	\includegraphics[height=0.1\linewidth]{./figures/ch1/mnist_top_left_feature.png}
+	\nndlbitmap[height=0.11\linewidth]{./figures/ch1/mnist_top_left_feature.png}
 \end{center}
 It can do this by heavily weighting input pixels which overlap with the image, and only lightly weighting the other inputs. In a similar way, let's suppose for the sake of argument that the second, third, and fourth neurons in the hidden layer detect whether or not the following images are present:
 \begin{center}
-	\includegraphics[height=0.1\linewidth]{./figures/ch1/mnist_other_features.png}
+	\nndlbitmap[height=0.11\linewidth]{./figures/ch1/mnist_other_features.png}
 \end{center}
 As you may have guessed, these four images together make up the 0 image that we saw in the line of digits shown earlier:
 \begin{center}
-	\includegraphics[height=0.1\linewidth]{./figures/ch1/mnist_complete_zero.png}
+	\nndlbitmap[height=0.11\linewidth]{./figures/ch1/mnist_complete_zero.png}
 \end{center}
 So if all four of these hidden neurons are firing then we can conclude that the digit is a 0. Of course, that's not the only sort of evidence we can use to conclude that the image was a 0 -- we could legitimately get a 0 in many other ways (say, through translations of the above images, or slight distortions). But it seems safe to say that at least in this case we'd conclude that the input was a 0.
 
@@ -238,16 +259,16 @@ Now, with all that said, this is all just a heuristic. Nothing says that the thr
 \begin{exercize}{Exercise}
 	\item There is a way of determining the bitwise representation of a digit by adding an extra layer to the three-layer network above. The extra layer converts the output from the previous layer into a binary representation, as illustrated in the figure below. Find a set of weights and biases for the new output layer. Assume that the first 3 layers of neurons are such that the correct output in the third layer (i.e., the old output layer) has activation at least 0.99, and incorrect outputs have activation less than 0.01.
 	\begin{center}
-		\includegraphics[width=\linewidth]{./figures/ch1/tikz13.png}
+		\resizebox{\linewidth}{!}{\input{figures/tikz/ch1/tikz13}}
 	\end{center}
 \end{exercize}
 
 
 \section{Learning with gradient descent}
 \label{sec:1.5}
-Now that we have a design for our neural network, how can it learn to recognize digits? The first thing we'll need is a data set to learn from -- a so-called training data set. We'll use the \href{http://yann.lecun.com/exdb/mnist/}{MNIST data set}, which contains tens of thousands of scanned images of handwritten digits, together with their correct classifications. MNIST's name comes from the fact that it is a modified subset of two data sets collected by NIST, the United States' National Institute of Standards and Technology. Here's a few images from MNIST:
+Now that we have a design for our neural network, how can it learn to recognize digits? The first thing we'll need is a data set to learn from -- a so-called training data set. We'll use the \href{http://yann.lecun.com/exdb/mnist/}{MNIST data set}, which contains tens of thousands of scanned images of handwritten digits, together with their correct classifications. MNIST's name comes from the fact that it is a modified subset of two data sets collected by \href{http://en.wikipedia.org/wiki/National_Institute_of_Standards_and_Technology}{NIST}, the United States' National Institute of Standards and Technology. Here's a few images from MNIST:
 \begin{center}
-	\includegraphics[scale=0.4]{./figures/ch1/digits_separate.png}
+	\nndlbitmap[width=0.52\textwidth]{./figures/ch1/digits_separate.png}
 \end{center}
 As you can see, these digits are, in fact, the same as those shown at the beginning of this chapter as a challenge to recognize. Of course, when testing our network we'll ask it to recognize images which aren't in the training set!
 
@@ -270,7 +291,7 @@ Recapping, our goal in training a neural network is to find weights and biases w
 
 Okay, let's suppose we're trying to minimize some function, $C(v)$. This could be any real-valued function of many variables, $v=v_1,v_2,\ldots$. Note that I've replaced the $w$ and $b$ notation by $v$ to emphasize that this could be any function -- we're not specifically thinking in the neural networks context any more. To minimize $C(v)$ it helps to imagine $C$ as a function of just two variables, which we'll call $v_1$ and $v_2$:
 \begin{center}
-	\includegraphics[width=0.5\linewidth]{./figures/ch1/valley.png}
+	\input{figures/tikz/ch1/valley}
 \end{center}
 What we'd like is to find where $C$ achieves its global minimum. Now, of course, for the function plotted above, we can eyeball the graph and find the minimum. In that sense, I've perhaps shown slightly too simple a function! A general function, $C$, may be a complicated function of many variables, and it won't usually be possible to just eyeball the graph to find the minimum.
 
@@ -314,7 +335,7 @@ Then we'll use this update rule again, to make another move. If we keep doing th
 
 Summing up, the way the gradient descent algorithm works is to repeatedly compute the gradient $\nabla C$, and then to move in the opposite direction, ``falling down'' the slope of the valley. We can visualize it like this:
 \begin{center}
-	\includegraphics[width=0.55\linewidth]{./figures/ch1/valley_with_ball.png}
+	\input{figures/tikz/ch1/valley_with_ball}
 \end{center}
 Notice that with this rule gradient descent doesn't reproduce real physical motion. In real life a ball has momentum, and that momentum may allow it to roll across the slope, or even (momentarily) roll uphill. It's only after the effects of friction set in that the ball is guaranteed to roll down into the valley. By contrast, our rule for choosing $\Delta v$ just says ``go down, right now''. That's still a pretty good rule for finding the minimum!
 
@@ -388,10 +409,10 @@ Incidentally, it's worth noting that conventions vary about scaling of the cost 
 
 We can think of stochastic gradient descent as being like political polling: it's much easier to sample a small mini-batch than it is to apply gradient descent to the full batch, just as carrying out a poll is easier than running a full election. For example, if we have a training set of size $n$=60,000, as in MNIST, and choose a mini-batch size of (say) $m=10$, this means we'll get a factor of 6,000 speedup in estimating the gradient! Of course, the estimate won't be perfect -- there will be statistical fluctuations -- but it doesn't need to be perfect: all we really care about is moving in a general direction that will help decrease C, and that means we don't need an exact computation of the gradient. In practice, stochastic gradient descent is a commonly used and powerful technique for learning in neural networks, and it's the basis for most of the learning techniques we'll develop in this book.
 
-\begin{exercize}{Exercize}
-	\item An extreme version of gradient descent is to use a mini-batch size of just 1. That is, given a training input, $x$, we update our weights and biases according to the rules $w_k \to w_k' = w_k - \eta \partial C_x / \partial w_k$ and $b_l \to b_l' =	b_l - \eta \partial C_x / \partial b_l$. Then we choose another training input, and update the weights and biases again. And so on, repeatedly. This procedure is known as online, on-line, or incremental learning. In online learning, a neural network learns from just one training input at a time (just as human beings do). Name one advantage and one disadvantage of online learning, compared to stochastic gradient descent with a mini-batch size of, say, 20.
+\begin{exercize}{Exercise}
+	\item An extreme version of gradient descent is to use a mini-batch size of just 1. That is, given a training input, $x$, we update our weights and biases according to the rules $w_k \to w_k' = w_k - \eta \partial C_x / \partial w_k$ and $b_l \to b_l' = b_l - \eta \partial C_x / \partial b_l$. Then we choose another training input, and update the weights and biases again. And so on, repeatedly. This procedure is known as online, on-line, or incremental learning. In online learning, a neural network learns from just one training input at a time (just as human beings do). Name one advantage and one disadvantage of online learning, compared to stochastic gradient descent with a mini-batch size of, say, 20.
 \end{exercize}
-Let me conclude this section by discussing a point that sometimes bugs people new to gradient descent. In neural networks the cost $C$ is, of course, a function of many variables -- all the weights and biases -- and so in some sense defines a surface in a very high-dimensional space. Some people get hung up thinking: ``Hey, I have to be able to visualize all these extra dimensions''. And they may start to worry: ``I can't think in four dimensions, let alone five (or five million)''. Is there some special ability they're missing, some ability that ``real'' supermathematicians have? Of course, the answer is no. Even most professional mathematicians can't visualize four dimensions especially well, if at all. The trick they use, instead, is to develop other ways of representing what's going on. That's exactly what we did above: we used an algebraic (rather than visual) representation of $\Delta C$ to figure out how to move so as to decrease $C$. People who are good at thinking in high dimensions have a mental library containing many different techniques along these lines; our algebraic trick is just one example. Those techniques may not have the simplicity we're accustomed to when visualizing three dimensions, but once you build up a library of such techniques, you can get pretty good at thinking in high dimensions. I won't go into more detail here, but if you're interested then you may enjoy reading this discussion of some of the techniques professional mathematicians use to think in high dimensions. While some of the techniques discussed are quite complex, much of the best content is intuitive and accessible, and could be mastered by anyone.
+Let me conclude this section by discussing a point that sometimes bugs people new to gradient descent. In neural networks the cost $C$ is, of course, a function of many variables -- all the weights and biases -- and so in some sense defines a surface in a very high-dimensional space. Some people get hung up thinking: ``Hey, I have to be able to visualize all these extra dimensions''. And they may start to worry: ``I can't think in four dimensions, let alone five (or five million)''. Is there some special ability they're missing, some ability that ``real'' supermathematicians have? Of course, the answer is no. Even most professional mathematicians can't visualize four dimensions especially well, if at all. The trick they use, instead, is to develop other ways of representing what's going on. That's exactly what we did above: we used an algebraic (rather than visual) representation of $\Delta C$ to figure out how to move so as to decrease $C$. People who are good at thinking in high dimensions have a mental library containing many different techniques along these lines; our algebraic trick is just one example. Those techniques may not have the simplicity we're accustomed to when visualizing three dimensions, but once you build up a library of such techniques, you can get pretty good at thinking in high dimensions. I won't go into more detail here, but if you're interested then you may enjoy reading \href{http://mathoverflow.net/questions/25983/intuitive-crutches-for-higher-dimensional-thinking}{this discussion} of some of the techniques professional mathematicians use to think in high dimensions. While some of the techniques discussed are quite complex, much of the best content is intuitive and accessible, and could be mastered by anyone.
 
 \section{Implementing our network to classify digits}
 \label{sec:1.7}
@@ -404,7 +425,7 @@ If you don't use git then you can download the data and code \href{https://githu
 
 Incidentally, when I described the MNIST data earlier, I said it was split into 60,000 training images, and 10,000 test images. That's the official MNIST description. Actually, we're going to split the data a little differently. We'll leave the test images as is, but split the 60,000-image MNIST training set into two parts: a set of 50,000 images, which we'll use to train our neural network, and a separate 10,000 image validation set. We won't use the validation data in this chapter, but later in the book we'll find it useful in figuring out how to set certain hyper-parameters of the neural network -- things like the learning rate, and so on, which aren't directly selected by our learning algorithm. Although the validation data isn't part of the original MNIST specification, many people use MNIST in this fashion, and the use of validation data is common in neural networks. When I refer to the ``MNIST training data'' from now on, I'll be referring to our 50,000 image data set, not the original 60,000 image data set\footnote{As noted earlier, the MNIST data set is based on two data sets collected by NIST, the United States' National Institute of Standards and Technology. To construct MNIST the NIST data sets were stripped down and put into a more convenient format by Yann LeCun, Corinna Cortes, and Christopher J. C. Burges. See \href{http://yann.lecun.com/exdb/mnist/}{this link} for more details. The data set in my repository is in a form that makes it easy to load and manipulate the MNIST data in Python. I obtained this particular form of the data from the LISA machine learning laboratory at the University of Montreal (\href{http://www.deeplearning.net/tutorial/gettingstarted.html}{link}).}.
 
-Apart from the MNIST data we also need a Python library called Numpy, for doing fast linear algebra. If you don't already have Numpy installed, you can get it \href{http://www.scipy.org/install.html}{here}.
+Apart from the MNIST data we also need a Python library called \href{http://numpy.org}{Numpy}, for doing fast linear algebra. If you don't already have Numpy installed, you can get it \href{http://www.scipy.org/install.html}{here}.
 
 Let me explain the core features of the neural networks code, before giving a full listing, below. The centerpiece is a \inline{Network} class, which we use to represent a neural network. Here's the code we use to initialize a Network object:
 
@@ -789,7 +810,7 @@ I said above that our program gets pretty good results. What does that mean? Goo
 What about a less trivial baseline? Let's try an extremely simple idea: we'll look at how dark an image is. For instance, an image of a 2 will typically be quite a bit darker than an image of a 1, just because more pixels are blackened out, as the following examples illustrate:
 
 \begin{center}
-	\includegraphics[scale=0.18]{./figures/ch1/mnist_2_and_1.png}
+	\nndlbitmap[width=0.38\textwidth]{./figures/ch1/mnist_2_and_1.png}
 \end{center}
 This suggests using the training data to compute average darknesses for each digit, 0, 1, 2,$\ldots$, 9. When presented with a new image, we compute how dark the image is, and then guess that it's whichever digit has the closest average darkness. This is a simple procedure, and is easy to code up, so I won't explicitly write out the code -- if you're interested it's in the \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/mnist_average_darkness.py}{GitHub repository}. But it's a big improvement over random guessing, getting 2,225 of the 10,000 test images correct, i.e., 22.25 percent accuracy.
 
@@ -798,11 +819,11 @@ It's not difficult to find other ideas which achieve accuracies in the 20 to 50 
 
 If we run scikit-learn's SVM classifier using the default settings, then it gets 9,435 of 10,000 test images correct. (The code is available \href{https://github.com/mnielsen/neural-networks-and-deep-learning/blob/master/src/mnist_svm.py}{here}.) That's a big improvement over our naive approach of classifying an image based on how dark it is. Indeed, it means that the SVM is performing roughly as well as our neural networks, just a little worse. In later chapters we'll introduce new techniques that enable us to improve our neural networks so that they perform much better than the SVM.
 
-That's not the end of the story, however. The 9,435 of 10,000 result is for scikit-learn's default settings for SVMs. SVMs have a number of tunable parameters, and it's possible to search for parameters which improve this out-of-the-box performance. I won't explicitly do this search, but instead refer you to this \href{http://peekaboo-vision.blogspot.de/2010/09/mnist-for-ever.html}{blog post} by Andreas M\"{u}ller if you'd like to know more. Mueller shows that with some work optimizing the SVM's parameters it's possible to get the performance up above 98.5 percent accuracy. In other words, a well-tuned SVM only makes an error on about one digit in 70. That's pretty good! Can neural networks do better?
+That's not the end of the story, however. The 9,435 of 10,000 result is for scikit-learn's default settings for SVMs. SVMs have a number of tunable parameters, and it's possible to search for parameters which improve this out-of-the-box performance. I won't explicitly do this search, but instead refer you to this \href{http://peekaboo-vision.blogspot.de/2010/09/mnist-for-ever.html}{blog post} by \href{http://peekaboo-vision.blogspot.ca/}{Andreas Mueller} if you'd like to know more. Mueller shows that with some work optimizing the SVM's parameters it's possible to get the performance up above 98.5 percent accuracy. In other words, a well-tuned SVM only makes an error on about one digit in 70. That's pretty good! Can neural networks do better?
 
-In fact, they can. At present, well-designed neural networks outperform every other technique for solving MNIST, including SVMs. The current (2013) record is classifying 9,979 of 10,000 images correctly. This was done by Li Wan, Matthew Zeiler, Sixin Zhang, Yann LeCun, and Rob Fergus. We'll see most of the techniques they used later in the book. At that level the performance is close to human-equivalent, and is arguably better, since quite a few of the MNIST images are difficult even for humans to recognize with confidence, for example:
+In fact, they can. At present, well-designed neural networks outperform every other technique for solving MNIST, including SVMs. The current (2013) record is classifying 9,979 of 10,000 images correctly. This was done by \href{http://www.cs.nyu.edu/~wanli/}{Li Wan}, \href{http://www.matthewzeiler.com/}{Matthew Zeiler}, Sixin Zhang, \href{http://yann.lecun.com/}{Yann LeCun}, and \href{http://cs.nyu.edu/~fergus/pmwiki/pmwiki.php}{Rob Fergus}. We'll see most of the techniques they used later in the book. At that level the performance is close to human-equivalent, and is arguably better, since quite a few of the MNIST images are difficult even for humans to recognize with confidence, for example:
 \begin{center}
-	\includegraphics[scale=0.35]{./figures/ch1/mnist_really_bad_images.png}
+	\nndlbitmap[width=0.62\textwidth]{./figures/ch1/mnist_really_bad_images.png}
 \end{center}
 I trust you'll agree that those are tough to classify! With images like these in the MNIST data set it's remarkable that neural networks can accurately classify all but 21 of the 10,000 test images. Usually, when programming we believe that solving a complicated problem like recognizing the MNIST digits requires a sophisticated algorithm. But even the neural networks in the Wan et al paper just mentioned involve quite simple algorithms, variations on the algorithm we've seen in this chapter. All the complexity is learned, automatically, from the training data. In some sense, the moral of both our results and those in more sophisticated papers, is that for some problems:
 \begin{center}
@@ -816,13 +837,14 @@ To put these questions more starkly, suppose that a few decades hence neural net
 
 To address these questions, let's think back to the interpretation of artificial neurons that I gave at the start of the chapter, as a means of weighing evidence. Suppose we want to determine whether an image shows a human face or not:
 
-\begin{figure}
-	\resizebox{\linewidth}{!}{
-		\includegraphics[height=3cm]{./figures/ch1/File_Kangaroo_ST_03.jpg}
-		\includegraphics[height=3cm]{./figures/ch1/Einstein_crop.jpg}
-		\includegraphics[height=3cm]{./figures/ch1/hubble.jpg}
+\begin{figure}[H]
+	\centering
+	\resizebox{\linewidth}{!}{%
+		\nndlbitmap[height=3.2cm]{./figures/ch1/File_Kangaroo_ST_03.JPG}\hspace{4pt}%
+		\nndlbitmap[height=3.2cm]{./figures/ch1/Einstein_crop.jpg}\hspace{4pt}%
+		\nndlbitmap[height=3.2cm]{./figures/ch1/hubble.jpg}%
 	}
-	\caption{Credits: 1. Ester Inbar. 2. Unknown. 3. NASA, ESA, G. Illingworth, D. Magee, and P. Oesch (University of California, Santa Cruz), R. Bouwens (Leiden University), and the HUDF09 Team.}
+	\caption{Credits: 1.~\href{http://commons.wikimedia.org/wiki/File:Kangaroo_ST_03.JPG}{Kangaroo} by \href{http://commons.wikimedia.org/wiki/User:ST}{Ester Inbar}. 2.~\href{http://commons.wikimedia.org/wiki/File:Albert_Einstein_at_the_age_of_three_(1882).jpg}{Albert Einstein (age 3)}, unknown photographer. 3.~\href{http://commons.wikimedia.org/wiki/File:The_Hubble_eXtreme_Deep_Field.jpg}{Hubble eXtreme Deep Field}, NASA, ESA, G.~Illingworth, D.~Magee, and P.~Oesch (University of California, Santa Cruz), R.~Bouwens (Leiden University), and the HUDF09 Team.}
 \end{figure}
 We could attack this problem the same way we attacked handwriting recognition -- by using the pixels in the image as input to a neural network, with the output from the network a single neuron indicating either ``Yes, it's a face'' or ``No, it's not a face''.
 
@@ -833,12 +855,12 @@ If the answers to several of these questions are ``yes'', or even just ``probabl
 Of course, this is just a rough heuristic, and it suffers from many deficiencies. Maybe the person is bald, so they have no hair. Maybe we can only see part of the face, or the face is at an angle, so some of the facial features are obscured. Still, the heuristic suggests that if we can solve the sub-problems using neural networks, then perhaps we can build a neural network for face-detection, by combining the networks for the sub-problems. Here's a possible architecture, with rectangles denoting the sub-networks. Note that this isn't intended as a realistic approach to solving the face-detection problem; rather, it's to help us build intuition about how networks function. Here's the architecture:
 
 \begin{center}
-	\includegraphics[width=\linewidth]{./figures/ch1/tikz14.png}
+	\resizebox{\linewidth}{!}{\input{figures/tikz/ch1/tikz14}}
 \end{center}
 It's also plausible that the sub-networks can be decomposed. Suppose we're considering the question: ``Is there an eye in the top left?'' This can be decomposed into questions such as: ``Is there an eyebrow?''; ``Are there eyelashes?''; ``Is there an iris?''; and so on. Of course, these questions should really include positional information, as well -- ``Is the eyebrow in the top left, and above the iris?'', that kind of thing -- but let's keep it simple. The network to answer the question ``Is there an eye in the top left?'' can now be decomposed:
 
 \begin{center}
-	\includegraphics[scale=0.5]{./figures/ch1/tikz15.png}
+	\resizebox{0.92\linewidth}{!}{\input{figures/tikz/ch1/tikz15}}
 \end{center}
 Those questions too can be broken down, further and further through multiple layers. Ultimately, we'll be working with sub-networks that answer questions so simple they can easily be answered at the level of single pixels. Those questions might, for example, be about the presence or absence of very simple shapes at particular points in the image. Such questions can be answered by single neurons connected to the raw pixels in the image.
 
@@ -847,4 +869,3 @@ The end result is a network which breaks down a very complicated question -- doe
 Of course, I haven't said how to do this recursive decomposition into sub-networks. It certainly isn't practical to hand-design the weights and biases in the network. Instead, we'd like to use learning algorithms so that the network can automatically learn the weights and biases -- and thus, the hierarchy of concepts -- from training data. Researchers in the 1980s and 1990s tried using stochastic gradient descent and backpropagation to train deep networks. Unfortunately, except for a few special architectures, they didn't have much luck. The networks would learn, but very slowly, and in practice often too slowly to be useful.
 
 Since 2006, a set of techniques has been developed that enable learning in deep neural nets. These deep learning techniques are based on stochastic gradient descent and backpropagation, but also introduce new ideas. These techniques have enabled much deeper (and larger) networks to be trained -- people now routinely train networks with 5 to 10 hidden layers. And, it turns out that these perform far better on many problems than shallow neural networks, i.e., networks with just a single hidden layer. The reason, of course, is the ability of deep nets to build up a complex hierarchy of concepts. It's a bit like the way conventional programming languages use modular design and ideas about abstraction to enable the creation of complex computer programs. Comparing a deep network to a shallow network is a bit like comparing a programming language with the ability to make function calls to a stripped down language with no ability to make such calls. Abstraction takes a different form in neural networks than it does in conventional programming, but it's just as important.
-\end{document}

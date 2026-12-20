@@ -1,0 +1,21 @@
+\begin{tikzpicture}[nndl diagram]
+  \tikzset{subbox/.style={
+    rectangle, rounded corners=2.5pt,
+    draw=nndlBlue, fill=nndlBlueLight, line width=0.85pt,
+    minimum width=4.3cm, minimum height=0.95cm,
+    font=\sffamily\footnotesize, text=nndlInk, align=center
+  }}
+
+  \node[subbox] (lhs) at (0, 0) {Is there an eye in the top left?};
+  \node[font=\large, text=nndlMuted] at (2.8, 0) {$=$};
+
+  \node[subbox, minimum width=3.9cm] (r1) at (5.5,  1.25) {Is there an eyebrow?};
+  \node[subbox, minimum width=3.9cm] (r2) at (5.5,  0.00) {Are there eyelashes?};
+  \node[subbox, minimum width=3.9cm] (r3) at (5.5, -1.25) {Is there an iris?};
+
+  \node[nndl output, minimum size=6.2mm] (outn) at (9.1, 0) {};
+  \draw[nndl arrow] (r1.east) -- (outn);
+  \draw[nndl arrow] (r2.east) -- (outn);
+  \draw[nndl arrow] (r3.east) -- (outn);
+  \draw[nndl arrow] (outn) -- ++(1.1, 0);
+\end{tikzpicture}

@@ -1,0 +1,37 @@
+\begin{tikzpicture}[nndl diagram]
+  % Input layer (10 pixels)
+  \foreach \i in {1,...,10} {
+    \node[nndl input, minimum size=4.6mm] (in\i) at (0, {2.475 - 0.55*(\i-1)}) {};
+  }
+  \node[above=6pt of in1, nndl layer label] {input layer\\(image pixels)};
+
+  % Five sub-network boxes
+  \tikzset{subbox/.style={
+    rectangle, rounded corners=2.5pt,
+    draw=nndlBlue, fill=nndlBlueLight, line width=0.85pt,
+    minimum width=5.4cm, minimum height=0.95cm,
+    font=\sffamily\footnotesize, text=nndlInk, align=center
+  }}
+  \node[subbox] (b1) at (4.4,  2.4) {Is there an eye in the top left?};
+  \node[subbox] (b2) at (4.4,  1.2) {Is there an eye in the top right?};
+  \node[subbox] (b3) at (4.4,  0.0) {Is there a nose in the middle?};
+  \node[subbox] (b4) at (4.4, -1.2) {Is there a mouth at the bottom?};
+  \node[subbox] (b5) at (4.4, -2.4) {Is there hair on top?};
+
+  % Output neuron
+  \node[nndl output, minimum size=6.2mm] (outn) at (8.7, 0) {};
+  \node[right=0.85cm of outn, font=\sffamily\footnotesize, text=nndlInk] (outl) {Is this a face?};
+
+  % Connections
+  \begin{scope}[on background layer]
+    \foreach \i in {1,...,10} {
+      \foreach \j in {1,...,5} {
+        \draw[draw=nndlMuted!55, line width=0.4pt, -{Stealth[length=1.4mm,width=1.0mm]}] (in\i.east) -- (b\j.west);
+      }
+    }
+  \end{scope}
+  \foreach \j in {1,...,5} {
+    \draw[nndl arrow] (b\j.east) -- (outn);
+  }
+  \draw[nndl arrow] (outn) -- (outl);
+\end{tikzpicture}

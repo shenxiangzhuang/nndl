@@ -52,7 +52,11 @@ make preview    # render sample PNG pages using Ghostscript
 ├── ch5_whyhardtotrain.tex       # Chapter 5: Why are deep neural networks hard to train?
 ├── ch6_deeplearning.tex         # Chapter 6: Deep learning
 ├── ch7_appendix.tex             # Appendix: Is there a simple algorithm for intelligence?
-├── figures/                     # Original raster & 3D vector figures (+ TikZ redraws)
+├── figures/
+│   ├── tikz/ch1..ch6/           # 102 native vector TikZ/PGFPlots redraws
+│   ├── ch4/3d/                  # 27 restyled LuaLaTeX 3D vector PGFPlots PDFs
+│   └── ch1..ch6/                # Preserved real photographs, MNIST bitmaps & heatmaps
+├── .github/workflows/           # CI workflow to verify LuaLaTeX PDF builds
 ├── scripts/                     # Python plotting scripts from upstream conversion
 ├── misc/                        # Reference BibTeX entries from upstream
 ├── header.tex                   # Legacy upstream preamble (kept for reference)
@@ -63,11 +67,11 @@ make preview    # render sample PNG pages using Ghostscript
 ## Status & Roadmap
 
 - [x] Import baseline English LaTeX source with full attribution and CC BY-NC 3.0 license
-- [x] **Stage 0:** Wide-margin Tufte/kaobook stylesheet (`styles/nndl.sty`, `styles/nndl-tikz.sty`), LuaLaTeX build pipeline, frontmatter proofreading, and Acknowledgements transcription
-- [ ] **Stage 1:** Chapter 1 full web-consistency proofreading + 18 TikZ vector redrawings
-- [ ] **Stage 2:** Chapter 2 full web-consistency proofreading + 12 TikZ vector redrawings
-- [ ] **Stage 3:** Chapter 3 full web-consistency proofreading + 32 TikZ/PGFPlots redrawings
-- [ ] **Stage 4:** Chapter 4 full web-consistency proofreading + 29 TikZ redrawings + unified 3D PGFPlots
-- [ ] **Stage 5:** Chapter 5 full web-consistency proofreading + 12 TikZ/PGFPlots redrawings
-- [ ] **Stage 6:** Chapter 6 full web-consistency proofreading + 10 CNN TikZ redrawings
-- [ ] **Stage 7:** Appendix proofreading, bibliography, final layout polish, and CI PDF build
+- [x] **Stage 0:** Wide-margin Tufte/kaobook stylesheet (`styles/nndl.sty`, `styles/nndl-tikz.sty`, `126mm` text / `44mm` outer sidenote margin), LuaLaTeX build pipeline, frontmatter proofreading, and Acknowledgements transcription
+- [x] **Stage 1:** Chapter 1 full web-consistency proofreading + 18 TikZ/PGFPlots vector redrawings (`figures/tikz/ch1/`)
+- [x] **Stage 2:** Chapter 2 full web-consistency proofreading + 12 TikZ vector redrawings (`figures/tikz/ch2/`)
+- [x] **Stage 3:** Chapter 3 full web-consistency proofreading + 29 TikZ/PGFPlots vector redrawings including pixel-digitized MNIST experiment curves (`figures/tikz/ch3/`)
+- [x] **Stage 4:** Chapter 4 full web-consistency proofreading + 24 TikZ/PGFPlots redrawings (`figures/tikz/ch4/`) + 27 restyled 3D PGFPlots vector PDFs (`figures/ch4/3d/`)
+- [x] **Stage 5:** Chapter 5 full web-consistency proofreading + 12 TikZ/PGFPlots redrawings including digitized log-scale learning speed curves (`figures/tikz/ch5/`)
+- [x] **Stage 6:** Chapter 6 full web-consistency proofreading + 10 CNN TikZ redrawings (`figures/tikz/ch6/`) + consistent bitmap framing (`\nndlbitmap`)
+- [x] **Stage 7:** Appendix (`ch7_appendix.tex`) proofreading, global cross-reference & typography QA, and GitHub Actions CI PDF build (`.github/workflows/build-pdf.yml`)

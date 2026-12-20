@@ -1,0 +1,29 @@
+name: Build PDF
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile book.tex with LuaLaTeX
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: book.tex
+          compiler: lualatex
+          args: -pdf -lualatex -interaction=nonstopmode -halt-on-error
+
+      - name: Upload compiled PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nndl-pdf
+          path: book.pdf
+          if-no-files-found: error

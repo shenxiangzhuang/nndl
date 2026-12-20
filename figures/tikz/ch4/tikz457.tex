@@ -1,0 +1,18 @@
+\begin{tikzpicture}[nndl diagram]
+  \begin{axis}[
+    width=7.4cm, height=5.8cm,
+    axis x line=middle, axis y line=left,
+    axis line style={-{Stealth[length=2.2mm,width=1.5mm]}, draw=nndlInk, line width=0.75pt},
+    xlabel={$x$},
+    xlabel style={at={(ticklabel* cs:1.02)}, anchor=west, font=\small},
+    xtick={1}, ytick={-2,-1,0,1,2},
+    xmin=0, xmax=1.06, ymin=-2.35, ymax=2.2,
+    tick label style={font=\sffamily\scriptsize, text=nndlMuted},
+  ]
+    \addplot[nndlAccent, line width=1.25pt, domain=0.070:0.330, samples=80] {-0.75*(1/(1+exp(-180*(x-0.1))) - 1/(1+exp(-180*(x-0.3))))};
+    \addplot[nndlTeal, line width=1.25pt, domain=0.270:0.530, samples=80] {-0.58*(1/(1+exp(-180*(x-0.3))) - 1/(1+exp(-180*(x-0.5))))};
+    \addplot[nndlBlue, line width=1.25pt, domain=0.470:0.730, samples=80] {-0.35*(1/(1+exp(-180*(x-0.5))) - 1/(1+exp(-180*(x-0.7))))};
+    \addplot[nndlPurple, line width=1.25pt, domain=0.670:0.930, samples=80] {-0.3*(1/(1+exp(-180*(x-0.7))) - 1/(1+exp(-180*(x-0.9))))};
+    \addplot[nndlGold, line width=1.25pt, domain=0.870:0.990, samples=80] {0.3*(1/(1+exp(-180*(x-0.9))) - 1/(1+exp(-180*(x-1.0))))};
+  \end{axis}
+\end{tikzpicture}

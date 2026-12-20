@@ -1,0 +1,14 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl input, minimum size=8.5mm] (x) at (0, 0) {$x$};
+  \node[nndl hidden, minimum size=8.5mm] (h1) at (2.4,  1.05) {};
+  \node[nndl hidden, minimum size=8.5mm] (h2) at (2.4, -1.05) {};
+  \node[nndl output, minimum size=8.5mm] (o) at (4.8, 0) {};
+  \draw[nndl arrow] (x) -- (h1);
+  \draw[nndl arrow] (x) -- (h2);
+  \draw[nndl arrow] (h1) -- node[above right=1pt, pos=0.45, font=\small, text=nndlBlue] {$w_1 = 0.6$} (o);
+  \draw[nndl arrow] (h2) -- node[below right=1pt, pos=0.45, font=\small, text=nndlBlue] {$w_2 = 1.2$} (o);
+  \draw[nndl arrow] (o) -- ++(0.95, 0);
+  \node[above=4pt of h1, font=\small, text=nndlBlue] {$s_1 = 0.40$};
+  \node[above=4pt of h2, font=\small, text=nndlBlue] {$s_2 = 0.60$};
+  
+\end{tikzpicture}

@@ -1,0 +1,33 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl input, minimum size=7.5mm] (x) at (0,  0.75) {$x$};
+  \node[nndl input, minimum size=7.5mm] (y) at (0, -0.75) {$y$};
+
+  % Top tower box neurons
+  \node[nndl hidden, minimum size=7.2mm] (t1) at (1.8,  3.55) {\scriptsize$0.1$};
+  \node[nndl hidden, minimum size=7.2mm] (t2) at (1.8,  2.75) {\scriptsize$0.2$};
+  \node[nndl hidden, minimum size=7.2mm] (t3) at (1.8,  1.65) {\scriptsize$0.8$};
+  \node[nndl hidden, minimum size=7.2mm] (t4) at (1.8,  0.85) {\scriptsize$0.9$};
+  \node[nndl hidden, minimum size=7.5mm] (to) at (3.4,  2.20) {};
+
+  % Bottom tower box neurons
+  \node[nndl hidden, minimum size=7.2mm] (b1) at (1.8, -0.85) {\scriptsize$0.7$};
+  \node[nndl hidden, minimum size=7.2mm] (b2) at (1.8, -1.65) {\scriptsize$0.8$};
+  \node[nndl hidden, minimum size=7.2mm] (b3) at (1.8, -2.75) {\scriptsize$0.2$};
+  \node[nndl hidden, minimum size=7.2mm] (b4) at (1.8, -3.55) {\scriptsize$0.3$};
+  \node[nndl hidden, minimum size=7.5mm] (bo) at (3.4, -2.20) {};
+
+  \node[nndl output, minimum size=7.8mm] (out) at (5.0, 0) {};
+
+  \begin{scope}[on background layer]
+    \node[draw=nndlRule, fill=nndlGrid!55, rounded corners=3pt, fit=(t1)(t4)(to), inner sep=6pt] {};
+    \node[draw=nndlRule, fill=nndlGrid!55, rounded corners=3pt, fit=(b1)(b4)(bo), inner sep=6pt] {};
+    \foreach \n in {t1,t2,b1,b2} { \draw[nndl arrow muted] (x) -- (\n); }
+    \foreach \n in {t3,t4,b3,b4} { \draw[nndl arrow muted] (y) -- (\n); }
+    \foreach \n in {t1,t2,t3,t4} { \draw[nndl arrow muted] (\n) -- (to); }
+    \foreach \n in {b1,b2,b3,b4} { \draw[nndl arrow muted] (\n) -- (bo); }
+  \end{scope}
+
+  \draw[nndl arrow] (to) -- node[above right=1pt, pos=0.45, font=\small, text=nndlBlue] {$w = 0.7$} (out);
+  \draw[nndl arrow] (bo) -- node[below right=1pt, pos=0.45, font=\small, text=nndlBlue] {$w = 0.5$} (out);
+  \draw[nndl arrow] (out) -- ++(0.85, 0);
+\end{tikzpicture}

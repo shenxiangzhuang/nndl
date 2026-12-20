@@ -1,0 +1,17 @@
+\begin{tikzpicture}[nndl diagram]
+  \begin{axis}[
+    width=7.4cm, height=5.8cm,
+    axis x line=middle, axis y line=left,
+    axis line style={-{Stealth[length=2.2mm,width=1.5mm]}, draw=nndlInk, line width=0.75pt},
+    xlabel={$x$},
+    xlabel style={at={(ticklabel* cs:1.02)}, anchor=west, font=\small},
+    title={$\sigma^{-1}\!\circ f(x)$},
+    title style={font=\sffamily\small\bfseries, text=nndlInk},
+    xtick={1}, ytick={-2,-1,0,1,2},
+    xmin=0, xmax=1.06, ymin=-2.35, ymax=2.2,
+    tick label style={font=\sffamily\scriptsize, text=nndlMuted},
+  ]
+    \addplot[nndlBlue, line width=1.35pt, domain=0:0.99, samples=180]
+      {-1.2 + 2.8*(x^2.6) - 0.55*sin(deg(18*x)) - 0.35*cos(deg(48*x)) + 0.45*sin(deg(8*x)) - 0.5*exp(-((x-0.31)/0.05)^2) - 0.75*exp(-((x-0.70)/0.06)^2) + 0.55*exp(-((x-0.51)/0.07)^2)};
+  \end{axis}
+\end{tikzpicture}

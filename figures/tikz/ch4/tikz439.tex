@@ -1,0 +1,26 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl input, minimum size=7.5mm] (x) at (0, 0) {$x$};
+  \node[nndl hidden, minimum size=6.6mm] (h1) at (2.1, 3.60) {\scriptsize$0.0$};
+  \node[nndl hidden, minimum size=6.6mm] (h2) at (2.1, 2.90) {\scriptsize$0.2$};
+  \node[nndl hidden, minimum size=6.6mm] (h3) at (2.1, 2.00) {\scriptsize$0.2$};
+  \node[nndl hidden, minimum size=6.6mm] (h4) at (2.1, 1.30) {\scriptsize$0.4$};
+  \node[nndl hidden, minimum size=6.6mm] (h5) at (2.1, 0.35) {\scriptsize$0.4$};
+  \node[nndl hidden, minimum size=6.6mm] (h6) at (2.1, -0.35) {\scriptsize$0.6$};
+  \node[nndl hidden, minimum size=6.6mm] (h7) at (2.1, -1.30) {\scriptsize$0.6$};
+  \node[nndl hidden, minimum size=6.6mm] (h8) at (2.1, -2.00) {\scriptsize$0.8$};
+  \node[nndl hidden, minimum size=6.6mm] (h9) at (2.1, -2.90) {\scriptsize$0.8$};
+  \node[nndl hidden, minimum size=6.6mm] (h10) at (2.1, -3.60) {\scriptsize$1.0$};
+  \node[nndl output, minimum size=7.5mm] (o) at (4.5, 0) {};
+  \begin{scope}[on background layer]
+    \foreach \i in {1,...,10} {
+      \draw[nndl arrow muted, line width=0.45pt] (x) -- (h\i);
+      \draw[nndl arrow muted, line width=0.45pt] (h\i) -- (o);
+    }
+  \end{scope}
+  \draw[nndl arrow] (o) -- ++(0.8, 0);
+  \node[font=\footnotesize, text=nndlBlue, fill=white, inner sep=1pt, anchor=west] at (2.65,  3.25) {$h = -1.1$};
+  \node[font=\footnotesize, text=nndlBlue, fill=white, inner sep=1pt, anchor=west] at (3.25,  1.65) {$h = -1.4$};
+  \node[font=\footnotesize, text=nndlBlue, fill=white, inner sep=1pt, anchor=center] at (3.30,  0.00) {$h = -0.3$};
+  \node[font=\footnotesize, text=nndlBlue, fill=white, inner sep=1pt, anchor=west] at (3.25, -1.65) {$h = -1.0$};
+  \node[font=\footnotesize, text=nndlBlue, fill=white, inner sep=1pt, anchor=west] at (2.65, -3.25) {$h = 1.2$};
+\end{tikzpicture}

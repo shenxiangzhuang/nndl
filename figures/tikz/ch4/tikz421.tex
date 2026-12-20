@@ -1,0 +1,15 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl input, minimum size=8.5mm] (x) at (0, 0) {$x$};
+  \node[nndl hidden, minimum size=8.5mm] (h1) at (2.3,  1.55) {\footnotesize\color{nndlBlue}$0.40$};
+  \node[nndl hidden, minimum size=8.5mm] (h2) at (2.3,  0.65) {\footnotesize\color{nndlBlue}$0.60$};
+  \node[nndl hidden, minimum size=8.5mm] (h3) at (2.3, -0.65) {\footnotesize\color{nndlBlue}$0.70$};
+  \node[nndl hidden, minimum size=8.5mm] (h4) at (2.3, -1.55) {\footnotesize\color{nndlBlue}$0.90$};
+  \node[nndl output, minimum size=8.5mm] (o) at (4.7, 0) {};
+  \foreach \i in {1,...,4} {
+    \draw[nndl arrow] (x) -- (h\i);
+    \draw[nndl arrow] (h\i) -- (o);
+  }
+  \draw[nndl arrow] (o) -- ++(0.9, 0);
+  \node[font=\small, text=nndlBlue] at (4.1,  1.25) {$h = -1.2$};
+  \node[font=\small, text=nndlBlue] at (4.1, -1.25) {$h = 0.3$};
+\end{tikzpicture}

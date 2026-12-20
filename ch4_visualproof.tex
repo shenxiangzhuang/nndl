@@ -1,23 +1,20 @@
-\documentclass[a4paper,twoside,10pt]{book}
-\include{header}
-\begin{document}
 \chapter{A visual proof that neural nets can compute any function}
 One of the most striking facts about neural networks is that they can compute any function at all. That is, suppose someone hands you some complicated, wiggly function, $f(x)$:
 \begin{center} 
 	\begin{tikzpicture}
 	\begin{axis}[title={$f(x)$},axis lines=middle,width=0.75\linewidth,height=0.5\linewidth,ymin=-0.05,ymax=1,scaled y ticks = false,y tick label style={/pgf/number format/fixed},xmin=-0.05,xmax=1.05,ticks=none]
-	\addplot[blue,domain=0:1,samples=101]{0.2 + 0.4*x*x + 0.3*x*sin(15*deg(x)) + 0.05*cos(50*deg(x)) };
+	\addplot[nndlBlue, thick,domain=0:1,samples=101]{0.2 + 0.4*x*x + 0.3*x*sin(15*deg(x)) + 0.05*cos(50*deg(x)) };
 	\end{axis}
 	\end{tikzpicture}
 \end{center}
-\label{basic_network_precursor}%
+\hypertarget{basic_network_precursor}{}%
 No matter what the function, there is guaranteed to be a neural network so that for every possible input, $x$, the value $f(x)$ (or some close approximation) is output from the network, e.g.:
 \begin{center}
-	\includegraphics[width=0.43\linewidth]{figures/ch4/tikz400.png}
+	\resizebox{0.62\linewidth}{!}{\input{figures/tikz/ch4/tikz400.tex}}
 \end{center}
 This result holds even if the function has many inputs, $f=f(x_1,\ldots,x_m)$, and many outputs. For instance, here's a network computing a function with $m=3$ inputs and $n=2$ outputs:
 \begin{center}
-	\includegraphics[width=0.45\linewidth]{figures/ch4/tikz401.png}
+	\resizebox{0.68\linewidth}{!}{\input{figures/tikz/ch4/tikz401.tex}}
 \end{center}
 This result tells us that neural networks have a kind of \textit{universality}. No matter what function we want to compute, we know that there is a neural network which can do the job.
 
@@ -29,7 +26,7 @@ In this chapter I give a simple and mostly visual explanation of the universalit
 
 To follow the material in the chapter, you do not need to have read earlier chapters in this book. Instead, the chapter is structured to be enjoyable as a self-contained essay. Provided you have just a little basic familiarity with neural networks, you should be able to follow the explanation. I will, however, provide occasional links to earlier material, to help fill in any gaps in your knowledge.
 
-Universality theorems are a commonplace in computer science, so much so that we sometimes forget how astonishing they are. But it's worth reminding ourselves: the ability to compute an arbitrary function is truly remarkable. Almost any process you can imagine can be thought of as function computation. Consider the problem of naming a piece of music based on a short sample of the piece. That can be thought of as computing a function. Or consider the problem of translating a Chinese text into English. Again, that can be thought of as computing a function\footnote{Actually, computing one of many functions, since there are often many acceptable translations of a given piece of text.}. Or consider the problem of taking an mp4 movie file and generating a description of the plot of the movie, and a discussion of the quality of the acting. Again, that can be thought of as a kind of function computation\footnote{Ditto the remark about translation and there being many possible functions..} Universality means that, in principle, neural networks can do all these things and many more.
+Universality theorems are a commonplace in computer science, so much so that we sometimes forget how astonishing they are. But it's worth reminding ourselves: the ability to compute an arbitrary function is truly remarkable. Almost any process you can imagine can be thought of as function computation. Consider the problem of naming a piece of music based on a short sample of the piece. That can be thought of as computing a function. Or consider the problem of translating a Chinese text into English. Again, that can be thought of as computing a function\footnote{Actually, computing one of many functions, since there are often many acceptable translations of a given piece of text.}. Or consider the problem of taking an mp4 movie file and generating a description of the plot of the movie, and a discussion of the quality of the acting. Again, that can be thought of as a kind of function computation\footnote{Ditto the remark about translation and there being many possible functions.} Universality means that, in principle, neural networks can do all these things and many more.
 
 Of course, just because we know a neural network exists that can (say) translate Chinese text into English, that doesn't mean we have good techniques for constructing or even recognizing such a network. This limitation applies also to traditional universality theorems for models such as Boolean circuits. But, as we've seen earlier in the book, neural networks have powerful algorithms for learning functions. That combination of learning algorithms + universality is an attractive mix. Up to now, the book has focused on the learning algorithms. In this chapter, we focus on universality, and what it means.
 
@@ -37,9 +34,9 @@ Of course, just because we know a neural network exists that can (say) translate
 \section{Two caveats}
 Before explaining why the universality theorem is true, I want to mention two caveats to the informal statement ``a neural network can compute any function''.
 
-First, this doesn't mean that a network can be used to \textit{exactly} compute any function. Rather, we can get an \textit{approximation} that is as good as we want. By increasing the number of hidden neurons we can improve the approximation. For instance, earlier (see \ref{basic_network_precursor}) I illustrated a network computing some function $f(x)$ using three hidden neurons. For most functions only a low-quality approximation will be possible using three hidden neurons. By increasing the number of hidden neurons (say, to five) we can typically get a better approximation:
+First, this doesn't mean that a network can be used to \textit{exactly} compute any function. Rather, we can get an \textit{approximation} that is as good as we want. By increasing the number of hidden neurons we can improve the approximation. For instance, \hyperlink{basic_network_precursor}{earlier} I illustrated a network computing some function $f(x)$ using three hidden neurons. For most functions only a low-quality approximation will be possible using three hidden neurons. By increasing the number of hidden neurons (say, to five) we can typically get a better approximation:
 \begin{center}
-	\includegraphics[width=0.43\linewidth]{figures/ch4/tikz402.png}
+	\resizebox{0.62\linewidth}{!}{\input{figures/tikz/ch4/tikz402.tex}}
 \end{center}
 And we can do still better by further increasing the number of hidden neurons.
 
@@ -54,7 +51,7 @@ To understand why the universality theorem is true, let's start by understanding
 \begin{center} 
 	\begin{tikzpicture}
 	\begin{axis}[title={$f(x)$},axis lines=middle,width=0.75\linewidth,height=0.5\linewidth,ymin=-0.05,ymax=1,scaled y ticks = false,y tick label style={/pgf/number format/fixed},xmin=-0.05,xmax=1.05,ticks=none]
-	\addplot[blue,domain=0:1,samples=101]{0.2 + 0.4*x*x + 0.3*x*sin(15*deg(x)) + 0.05*cos(50*deg(x)) };
+	\addplot[nndlBlue, thick,domain=0:1,samples=101]{0.2 + 0.4*x*x + 0.3*x*sin(15*deg(x)) + 0.05*cos(50*deg(x)) };
 	\end{axis}
 	\end{tikzpicture}
 \end{center}
@@ -62,19 +59,19 @@ It turns out that this is the core of the problem of universality. Once we've un
 
 To build insight into how to construct a network to compute $f$, let's start with a network containing just a single hidden layer, with two hidden neurons, and an output layer containing a single output neuron:
 \begin{center}
-	\includegraphics[width=0.45\linewidth]{figures/ch4/tikz403x.png}
+	\resizebox{0.65\linewidth}{!}{\input{figures/tikz/ch4/tikz403x.tex}}
 \end{center}
 To get a feel for how components in the network work, let's focus on the top hidden neuron. In the diagram below, click on the weight, $w$, and drag the mouse a little ways to the right to increase $w$. You can immediately see how the function computed by the top hidden neuron changes:
 \begin{center}
 \begin{tikzpicture}[declare function = {sigma(\x) = 1/(1+exp(-\x)); f(\x,\w,\b) = sigma(\w*\x+\b);}]
 \pgfplotsset{every axis legend/.append style={at={(1.03,1)},anchor=north west}}
 
-\begin{axis}[width=0.75\linewidth,height=0.45\linewidth,title={Output from neuron},axis x line=bottom,axis y line=left,xtick={0,1},ytick={0,1},xmax=1.05,ymax=1.05]
-\addplot[blue!10!red,domain=0:1,samples=101]{f(x,7,-2)};
-\addplot[blue!25!red,domain=0:1,samples=101]{f(x,7,-3)};
-\addplot[blue!50!red,domain=0:1,samples=101]{f(x,7,-4)};
-\addplot[blue!75!red,domain=0:1,samples=101]{f(x,7,-5)};
-\addplot[blue!90!red,domain=0:1,samples=101]{f(x,7,-6)};
+\begin{axis}[width=0.64\linewidth,height=0.40\linewidth,title={Output from neuron},axis x line=bottom,axis y line=left,xtick={0,1},ytick={0,1},xmax=1.05,ymax=1.05]
+\addplot[nndlPurple, thick,domain=0:1,samples=101]{f(x,7,-2)};
+\addplot[nndlAccent, thick,domain=0:1,samples=101]{f(x,7,-3)};
+\addplot[nndlGold, thick,domain=0:1,samples=101]{f(x,7,-4)};
+\addplot[nndlTeal, thick,domain=0:1,samples=101]{f(x,7,-5)};
+\addplot[nndlBlue, thick,domain=0:1,samples=101]{f(x,7,-6)};
 \addlegendentry{$w=7, b = -2$}
 \addlegendentry{$w=7, b = -3$}
 \addlegendentry{$w=7, b = -4$}
@@ -87,12 +84,12 @@ To get a feel for how components in the network work, let's focus on the top hid
 	\begin{tikzpicture}[declare function = {sigma(\x) = 1/(1+exp(-\x)); f(\x,\w,\b) = sigma(\w*\x+\b);}]
 	\pgfplotsset{every axis legend/.append style={at={(1.03,1)},anchor=north west}}
 
-	\begin{axis}[width=0.75\linewidth,height=0.45\linewidth,title={Output from neuron},axis x line=bottom,axis y line=left,xtick={0,1},ytick={0,1},xmax=1.05,ymax=1.05]
-	\addplot[blue!90!red,domain=0:1,samples=101]{f(x,9,-4)};
-	\addplot[blue!75!red,domain=0:1,samples=101]{f(x,8,-4)};
-	\addplot[blue!50!red,domain=0:1,samples=101]{f(x,7,-4)};
-	\addplot[blue!25!red,domain=0:1,samples=101]{f(x,6,-4)};
-	\addplot[blue!10!red,domain=0:1,samples=101]{f(x,5,-4)};
+	\begin{axis}[width=0.64\linewidth,height=0.40\linewidth,title={Output from neuron},axis x line=bottom,axis y line=left,xtick={0,1},ytick={0,1},xmax=1.05,ymax=1.05]
+	\addplot[nndlBlue, thick,domain=0:1,samples=101]{f(x,9,-4)};
+	\addplot[nndlTeal, thick,domain=0:1,samples=101]{f(x,8,-4)};
+	\addplot[nndlGold, thick,domain=0:1,samples=101]{f(x,7,-4)};
+	\addplot[nndlAccent, thick,domain=0:1,samples=101]{f(x,6,-4)};
+	\addplot[nndlPurple, thick,domain=0:1,samples=101]{f(x,5,-4)};
 	\addlegendentry{$w=9, b = -4$}
 	\addlegendentry{$w=8, b = -4$}
 	\addlegendentry{$w=7, b = -4$}
@@ -102,28 +99,26 @@ To get a feel for how components in the network work, let's focus on the top hid
 	\end{tikzpicture}
 \end{center}
 As we learnt earlier in the book, what's being computed by the hidden neuron is $\sigma(wx+b)$, where $\sigma(z)\equiv1/(1+e^{-z})$ is the sigmoid function. Up to now, we've made frequent use of this algebraic form. But for the proof of universality we will obtain more insight by ignoring the algebra entirely, and instead manipulating and observing the shape shown in the graph. This won't just give us a better feel for what's going on, it will also give us a proof\footnote{Strictly speaking, the visual approach I'm taking isn't what's traditionally thought of as a proof. But I believe the visual approach gives more insight into why the result is true than a traditional proof. And, of course, that kind of insight is the real purpose behind a proof. Occasionally, there will be small gaps in the reasoning I present: places where I make a visual argument that is plausible, but not quite rigorous. If this bothers you, then consider it a challenge to fill in the missing steps. But don't lose sight of the real purpose: to understand why the universality theorem is true.} of universality that applies to activation functions other than the sigmoid function.
-%
-%To get started on this proof, try clicking on the bias, $b$, in the diagram above, and dragging to the right to increase it. You'll see that as the bias increases the graph moves to the left, but its shape doesn't change.
-%
-%Next, click and drag to the left in order to decrease the bias. You'll see that as the bias decreases the graph moves to the right, but, again, its shape doesn't change.
-%
-%Next, decrease the weight to around 2 or 3. You'll see that as you decrease the weight, the curve broadens out. You might need to change the bias as well, in order to keep the curve in-frame.
-%
-%Finally, increase the weight up past $w=100$. As you do, the curve gets steeper, until eventually it begins to look like a step function. Try to adjust the bias so the step occurs near $x=0.3$. The following short clip shows what your result should look like. Click on the play button to play (or replay) the video:
-%\begin{lstlisting}
-%ANIMATION
-%\end{lstlisting}
+
+To get started on this proof, observe what happens as we vary the bias, $b$, in the first graph above. As the bias increases the graph moves to the left, but its shape doesn't change.
+
+Conversely, as the bias decreases the graph moves to the right, but, again, its shape doesn't change.
+
+Next, observe what happens as we vary the weight, $w$, in the second graph above. As we decrease the weight (say, to around $2$ or $3$), the curve broadens out.
+
+Finally, if we increase the weight up past $w=100$, the curve gets steeper, until eventually it begins to look like a step function.
+
 We can simplify our analysis quite a bit by increasing the weight so much that the output really is a step function, to a very good approximation. Below I've plotted the output from the top hidden neuron when the weight is $w=999$. %Note that this plot is static, and you can't change parameters such as the weight.
 %\begin{center}
 %	\includegraphics[width=0.7\linewidth]{figures/ch4/high_weight_function.png}
 %\end{center}
 \begin{center}
-	\includegraphics[width=0.35\linewidth]{figures/ch4/tikz403y.png}
-	\begin{tikzpicture}[declare function = {sigma(\x,\w,\b) = 1/(1+exp(-\w*\x-\b));}]
+	\raisebox{-0.5\height}{\resizebox{0.42\linewidth}{!}{\input{figures/tikz/ch4/tikz403y.tex}}}\hfill
+	\raisebox{-0.5\height}{\begin{tikzpicture}[declare function = {sigma(\x,\w,\b) = 1/(1+exp(-\w*\x-\b));}]
 		\begin{axis}[width=0.4\linewidth,height=0.4\linewidth,align=center,title={Output from top hidden neuron},axis x line=middle,axis y line=middle,xtick={0,1},ytick={0,1},xmax=1.15,ymax=1.15,ymin=-0.15,xlabel={$x$}]
-		\addplot[blue!90!red,domain=0:1,samples=201]{sigma(x,999,-400)};
+		\addplot[nndlBlue, thick,domain=0:1,samples=201]{sigma(x,999,-400)};
 		\end{axis}
-	\end{tikzpicture}
+	\end{tikzpicture}}
 \end{center}
 It's actually quite a bit easier to work with step functions than general sigmoid functions. The reason is that in the output layer we add up contributions from all the hidden neurons. It's easy to analyze the sum of a bunch of step functions, but rather more difficult to reason about what happens when you add up a bunch of sigmoid shaped curves. And so it makes things much easier to assume that our hidden neurons are outputting step functions. More concretely, we do this by fixing the weight $w$ to be some very large value, and then setting the position of the step by modifying the bias. Of course, treating the output as a step function is an approximation, but it's a very good approximation, and for now we'll treat it as exact. I'll come back later to discuss the impact of deviations from this approximation.
 
@@ -133,21 +128,21 @@ To answer this question, try modifying the weight and bias in the diagram above 
 
 In fact, the step is at position $s=-b/w$, as you can see by modifying the weight and bias in the following diagram:
 \begin{center}
-	\includegraphics[width=0.35\linewidth]{figures/ch4/tikz404x.png}
-	\begin{tikzpicture}[declare function = {sigma(\x,\w,\b) = 1/(1+exp(-\w*\x-\b));}]
+	\raisebox{-0.5\height}{\resizebox{0.42\linewidth}{!}{\input{figures/tikz/ch4/tikz404x.tex}}}\hfill
+	\raisebox{-0.5\height}{\begin{tikzpicture}[declare function = {sigma(\x,\w,\b) = 1/(1+exp(-\w*\x-\b));}]
 		\begin{axis}[width=0.4\linewidth,height=0.4\linewidth,align=center,title={Output from top hidden neuron},axis x line=middle,axis y line=middle,xtick={0,0.4,1},xticklabels={0,$-b/w=0.4$,1},ytick={0,1},xmax=1.15,ymax=1.15,ymin=-0.15,xlabel={$x$}]
-		\addplot[blue!90!red,domain=0:1,samples=201]{sigma(x,100,-40)};
+		\addplot[nndlBlue, thick,domain=0:1,samples=201]{sigma(x,100,-40)};
 		\end{axis}
-	\end{tikzpicture}
+	\end{tikzpicture}}
 \end{center}
 It will greatly simplify our lives to describe hidden neurons using just a single parameter, $s$, which is the step position, $s=-b/w$. Try modifying $s$ in the following diagram, in order to get used to the new parameterization:
 \begin{center}
-	\includegraphics[width=0.35\linewidth]{figures/ch4/tikz405.png}
-	\begin{tikzpicture}[declare function = {step(\x,\s)=0.5*(sign(\x-\s)+1);}]
+	\raisebox{-0.5\height}{\resizebox{0.42\linewidth}{!}{\input{figures/tikz/ch4/tikz405.tex}}}\hfill
+	\raisebox{-0.5\height}{\begin{tikzpicture}[declare function = {step(\x,\s)=0.5*(sign(\x-\s)+1);}]
 		\begin{axis}[width=0.4\linewidth,height=0.4\linewidth,align=center,title={Output from top hidden neuron},axis x line=middle,axis y line=middle,xtick={0,0.4,1},xticklabels={0,$s$,1},ytick={0,1},xmax=1.15,ymax=1.15,ymin=-0.15,xlabel={$x$}]
-		\addplot[blue!90!red,domain=0:1,samples=201]{step(x,0.4)};
+		\addplot[nndlBlue, thick,domain=0:1,samples=201]{step(x,0.4)};
 		\end{axis}
-	\end{tikzpicture}
+	\end{tikzpicture}}
 \end{center}
 %\begin{lstlisting}
 %ANIMATIOIN
@@ -156,17 +151,17 @@ As noted above, we've implicitly set the weight $w$ on the input to be some larg
 
 Up to now we've been focusing on the output from just the top hidden neuron. Let's take a look at the behavior of the entire network. In particular, we'll suppose the hidden neurons are computing step functions parameterized by step points $s_1$ (top neuron) and $s_2$ (bottom neuron). And they'll have respective output weights $w_1$ and $w_2$. Here's the network:
 \begin{center}
-	\includegraphics[width=0.35\linewidth]{figures/ch4/tikz407.png}
-	\begin{tikzpicture}[declare function = {step(\x,\s,\h)=0.5*\h*(sign(\x-\s)+1);}]
+	\raisebox{-0.5\height}{\resizebox{0.42\linewidth}{!}{\input{figures/tikz/ch4/tikz407.tex}}}\hfill
+	\raisebox{-0.5\height}{\begin{tikzpicture}[declare function = {step(\x,\s,\h)=0.5*\h*(sign(\x-\s)+1);}]
 		\begin{axis}[width=0.4\linewidth,height=0.4\linewidth,align=center,title={Weighted output from hidden layer},axis x line=middle,axis y line=middle,xtick={0,0.4,0.6,1},xticklabels={0,$s_1$,$s_2$,1},ytick={0,0.6,1,1.8},yticklabels={0,$w_1$,1,$w_1+w_2$},xmax=1.15,ymax=2.15,ymin=-0.15,xlabel={$x$}]
-		\addplot[blue!90!red,domain=0:1,samples=201]{step(x,0.4,0.6)+step(x,0.6,1.2)};
+		\addplot[nndlBlue, thick,domain=0:1,samples=201]{step(x,0.4,0.6)+step(x,0.6,1.2)};
 		\end{axis}
-	\end{tikzpicture}
+	\end{tikzpicture}}
 \end{center}
 %\begin{lstlisting}
 %ANIMATIOIN
 %\end{lstlisting}
-What's being plotted on the right is the weighted output $w_1a_1+w_2a_2$ from the hidden layer. Here, $a_1$ and $a_2$ are the outputs from the top and bottom hidden neurons, respectively\footnote{Note, by the way, that the output from the whole network is $\sigma(w_1a_1+w_2a_2+b)$, where $b$ is the bias on the output neuron. Obviously, this isn't the same as the weighted output from the hidden layer, which is what we're plotting here. We're going to focus on the weighted output from the hidden layer right now, and only later will we think about how that relates to the output from the whole network.}. These outputs are denoted with as because they're often known as the neurons' activations.
+What's being plotted on the right is the weighted output $w_1a_1+w_2a_2$ from the hidden layer. Here, $a_1$ and $a_2$ are the outputs from the top and bottom hidden neurons, respectively\footnote{Note, by the way, that the output from the whole network is $\sigma(w_1a_1+w_2a_2+b)$, where $b$ is the bias on the output neuron. Obviously, this isn't the same as the weighted output from the hidden layer, which is what we're plotting here. We're going to focus on the weighted output from the hidden layer right now, and only later will we think about how that relates to the output from the whole network.}. These outputs are denoted with $a$s because they're often known as the neurons' \textit{activations}.
 
 Try increasing and decreasing the step point $s_1$ of the top hidden neuron. Get a feel for how this changes the weighted output from the hidden layer. It's particularly worth understanding what happens when $s_1$ goes past $s_2$. You'll see that the graph changes shape when this happens, since we have moved from a situation where the top hidden neuron is the first to be activated to a situation where the bottom hidden neuron is the first to be activated.
 
@@ -176,21 +171,21 @@ Try increasing and decreasing each of the output weights. Notice how this rescal
 
 Finally, try setting $w_1$ to be 0.8 and $w_2$ to be -0.8. You get a ``bump'' function, which starts at point $s_1$, ends at point $s_2$, and has height 0.8. For instance, the weighted output might look like this:
 \begin{center}
-	\includegraphics[width=0.35\linewidth]{figures/ch4/tikz408.png}
-	\begin{tikzpicture}[declare function = {step(\x,\s,\h)=0.5*\h*(sign(\x-\s)+1);}]
+	\raisebox{-0.5\height}{\resizebox{0.42\linewidth}{!}{\input{figures/tikz/ch4/tikz408.tex}}}\hfill
+	\raisebox{-0.5\height}{\begin{tikzpicture}[declare function = {step(\x,\s,\h)=0.5*\h*(sign(\x-\s)+1);}]
 		\begin{axis}[width=0.4\linewidth,height=0.4\linewidth,align=center,title={Weighted output from hidden layer},axis x line=middle,axis y line=middle,xtick={0,0.4,0.6,1},xticklabels={0,$s_1$,$s_2$,1},ytick={0,0.8,1},yticklabels={0,$w_1=-w_2$,1},xmax=1.15,ymax=2.15,ymin=-0.15,xlabel={$x$}]
-		\addplot[blue!90!red,domain=0:1,samples=201]{step(x,0.4,0.8)+step(x,0.6,-0.8)};
+		\addplot[nndlBlue, thick,domain=0:1,samples=201]{step(x,0.4,0.8)+step(x,0.6,-0.8)};
 		\end{axis}
-	\end{tikzpicture}
+	\end{tikzpicture}}
 \end{center}
 Of course, we can rescale the bump to have any height at all. Let's use a single parameter, $h$, to denote the height. To reduce clutter I'll also remove the ``$s_1=\ldots$'' and ``$w_1=\ldots$'' notations.
 \begin{center}
-	\includegraphics[width=0.35\linewidth]{figures/ch4/tikz406.png}
-	\begin{tikzpicture}[declare function = {bump(\x,\s,\t,\h)=0.5*\h*(sign(\x-\s)-sign(\x-\t));}]
+	\raisebox{-0.5\height}{\resizebox{0.42\linewidth}{!}{\input{figures/tikz/ch4/tikz406.tex}}}\hfill
+	\raisebox{-0.5\height}{\begin{tikzpicture}[declare function = {bump(\x,\s,\t,\h)=0.5*\h*(sign(\x-\s)-sign(\x-\t));}]
 	\begin{axis}[width=0.4\linewidth,height=0.4\linewidth,align=center,title={Weighted output from hidden layer},axis x line=middle,axis y line=middle,xtick={0,0.4,0.6,1},xticklabels={0,$s_1$,$s_2$,1},ytick={-1,0,0.6,1},yticklabels={$-1$,0,$h$,1},xmax=1.25,ymax=1.25,ymin=-1.25,xlabel={$x$}]
-	\addplot[blue!90!red,domain=0:1,samples=201]{bump(x,0.4,0.6,0.6};
+	\addplot[nndlBlue, thick,domain=0:1,samples=201]{bump(x,0.4,0.6,0.6)};
 	\end{axis}
-	\end{tikzpicture}
+	\end{tikzpicture}}
 \end{center}
 Try changing the value of $h$ up and down, to see how the height of the bump changes. Try changing the height so it's negative, and observe what happens. And try changing the step points to see how that changes the shape of the bump.
 
@@ -205,27 +200,27 @@ For the most part I'm going to stick with the graphical point of view. But in wh
 
 We can use our bump-making trick to get two bumps, by gluing two pairs of hidden neurons together into the same network:
 \begin{center}
-	\includegraphics[width=0.35\linewidth]{figures/ch4/tikz421.png}
-	\begin{tikzpicture}[declare function = {step(\x,\s,\t)=0.5*(sign(\x-\s)-sign(\x-\t));twobumps(\x,\s,\t,\h,\ss,\tt,\hh) = \h*step(\x,\s,\t)+\hh*step(\x,\ss,\tt); }]
+	\raisebox{-0.5\height}{\resizebox{0.42\linewidth}{!}{\input{figures/tikz/ch4/tikz421.tex}}}\hfill
+	\raisebox{-0.5\height}{\begin{tikzpicture}[declare function = {step(\x,\s,\t)=0.5*(sign(\x-\s)-sign(\x-\t));twobumps(\x,\s,\t,\h,\ss,\tt,\hh) = \h*step(\x,\s,\t)+\hh*step(\x,\ss,\tt); }]
 	\begin{axis}[width=0.4\linewidth,height=0.4\linewidth,align=center,title={Weighted output from hidden layer},axis x line=bottom,axis y line=left,xtick={0,0.4,0.6,0.7,0.9,1},xticklabels={0,$s_1^1$,$s_2^1$,$s_1^2$,$s_2^2$,1},ytick={-1.2,-1,0,0.3,1},yticklabels={$h_1$,$-1$,0,$h_2$,1},xmax=1.15,ymax=1.25,ymin=-1.25]
-	\addplot[blue!90!red,domain=0:1,samples=201]{twobumps(x,0.4,0.6,-1.2,0.7,0.9,0.3};
+	\addplot[nndlBlue, thick,domain=0:1,samples=201]{twobumps(x,0.4,0.6,-1.2,0.7,0.9,0.3)};
 	\end{axis}
-	\end{tikzpicture}
+	\end{tikzpicture}}
 \end{center}
 I've suppressed the weights here, simply writing the $h$ values for each pair of hidden neurons. Try increasing and decreasing both $h$ values, and observe how it changes the graph. Move the bumps around by changing the step points.
 
-More generally, we can use this idea to get as many peaks as we want, of any height. In particular, we can divide the interval [0,1] up into a large number, $N$, of subintervals, and use $N$ pairs of hidden neurons to set up peaks of any desired height. Let's see how this works for $N=5$. That's quite a few neurons, so I'm going to pack things in a bit. Apologies for the complexity of the diagram: I could hide the complexity by abstracting away further, but I think it's worth putting up with a little complexity, for the sake of getting a more concrete feel for how these networks work.
+More generally, we can use this idea to get as many peaks as we want, of any height. In particular, we can divide the interval $[0,1]$ up into a large number, $N$, of subintervals, and use $N$ pairs of hidden neurons to set up peaks of any desired height. Let's see how this works for $N=5$. That's quite a few neurons, so I'm going to pack things in a bit. Apologies for the complexity of the diagram: I could hide the complexity by abstracting away further, but I think it's worth putting up with a little complexity, for the sake of getting a more concrete feel for how these networks work.
 \begin{center}
-\includegraphics[height=0.65\linewidth]{./figures/ch4/tikz438.png}
-\begin{tikzpicture}[declare function = {step(\x,\s,\t)=0.5*(sign(\x-\s)-sign(\x-\t));}]
-\begin{axis}[width=0.42\linewidth,height=0.65\linewidth,align=center,title={Weighted output},axis x line=middle,axis y line=left,xtick={0,1},ytick={-1,0,1},xmax=1.15,ymax=2.2,ymin=-1.5]
-	\addplot[blue!90!red,domain=0:1.05,samples=201]{step(x,0,0.2)};
-	\addplot[blue!90!red,domain=0:1.05,samples=201]{-0.5*step(x,0.2,0.4)};
-	\addplot[blue!90!red,domain=0:1.05,samples=201]{+1.5*step(x,0.4,0.6)};
-	\addplot[blue!90!red,domain=0:1.05,samples=201]{+0.6*step(x,0.6,0.8)};
-	\addplot[blue!90!red,domain=0:1.05,samples=201]{-0.2*step(x,0.8,1.0)};
+\raisebox{-0.5\height}{\resizebox{0.46\linewidth}{!}{\input{figures/tikz/ch4/tikz438.tex}}}\hfill
+\raisebox{-0.5\height}{\begin{tikzpicture}[declare function = {step(\x,\s,\t)=0.5*(sign(\x-\s)-sign(\x-\t));}]
+\begin{axis}[width=0.48\linewidth,height=0.58\linewidth,align=center,title={Weighted output},axis x line=middle,axis y line=left,xtick={0,1},ytick={-1,0,1},xmax=1.15,ymax=2.2,ymin=-1.5]
+	\addplot[nndlBlue, thick,domain=0:1.05,samples=201]{step(x,0,0.2)};
+	\addplot[nndlBlue, thick,domain=0:1.05,samples=201]{-0.5*step(x,0.2,0.4)};
+	\addplot[nndlBlue, thick,domain=0:1.05,samples=201]{+1.5*step(x,0.4,0.6)};
+	\addplot[nndlBlue, thick,domain=0:1.05,samples=201]{+0.6*step(x,0.6,0.8)};
+	\addplot[nndlBlue, thick,domain=0:1.05,samples=201]{-0.2*step(x,0.8,1.0)};
 	\end{axis}
-\end{tikzpicture}	
+\end{tikzpicture}}	
 \end{center}
 You can see that there are five pairs of hidden neurons. The step points for the respective pairs of neurons are $0,1/5$, then $1/5,2/5$, and so on, out to $4/5,5/5$. These values are fixed -- they make it so we get five evenly spaced bumps on the graph.
 
@@ -241,7 +236,7 @@ Let's think back to the function I plotted at the beginning of the chapter:
 \begin{center} 
 	\begin{tikzpicture}
 	\begin{axis}[title={$f(x)$},axis lines=middle,width=0.6\linewidth,height=0.5\linewidth,ymin=-0.05,ymax=1,scaled y ticks = false,y tick label style={/pgf/number format/fixed},xmin=-0.05,xmax=1.05,ticks=none]
-	\addplot[blue,domain=0:1,samples=101]{0.2 + 0.4*x*x + 0.3*x*sin(15*deg(x)) + 0.05*cos(50*deg(x)) };
+	\addplot[nndlBlue, thick,domain=0:1,samples=101]{0.2 + 0.4*x*x + 0.3*x*sin(15*deg(x)) + 0.05*cos(50*deg(x)) };
 	\end{axis}
 	\end{tikzpicture}
 \end{center}
@@ -261,7 +256,7 @@ The solution is to design a neural network whose hidden layer has a weighted out
 \begin{center} 
 	\begin{tikzpicture}
 	\begin{axis}[axis lines=middle,width=0.6\linewidth,height=0.5\linewidth,ymin=-2.05,ymax=2.25,scaled y ticks = false,y tick label style={/pgf/number format/fixed},xmin=-0.05,xmax=1.05, xtick={0,1}]
-	\addplot[blue,domain=0:1,samples=101]{4*(-0.3 + 0.4*x*x + 0.3*x*sin(15*deg(x)) + 0.05*cos(50*deg(x))) };
+	\addplot[nndlBlue, thick,domain=0:1,samples=101]{4*(-0.3 + 0.4*x*x + 0.3*x*sin(15*deg(x)) + 0.05*cos(50*deg(x))) };
 	\node[anchor=north,align=center] at (axis cs: 0.5,2) {$\sigma^{-1}\circ f(x)$};
 	\end{axis}
 	\end{tikzpicture}
@@ -272,18 +267,18 @@ Your challenge, then, is to design a neural network to approximate the goal func
 
 %Once you've done that, click on ``Reset'' to randomly re-initialize the bumps. The second time you solve the problem, resist the urge to click on the graph. Instead, modify the h values on the left-hand side, and again attempt to drive the average deviation to 0.40 or below.
 \begin{center} 
-\includegraphics[height=0.65\textwidth]{./figures/ch4/tikz439.png}
-\begin{tikzpicture}[declare function = {step(\x,\s,\t)=0.5*(sign(\x-\s)-sign(\x-\t));}]
-	\begin{axis}[axis lines=middle,width=0.6\textwidth,height=0.65\textwidth,ymin=-2.05,ymax=2.25,scaled y ticks = false,y tick label style={/pgf/number format/fixed},xmin=-0.05,xmax=1.05, xtick={0,1}]
-		\addplot[blue,domain=0:1,samples=101]{4*(-0.3 + 0.4*x*x + 0.3*x*sin(15*deg(x)) + 0.05*cos(50*deg(x))) };
-		\addplot[red!50!black,domain=-0.05:0.35,samples=100]{-1.1*step(x,0,0.2)};
-		\addplot[red!50!black,domain=0:0.6,samples=100]{-1.4*step(x,0.2,0.4)};
-		\addplot[red!50!black,domain=0.2:0.8,samples=100]{-0.3*step(x,0.4,0.6)};
-		\addplot[red!50!black,domain=0.4:1,samples=100]{-1*step(x,0.6,0.8)};
-		\addplot[red!50!black,domain=0.6:1.05,samples=100]{+1.2*step(x,0.8,1.0)};
+\raisebox{-0.5\height}{\resizebox{0.46\linewidth}{!}{\input{figures/tikz/ch4/tikz439.tex}}}\hfill
+\raisebox{-0.5\height}{\begin{tikzpicture}[declare function = {step(\x,\s,\t)=0.5*(sign(\x-\s)-sign(\x-\t));}]
+	\begin{axis}[axis lines=middle,width=0.50\linewidth,height=0.58\linewidth,ymin=-2.05,ymax=2.25,scaled y ticks = false,y tick label style={/pgf/number format/fixed},xmin=-0.05,xmax=1.05, xtick={0,1}]
+		\addplot[nndlBlue, thick,domain=0:1,samples=101]{4*(-0.3 + 0.4*x*x + 0.3*x*sin(15*deg(x)) + 0.05*cos(50*deg(x))) };
+		\addplot[nndlAccent, thick,domain=-0.05:0.35,samples=100]{-1.1*step(x,0,0.2)};
+		\addplot[nndlAccent, thick,domain=0:0.6,samples=100]{-1.4*step(x,0.2,0.4)};
+		\addplot[nndlAccent, thick,domain=0.2:0.8,samples=100]{-0.3*step(x,0.4,0.6)};
+		\addplot[nndlAccent, thick,domain=0.4:1,samples=100]{-1*step(x,0.6,0.8)};
+		\addplot[nndlAccent, thick,domain=0.6:1.05,samples=100]{+1.2*step(x,0.8,1.0)};
 		\node[anchor=north,align=center] at (axis cs: 0.5,2) {Weighted output\\$\sigma = 0.38$};
 	\end{axis}
-\end{tikzpicture}
+\end{tikzpicture}}
 \end{center}
 You've now figured out all the elements necessary for the network to approximately compute the function $f(x)$! It's only a coarse approximation, but we could easily do much better, merely by increasing the number of pairs of hidden neurons, allowing more bumps.
 
@@ -299,48 +294,48 @@ Finally, the bias on the output neuron is 0.
 
 That's everything: we now have a complete description of a neural network which does a pretty good job computing our original goal function. And we understand how to improve the quality of the approximation by improving the number of hidden neurons.
 
-What's more, there was nothing special about our original goal function, $f(x)=0.2+0.4x^2+0.3\sin(15x)+0.05\cos(50x)$. We could have used this procedure for any continuous function from $[0,1]$ to $[0,1]$. In essence, we're using our single-layer neural networks to build a lookup table for the function. And we'll be able to build on this idea to provide a general proof of universality.
+What's more, there was nothing special about our original goal function, $f(x)=0.2+0.4x^2+0.3x\sin(15x)+0.05\cos(50x)$. We could have used this procedure for any continuous function from $[0,1]$ to $[0,1]$. In essence, we're using our single-layer neural networks to build a lookup table for the function. And we'll be able to build on this idea to provide a general proof of universality.
 
 \section{Many input variables}
 Let's extend our results to the case of many input variables. This sounds complicated, but all the ideas we need can be understood in the case of just two inputs. So let's address the two-input case.
 
 We'll start by considering what happens when we have two inputs to a neuron:
 \begin{center}
-	\includegraphics[width=0.4\linewidth]{figures/ch4/tikz411.png}
+	\resizebox{0.55\linewidth}{!}{\input{figures/tikz/ch4/tikz411.tex}}
 \end{center}
 Here, we have inputs $x$ and $y$, with corresponding weights $w_1$ and $w_2$, and a bias $b$ on the neuron. Let's set the weight $w_2$ to 0, and then play around with the first weight, $w_1$, and the bias, $b$, to see how they affect the output from the neuron:
 \begin{center}
-	\begin{tikzpicture}[scale=0.8]
-		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)}, grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$w_1=8,b=-8$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-(8*x-8)))};
+	\begin{tikzpicture}[scale=0.70]
+		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)}, grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$w_1=8,b=-8$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-(8*x-8)))};
 			\end{axis}
 	\end{tikzpicture}
-	\begin{tikzpicture}[scale=0.8]
-		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$w_1=8,b=-5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-(8*x-5)))};
+	\begin{tikzpicture}[scale=0.70]
+		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$w_1=8,b=-5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-(8*x-5)))};
 		\end{axis}
 	\end{tikzpicture}
-	\begin{tikzpicture}[scale=0.8]
-		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$w_1=8,b=-2$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-(8*x-2)))};
+	\begin{tikzpicture}[scale=0.70]
+		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$w_1=8,b=-2$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-(8*x-2)))};
 		\end{axis}
 	\end{tikzpicture}
 \end{center}
 
 \begin{center}
-	\begin{tikzpicture}[scale=0.8]
-		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$w_1=11,b=-5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-(11*x-5)))};
+	\begin{tikzpicture}[scale=0.70]
+		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$w_1=11,b=-5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-(11*x-5)))};
 			\end{axis}
 	\end{tikzpicture}
-	\begin{tikzpicture}[scale=0.8]
-		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$w_1=8,b=-5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-(8*x-5)))};
+	\begin{tikzpicture}[scale=0.70]
+		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$w_1=8,b=-5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-(8*x-5)))};
 		\end{axis}
 	\end{tikzpicture}
-	\begin{tikzpicture}[scale=0.8]
-		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$w_1=5,b=-5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-(5*x-5)))};
+	\begin{tikzpicture}[scale=0.70]
+		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$w_1=5,b=-5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-(5*x-5)))};
 		\end{axis}
 	\end{tikzpicture}
 \end{center}
@@ -360,36 +355,36 @@ Let's redo the above using the position of the step as the parameter:
 	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/stepx2.pdf}
 	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/stepx3.pdf}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$s_x=0.25$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-1000*(x-0.25)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$s_x=0.25$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-1000*(x-0.25)))};
 %			\end{axis}
 %	\end{tikzpicture}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s_x=0.5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-1000*(x-0.5)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s_x=0.5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-1000*(x-0.5)))};
 %		\end{axis}
 %	\end{tikzpicture}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s_x=0.7$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-1000*(x-0.7)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s_x=0.7$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-1000*(x-0.7)))};
 %		\end{axis}
 %	\end{tikzpicture}
 \end{center}
 Here, we assume the weight on the $x$ input has some large value -- I've used $w_1=1000$ -- and the weight $w_2=0$. The number on the neuron is the step point, and the little $x$ above the number reminds us that the step is in the $x$ direction. Of course, it's also possible to get a step function in the $y$ direction, by making the weight on the $y$ input very large (say, $w_2=1000$), and the weight on the $x$ equal to 0, i.e., $w_1=0$:
 \begin{center}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$s_y=0.25$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-1000*(y-0.25)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$s_y=0.25$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-1000*(y-0.25)))};
 %			\end{axis}
 %	\end{tikzpicture}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s_y=0.5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-1000*(y-0.5)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s_y=0.5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-1000*(y-0.5)))};
 %		\end{axis}
 %	\end{tikzpicture}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s_y=0.7$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-1000*(y-0.7)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s_y=0.7$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-1000*(y-0.7)))};
 %		\end{axis}
 %	\end{tikzpicture}
 	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/stepy1.pdf}
@@ -401,17 +396,17 @@ The number on the neuron is again the step point, and in this case the little $y
 We can use the step functions we've just constructed to compute a three-dimensional bump function. To do this, we use two neurons, each computing a step function in the $x$ direction. Then we combine those step functions with weight $h$ and $-h$, respectively, where $h$ is the desired height of the bump. It's all illustrated in the following diagram:
 \begin{center}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$s^1_x=0.25,s^2_x=0.75, h=1$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-100*(x-0.25)))-1/(1+exp(-100*(x-0.75)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$s^1_x=0.25,s^2_x=0.75, h=1$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-100*(x-0.25)))-1/(1+exp(-100*(x-0.75)))};
 %			\end{axis}
 %	\end{tikzpicture}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s^1_x=0.25,s^2_x=0.75, h=0.75$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{0.75/(1+exp(-100*(x-0.25)))-0.75/(1+exp(-100*(x-0.75)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s^1_x=0.25,s^2_x=0.75, h=0.75$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{0.75/(1+exp(-100*(x-0.25)))-0.75/(1+exp(-100*(x-0.75)))};
 %		\end{axis}
 %	\end{tikzpicture}
-%%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s^1_x=0.5,s^2_x=0.75, h=1$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-100*(x-0.5)))-1/(1+exp(-100*(x-0.75)))};
+%%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s^1_x=0.5,s^2_x=0.75, h=1$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-100*(x-0.5)))-1/(1+exp(-100*(x-0.75)))};
 %		\end{axis}
 %	\end{tikzpicture}
 	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/bumpx1.pdf}
@@ -421,7 +416,7 @@ We can use the step functions we've just constructed to compute a three-dimensio
 %
 %x=1y=1Weighted output from hidden layer
 %
-Try changing the value of the height, h. Observe how it relates to the weights in the network. And see how it changes the height of the bump function on the right.
+Try changing the value of the height, $h$. Observe how it relates to the weights in the network. And see how it changes the height of the bump function on the right.
 
 Also, try changing the step point 0.30 associated to the top hidden neuron. Witness how it changes the shape of the bump. What happens when you move it past the step point 0.70 associated to the bottom hidden neuron?
 
@@ -431,18 +426,18 @@ We've figured out how to make a bump function in the $x$ direction. Of course, w
 	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/bumpy2.pdf}
 	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/bumpy3.pdf}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$s^1_y=0.25,s^2_y=0.75, h=1$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{1/(1+exp(-100*(y-0.25)))-1/(1+exp(-100*(y-0.75)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$s^1_y=0.25,s^2_y=0.75, h=1$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{1/(1+exp(-100*(y-0.25)))-1/(1+exp(-100*(y-0.75)))};
 %			\end{axis}
 %	\end{tikzpicture}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s^1_y=0.25,s^2_y=0.75, h=0.75$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{0.75/(1+exp(-100*(y-0.25)))-0.75/(1+exp(-100*(y-0.75)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s^1_y=0.25,s^2_y=0.75, h=0.75$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{0.75/(1+exp(-100*(y-0.25)))-0.75/(1+exp(-100*(y-0.75)))};
 %		\end{axis}
 %	\end{tikzpicture}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s^1_y=0.25,s^2_y=0.45, h=0.8$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{0.8/(1+exp(-100*(y-0.25)))-0.8/(1+exp(-100*(y-0.45)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s^1_y=0.25,s^2_y=0.45, h=0.8$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{0.8/(1+exp(-100*(y-0.25)))-0.8/(1+exp(-100*(y-0.45)))};
 %		\end{axis}
 %	\end{tikzpicture}
 \end{center}
@@ -454,13 +449,13 @@ This looks nearly identical to the earlier network! The only thing explicitly sh
 Let's consider what happens when we add up two bump functions, one in the $x$ direction, the other in the $y$ direction, both of height $h$:
 \begin{center}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$s^1_x=0.4,s^2_x=0.6,s^1_y=0.3,s^2_y=0.7, h=1$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{0.5/(1+exp(-100*(y-0.3)))-0.5/(1+exp(-100*(y-0.7)))+0.5/(1+exp(-100*(x-0.4)))-0.5/(1+exp(-100*(x-0.6)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$s^1_x=0.4,s^2_x=0.6,s^1_y=0.3,s^2_y=0.7, h=1$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{0.5/(1+exp(-100*(y-0.3)))-0.5/(1+exp(-100*(y-0.7)))+0.5/(1+exp(-100*(x-0.4)))-0.5/(1+exp(-100*(x-0.6)))};
 %			\end{axis}
 %	\end{tikzpicture}
 %	\begin{tikzpicture}[scale=0.8]
-%		\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s^1_x=0.4,s^2_x=0.6,s^1_y=0.3,s^2_y=0.7, h=0.5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%			\addplot3[surf, domain=0:1,samples=26,shader=faceted]{0.25/(1+exp(-100*(y-0.3)))-0.25/(1+exp(-100*(y-0.7)))+0.25/(1+exp(-100*(x-0.4)))-0.25/(1+exp(-100*(x-0.6)))};
+%		\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},title={$s^1_x=0.4,s^2_x=0.6,s^1_y=0.3,s^2_y=0.7, h=0.5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%			\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{0.25/(1+exp(-100*(y-0.3)))-0.25/(1+exp(-100*(y-0.7)))+0.25/(1+exp(-100*(x-0.4)))-0.25/(1+exp(-100*(x-0.6)))};
 %		\end{axis}
 %	\end{tikzpicture}
 	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/bumpxy1.pdf}
@@ -473,8 +468,8 @@ Try varying the parameter $h$. As you can see, this causes the output weights to
 What we've built looks a little like a \textit{tower} function:
 \begin{center}
 \includegraphics[width=0.32\linewidth]{./figures/ch4/3d/towerfunction.pdf}%	\begin{tikzpicture}[scale=0.8]
-%			\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={Tower function},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%				\addplot3[surf, domain=0:1,samples=26,shader=faceted]{(1/(1+exp(-100*(y-0.4)))-1/(1+exp(-100*(y-0.6))))*(1/(1+exp(-100*(x-0.4)))-1/(1+exp(-100*(x-0.6))))};
+%			\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={Tower function},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%				\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{(1/(1+exp(-100*(y-0.4)))-1/(1+exp(-100*(y-0.6))))*(1/(1+exp(-100*(x-0.4)))-1/(1+exp(-100*(x-0.6))))};
 %				\end{axis}
 %		\end{tikzpicture}
 \end{center}
@@ -484,15 +479,15 @@ If we could build such tower functions, then we could use them to approximate ar
 \begin{center}
 \includegraphics[width=0.32\linewidth]{./figures/ch4/3d/manytowers.pdf}
 %	\begin{tikzpicture}[scale=0.8]
-%			\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={Many towers},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-%				\addplot3[surf, domain=0:1,samples=26,shader=faceted]{0.2*(1/(1+exp(-100*(y-0.1)))-1/(1+exp(-100*(y-0.4))))*(1/(1+exp(-100*(x-0.1)))-1/(1+exp(-100*(x-0.4))))+0.4*(1/(1+exp(-100*(y-0.4)))-1/(1+exp(-100*(y-0.7))))*(1/(1+exp(-100*(x-0.1)))-1/(1+exp(-100*(x-0.4))))+0.6*(1/(1+exp(-100*(y-0.1)))-1/(1+exp(-100*(y-0.4))))*(1/(1+exp(-100*(x-0.4)))-1/(1+exp(-100*(x-0.7))))+0.8*(1/(1+exp(-100*(y-0.4)))-1/(1+exp(-100*(y-0.7))))*(1/(1+exp(-100*(x-0.4)))-1/(1+exp(-100*(x-0.7))))};
+%			\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=0.45\linewidth,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={Many towers},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+%				\addplot3[surf, domain=0:1,samples=26,shader=faceted, faceted color=black!22]{0.2*(1/(1+exp(-100*(y-0.1)))-1/(1+exp(-100*(y-0.4))))*(1/(1+exp(-100*(x-0.1)))-1/(1+exp(-100*(x-0.4))))+0.4*(1/(1+exp(-100*(y-0.4)))-1/(1+exp(-100*(y-0.7))))*(1/(1+exp(-100*(x-0.1)))-1/(1+exp(-100*(x-0.4))))+0.6*(1/(1+exp(-100*(y-0.1)))-1/(1+exp(-100*(y-0.4))))*(1/(1+exp(-100*(x-0.4)))-1/(1+exp(-100*(x-0.7))))+0.8*(1/(1+exp(-100*(y-0.4)))-1/(1+exp(-100*(y-0.7))))*(1/(1+exp(-100*(x-0.4)))-1/(1+exp(-100*(x-0.7))))};
 %				\end{axis}
 %		\end{tikzpicture}
 \end{center}
 %x=1y=1Many towers
 Of course, we haven't yet figured out how to build a tower function. What we have constructed looks like a central tower, of height $2h$, with a surrounding plateau, of height $h$.
 
-But we can make a tower function. Remember that earlier we saw neurons can be used to implement a type of 'inline{if-then-else} statement:
+But we can make a tower function. Remember that earlier we saw neurons can be used to implement a type of \texttt{if-then-else} statement:
 \begin{lstlisting}
 if input >= threshold: 
 	output 1
@@ -510,10 +505,10 @@ If we choose the threshold appropriately --- say, a value of $3h/2$, which is sa
 
 Can you see how to do this? Try experimenting with the following network to figure it out. Note that we're now plotting the output from the entire network, not just the weighted output from the hidden layer. This means we add a bias term to the weighted output from the hidden layer, and apply the sigma function. Can you find values for $h$ and $b$ which produce a tower? This is a bit tricky, so if you think about this for a while and remain stuck, here's two hints: (1)~To get the output neuron to show the right kind of \texttt{if-then-else} behaviour, we need the input weights (all $h$ or $-h$) to be large; and (2)~the value of $b$ determines the scale of the \texttt{if-then-else} threshold.
 \begin{center}
-	\includegraphics[width=0.24\linewidth]{./figures/ch4/tikz436.png}
-	\includegraphics[width=0.24\linewidth]{./figures/ch4/3d/towerconstruction1.pdf}
-	\includegraphics[width=0.24\linewidth]{./figures/ch4/3d/towerconstruction2.pdf}
-	\includegraphics[width=0.24\linewidth]{./figures/ch4/3d/towerconstruction3.pdf}
+	\resizebox{0.58\linewidth}{!}{\input{figures/tikz/ch4/tikz436.tex}}\\[6pt]
+	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/towerconstruction1.pdf}
+	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/towerconstruction2.pdf}
+	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/towerconstruction3.pdf}
 \end{center}
 With our initial parameters, the output looks like a flattened version of the earlier diagram, with its tower and plateau. To get the desired behaviour, we increase the parameter $h$ until it becomes large. That gives the if-then-else thresholding behaviour. Second, to get the threshold right, we'll choose $b\approx-3h/2$. Try it, and see how it works!
 
@@ -528,10 +523,10 @@ Even for this relatively modest value of $h$, we get a pretty good tower functio
 
 Let's try gluing two such networks together, in order to compute two different tower functions. To make the respective roles of the two sub-networks clear I've put them in separate boxes, below: each box computes a tower function, using the technique described above. The graph on the right shows the weighted output from the second hidden layer, that is, it's a weighted combination of tower functions.
 \begin{center}
-	\includegraphics[width=0.24\linewidth]{./figures/ch4/tikz437.png}
-	\includegraphics[width=0.24\linewidth]{./figures/ch4/3d/twotowers1.pdf}
-	\includegraphics[width=0.24\linewidth]{./figures/ch4/3d/twotowers2.pdf}
-	\includegraphics[width=0.24\linewidth]{./figures/ch4/3d/twotowers3.pdf}
+	\resizebox{0.62\linewidth}{!}{\input{figures/tikz/ch4/tikz437.tex}}\\[6pt]
+	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/twotowers1.pdf}
+	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/twotowers2.pdf}
+	\includegraphics[width=0.32\linewidth]{./figures/ch4/3d/twotowers3.pdf}
 \end{center}
 %
 %x=1y=1Weighted output
@@ -553,7 +548,7 @@ What about functions of more than two variables?
 
 Let's try three variables $x_1,x_2,x_3$. The following network can be used to compute a tower function in four dimensions:
 \begin{center}
-\includegraphics[width=0.35\linewidth]{figures/ch4/tikz441.png}
+\resizebox{0.58\linewidth}{!}{\input{figures/tikz/ch4/tikz441.tex}}
 \end{center}
 Here, the $x_1,x_2,x_3$ denote inputs to the network. The $s_1,t_1$ and so on are step points for neurons -- that is, all the weights in the first layer are large, and the biases are set to give the step points $s_1,t_1,s_2,\ldots$. The weights in the second layer alternate $+h$,$-h$, where $h$ is some very large number. And the output bias is $-5h/2$.
 
@@ -561,36 +556,37 @@ This network computes a function which is 1 provided three conditions are met: $
 
 By gluing together many such networks we can get as many towers as we want, and so approximate an arbitrary function of three variables. Exactly the same idea works in $m$ dimensions. The only change needed is to make the output bias $(-m+1/2)h$, in order to get the right kind of sandwiching behavior to level the plateau.
 
-Okay, so we now know how to use neural networks to approximate a real-valued function of many variables. What about vector-valued functions $f(x_1,\ldots,x_m)\in R^n$? Of course, such a function can be regarded as just $n$ separate real-valued functions, $f^1(x_1,\ldots,x_m)$,$f^2(x_1,\ldots,x_m)$, and so on. So we create a network approximating $f^1$, another network for $f^2$, and so on. And then we simply glue all the networks together. So that's also easy to cope with.
+Okay, so we now know how to use neural networks to approximate a real-valued function of many variables. What about vector-valued functions $f(x_1,\ldots,x_m)\in \mathbb{R}^n$? Of course, such a function can be regarded as just $n$ separate real-valued functions, $f^1(x_1,\ldots,x_m)$,$f^2(x_1,\ldots,x_m)$, and so on. So we create a network approximating $f^1$, another network for $f^2$, and so on. And then we simply glue all the networks together. So that's also easy to cope with.
 
 \begin{exercize}{Problem}
 \item We've seen how to use networks with two hidden layers to approximate an arbitrary function. Can you find a proof showing that it's possible with just a single hidden layer? As a hint, try working in the case of just two input variables, and showing that: (a)~it's possible to get step functions not just in the $x$ or $y$ directions, but in an arbitrary direction; (b)~by adding up many of the constructions from part (a) it's possible to approximate a tower function which is circular in shape, rather than rectangular; (c)~using these circular towers, it's possible to approximate an arbitrary function. To do part (c) it may help to use ideas from a bit later in this chapter.
 \end{exercize}
 \section{Extension beyond sigmoid neurons}
-We've proved that networks made up of sigmoid neurons can compute any function. Recall that in a sigmoid neuron the inputs $x_1,x_2,\ldots$ result in the output $\sigma$($\sum_jw_jx_j+b$), where $w_j$ are the weights, $b$ is the bias, and $\sigma$ is the sigmoid function:
+We've proved that networks made up of sigmoid neurons can compute any function. Recall that in a sigmoid neuron the inputs $x_1,x_2,\ldots$ result in the output $\sigma(\sum_j w_j x_j + b)$, where $w_j$ are the weights, $b$ is the bias, and $\sigma$ is the sigmoid function:
 \begin{center}
-	\includegraphics[width=0.7\linewidth]{figures/ch4/tikz451.png}
+	\resizebox{0.85\linewidth}{!}{\input{figures/tikz/ch4/tikz451.tex}}
 \end{center}
 What if we consider a different type of neuron, one using some other activation function, $s(z)$:
 \begin{center}
-	\includegraphics[width=0.7\linewidth]{figures/ch4/tikz452.png}
+	\resizebox{0.85\linewidth}{!}{\input{figures/tikz/ch4/tikz452.tex}}
 \end{center}
 That is, we'll assume that if our neurons have inputs $x_1,x_2,\ldots$, weights $w_1,w_2,\ldots$ and bias $b$, then the output is $s(\sum_jw_jx_j+b)$.
 
 We can use this activation function to get a step function, just as we did with the sigmoid. Try ramping up the weight in the following, say to $w=100$:
 
+\begin{center}
 \begin{tikzpicture}[declare function = {sigma(\x) = 1/(1+exp(-\x)); neuron(\x) = sigma(\x)+0.2*sin(10*deg(\x))*exp(-abs(\x)); f(\x,\w,\b) = neuron(\w*\x+\b);}]
 	\pgfplotsset{every axis legend/.append style={at={(1.03,1)},anchor=north west}}
 
-		\begin{axis}[width=0.75\linewidth,height=0.45\linewidth,title={Output from neuron},axis x line=bottom,axis y line=left,xtick={0,1},ytick={0,1},xmax=1.05,ymax=1.05]
-		%\addplot[blue!90!red,domain=0:1,samples=101]{f(x,9,-3)};
-		\addplot[black,domain=0:0.2,samples=200]{f(x,100,-3)};
-		\addplot[blue!90!red,domain=0:1,samples=200]{f(x,15,-3)};
-		\addplot[blue!75!red,domain=0:1,samples=100]{f(x,8,-3)};
-		\addplot[blue!50!red,domain=0:1,samples=100]{f(x,6,-3)};
-		\addplot[blue!25!red,domain=0:1,samples=100]{f(x,4,-3)};
-		\addplot[black,domain=0.2:1,samples=50]{1};
-		%\addplot[blue!10!red,domain=0:1,samples=101]{f(x,3,-3)};
+		\begin{axis}[width=0.64\linewidth,height=0.40\linewidth,title={Output from neuron},axis x line=bottom,axis y line=left,xtick={0,1},ytick={0,1},xmax=1.05,ymax=1.05]
+		%\addplot[nndlBlue, thick,domain=0:1,samples=101]{f(x,9,-3)};
+		\addplot[nndlInk, thick,domain=0:0.2,samples=200]{f(x,100,-3)};
+		\addplot[nndlBlue, thick,domain=0:1,samples=200]{f(x,15,-3)};
+		\addplot[nndlTeal, thick,domain=0:1,samples=100]{f(x,8,-3)};
+		\addplot[nndlGold, thick,domain=0:1,samples=100]{f(x,6,-3)};
+		\addplot[nndlAccent, thick,domain=0:1,samples=100]{f(x,4,-3)};
+		\addplot[nndlInk, thick,domain=0.2:1,samples=50]{1};
+		%\addplot[nndlPurple, thick,domain=0:1,samples=101]{f(x,3,-3)};
 		\addlegendentry{$w=100, b = -3$}
 		\addlegendentry{$w=15, b = -3$}
 		%\addlegendentry{$w=9, b = -3$}
@@ -604,12 +600,12 @@ We can use this activation function to get a step function, just as we did with 
 
 \begin{tikzpicture}[declare function = {sigma(\x) = 1/(1+exp(-\x)); neuron(\x) = sigma(\x)+0.2*sin(10*deg(\x))*exp(-abs(\x)); f(\x,\w,\b) = neuron(\w*\x+\b);}]
 \pgfplotsset{every axis legend/.append style={at={(1.03,1)},anchor=north west}}
-\begin{axis}[width=0.75\linewidth,height=0.45\linewidth,axis x line=bottom,axis y line=left,xtick={0,1},ytick={0,1},xmax=1.05,ymax=1.05]
-	\addplot[blue!90!red,domain=0:1,samples=101]{f(x,6,-5)};
-	%\addplot[blue!75!red,domain=0:1,samples=101]{f(x,6,-4)};
-	\addplot[blue!50!red,domain=0:1,samples=101]{f(x,6,-3)};
-	%\addplot[blue!25!red,domain=0:1,samples=101]{f(x,6,-2)};
-	\addplot[blue!10!red,domain=0:1,samples=101]{f(x,6,-1)};
+\begin{axis}[width=0.64\linewidth,height=0.40\linewidth,axis x line=bottom,axis y line=left,xtick={0,1},ytick={0,1},xmax=1.05,ymax=1.05]
+	\addplot[nndlBlue, thick,domain=0:1,samples=101]{f(x,6,-5)};
+	%\addplot[nndlTeal, thick,domain=0:1,samples=101]{f(x,6,-4)};
+	\addplot[nndlGold, thick,domain=0:1,samples=101]{f(x,6,-3)};
+	%\addplot[nndlAccent, thick,domain=0:1,samples=101]{f(x,6,-2)};
+	\addplot[nndlPurple, thick,domain=0:1,samples=101]{f(x,6,-1)};
 	\addlegendentry{$w=6, b = -5$}
 	%\addlegendentry{$w=6, b = -4$}
 	\addlegendentry{$w=6, b = -3$}
@@ -617,10 +613,11 @@ We can use this activation function to get a step function, just as we did with 
 	\addlegendentry{$w=6, b = -1$}
 \end{axis}
 \end{tikzpicture}
+\end{center}
 
 \noindent Just as with the sigmoid, this causes the activation function to contract, and ultimately it becomes a very good approximation to a step function. Try changing the bias, and you'll see that we can set the position of the step to be wherever we choose. And so we can use all the same tricks as before to compute any desired function.
 
-What properties does $s(z)$ need to satisfy in order for this to work? We do need to assume that $s(z)$ is well-defined as $z\to\infty$ and $z\to\infty$. These two limits are the two values taken on by our step function. We also need to assume that these limits are different from one another. If they weren't, there'd be no step, simply a flat graph! But provided the activation function $s(z)$ satisfies these properties, neurons based on such an activation function are universal for computation.
+What properties does $s(z)$ need to satisfy in order for this to work? We do need to assume that $s(z)$ is well-defined as $z\to-\infty$ and $z\to\infty$. These two limits are the two values taken on by our step function. We also need to assume that these limits are different from one another. If they weren't, there'd be no step, simply a flat graph! But provided the activation function $s(z)$ satisfies these properties, neurons based on such an activation function are universal for computation.
 
 \begin{exercize}{Problems}
 \item Earlier in the book we met another type of neuron known as a rectified linear unit. Explain why such neurons don't satisfy the conditions just given for universality. Find a proof of universality showing that rectified linear units are universal for computation.
@@ -629,7 +626,7 @@ What properties does $s(z)$ need to satisfy in order for this to work? We do nee
 \section{Fixing up the step functions}
 Up to now, we've been assuming that our neurons can produce step functions exactly. That's a pretty good approximation, but it is only an approximation. In fact, there will be a narrow window of failure, illustrated in the following graph, in which the function behaves very differently from a step function:
 \begin{center}
-	\includegraphics[width=0.4\linewidth]{figures/ch4/tikz453.png}
+	\resizebox{0.62\linewidth}{!}{\input{figures/tikz/ch4/tikz453.tex}}
 \end{center}
 In these windows of failure the explanation I've given for universality will fail.
 
@@ -641,21 +638,21 @@ In fact, the problem turns out to be easy to fix. Let's look at the fix for neur
 
 In particular, suppose we want our network to compute some function, $f$. As before, we do this by trying to design our network so that the weighted output from our hidden layer of neurons is $\sigma^{-1}\circ f(x)$:
 \begin{center}
-	\includegraphics[width=0.6\linewidth]{figures/ch4/tikz454.png}
+	\resizebox{0.75\linewidth}{!}{\input{figures/tikz/ch4/tikz454.tex}}
 \end{center}
 If we were to do this using the technique described earlier, we'd use the hidden neurons to produce a sequence of bump functions:
 \begin{center}
-	\includegraphics[width=0.4\linewidth]{figures/ch4/tikz455.png}
+	\resizebox{0.68\linewidth}{!}{\input{figures/tikz/ch4/tikz455.tex}}
 \end{center}
 Again, I've exaggerated the size of the windows of failure, in order to make them easier to see. It should be pretty clear that if we add all these bump functions up we'll end up with a reasonable approximation to $\sigma^{-1}\circ f(x)$, except within the windows of failure.
 
 Suppose that instead of using the approximation just described, we use a set of hidden neurons to compute an approximation to half our original goal function, i.e., to $\sigma^{-1}\circ f(x)/2$. Of course, this looks just like a scaled down version of the last graph:
 \begin{center}
-	\includegraphics[width=0.4\linewidth]{figures/ch4/tikz456.png}
+	\resizebox{0.68\linewidth}{!}{\input{figures/tikz/ch4/tikz456.tex}}
 \end{center}
 And suppose we use another set of hidden neurons to compute an approximation to $\sigma^{-1}\circ f(x)/2$, but with the bases of the bumps \textit{shifted} by half the width of a bump:
 \begin{center}
-	\includegraphics[width=0.4\linewidth]{figures/ch4/tikz457.png}
+	\resizebox{0.68\linewidth}{!}{\input{figures/tikz/ch4/tikz457.tex}}
 \end{center}
 Now we have two different approximations to $\sigma^{-1}\circ f(x)/2$. If we add up the two approximations we'll get an overall approximation to $\sigma^{-1}\circ f(x)$. That overall approximation will still have failures in small windows. But the problem will be much less than before. The reason is that points in a failure window for one approximation won't be in a failure window for the other. And so the approximation will be a factor roughly 2 better in those windows.
 
@@ -668,7 +665,6 @@ Although the result isn't directly useful in constructing networks, it's importa
 
 The universality construction we've developed uses just two hidden layers to compute an arbitrary function. Furthermore, as we've discussed, it's possible to get the same result with just a single hidden layer. Given this, you might wonder why we would ever be interested in deep networks, i.e., networks with many hidden layers. Can't we simply replace those networks with shallow, single hidden layer networks?
 
-\footnotetext{Chapter acknowledgments: Thanks to \href{http://jendodd.com/}{Jen Dodd} and \href{http://colah.github.io/about.html}{Chris Olah} for many discussions about universality in neural networks. My thanks, in particular, to Chris for suggesting the use of a lookup table to prove universality. The interactive visual form of the chapter is inspired by the work of people such as \href{http://bost.ocks.org/mike/algorithms/}{Mike Bostock}, \href{http://www-cs-students.stanford.edu/~amitp/}{Amit Patel}, \href{http://worrydream.com/}{Bret Victor}, and \href{http://acko.net/}{Steven Wittens}.}
+\marginpar{\raggedright\footnotesize\sffamily\color{nndlMuted}\textbf{Chapter acknowledgments:} Thanks to \href{http://jendodd.com/}{Jen Dodd} and \href{http://colah.github.io/about.html}{Chris Olah} for many discussions about universality in neural networks. My thanks, in particular, to Chris for suggesting the use of a lookup table to prove universality. The interactive visual form of the chapter is inspired by the work of people such as \href{http://bost.ocks.org/mike/algorithms/}{Mike Bostock}, \href{http://www-cs-students.stanford.edu/~amitp/}{Amit Patel}, \href{http://worrydream.com/}{Bret Victor}, and \href{http://acko.net/}{Steven Wittens}.}
 
 While in principle that's possible, there are good practical reasons to use deep networks. As argued in \hyperref[sec:1.8]{Chapter 1}, deep networks have a hierarchical structure which makes them particularly well adapted to learn the hierarchies of knowledge that seem to be useful in solving real-world problems. Put more concretely, when attacking problems such as image recognition, it helps to use a system that understands not just individual pixels, but also increasingly more complex concepts: from edges to simple geometric shapes, all the way up through complex, multi-object scenes. In later chapters, we'll see evidence suggesting that deep networks do a better job than shallow networks at learning such hierarchies of knowledge. To sum up: universality tells us that neural networks can compute any function; and empirical evidence suggests that deep networks are the networks best adapted to learn the functions useful in solving many real-world problems.
-\end{document}

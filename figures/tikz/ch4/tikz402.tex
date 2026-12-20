@@ -1,0 +1,10 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl input, minimum size=8mm] (x) at (0, 0) {$x$};
+  \foreach \i in {1,...,5} {
+    \node[nndl hidden, minimum size=8mm] (h\i) at (2.1, {2.0 - 1.0*(\i-1)}) {};
+    \draw[nndl arrow] (x) -- (h\i);
+  }
+  \node[nndl output, minimum size=8mm] (o) at (4.2, 0) {};
+  \foreach \i in {1,...,5} { \draw[nndl arrow] (h\i) -- (o); }
+  \draw[nndl arrow] (o) -- ++(0.85, 0) node[right, text=nndlInk] {$f(x)$};
+\end{tikzpicture}

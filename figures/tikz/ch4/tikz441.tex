@@ -1,0 +1,22 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl input, minimum size=7.8mm] (x1) at (0,  2.2) {$x_1$};
+  \node[nndl input, minimum size=7.8mm] (x2) at (0,  0.0) {$x_2$};
+  \node[nndl input, minimum size=7.8mm] (x3) at (0, -2.2) {$x_3$};
+
+  \node[nndl hidden, minimum size=7.8mm] (s1) at (2.1,  2.60) {$s_1$};
+  \node[nndl hidden, minimum size=7.8mm] (t1) at (2.1,  1.80) {$t_1$};
+  \node[nndl hidden, minimum size=7.8mm] (s2) at (2.1,  0.40) {$s_2$};
+  \node[nndl hidden, minimum size=7.8mm] (t2) at (2.1, -0.40) {$t_2$};
+  \node[nndl hidden, minimum size=7.8mm] (s3) at (2.1, -1.80) {$s_3$};
+  \node[nndl hidden, minimum size=7.8mm] (t3) at (2.1, -2.60) {$t_3$};
+
+  \node[nndl output, minimum size=8.0mm] (o) at (4.4, 0) {};
+
+  \foreach \k in {1,2,3} {
+    \draw[nndl arrow] (x\k) -- (s\k);
+    \draw[nndl arrow] (x\k) -- (t\k);
+    \draw[nndl arrow] (s\k) -- (o);
+    \draw[nndl arrow] (t\k) -- (o);
+  }
+  \draw[nndl arrow] (o) -- ++(0.9, 0);
+\end{tikzpicture}

@@ -1,10 +1,15 @@
 \documentclass{standalone}
 \usepackage{pgfplots}
-\usepackage[charter]{mathdesign}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Libertinus Serif}
+\setmathfont{Libertinus Math}
+\setsansfont{Fira Sans}[Scale=MatchLowercase]
+\pgfplotsset{compat=1.18, every axis/.append style={font=\sffamily\scriptsize, major grid style={draw=black!12}, axis line style={draw=black!55}}}
 \begin{document}
 \begin{tikzpicture}[declare function = {sigma(\x)=1/(1+exp(-\x));step(\x,\s,\t) = 0.5*sign(\x-\s)-0.5*sign(\x-\t);}]
-	\begin{axis}[colormap={justred}{rgb255=(255,127,127);rgb255=(127,31,31)},grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$h=0.3,b=-0.5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
-		\addplot3[surf,domain=0:1, samples=61, shader=faceted]{sigma(0.3*(step(x,0.4,0.6)+step(y,0.3,0.7))-0.5)};
+	\begin{axis}[colormap={nndlmap}{rgb255=(27,73,101);rgb255=(42,127,120);rgb255=(196,139,40);rgb255=(184,74,39)},grid=major,width=5cm,height=6cm,view={-15}{10},xlabel={$x$},ylabel={$y$},zlabel={Output},title={$h=0.3,b=-0.5$},zmin=0,zmax=1,xtick={0,1},ytick={0,1},zmajorticks=false]
+		\addplot3[surf,domain=0:1, samples=41, shader=faceted, faceted color=black!22]{sigma(0.3*(step(x,0.4,0.6)+step(y,0.3,0.7))-0.5)};
 	\end{axis}
 \end{tikzpicture}
 \end{document}

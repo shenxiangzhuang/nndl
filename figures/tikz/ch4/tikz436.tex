@@ -1,0 +1,23 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl input, minimum size=8.5mm] (x) at (0,  1.1) {$x$};
+  \node[nndl input, minimum size=8.5mm] (y) at (0, -1.1) {$y$};
+  \node[nndl hidden, minimum size=8.5mm] (h1) at (2.2,  1.55) {\footnotesize$0.40$};
+  \node[nndl hidden, minimum size=8.5mm] (h2) at (2.2,  0.65) {\footnotesize$0.60$};
+  \node[nndl hidden, minimum size=8.5mm] (h3) at (2.2, -0.65) {\footnotesize$0.30$};
+  \node[nndl hidden, minimum size=8.5mm] (h4) at (2.2, -1.55) {\footnotesize$0.70$};
+  \node[nndl output, minimum size=8.5mm] (o) at (4.6, 0) {};
+
+  \draw[nndl arrow] (x) -- (h1);
+  \draw[nndl arrow] (x) -- (h2);
+  \draw[nndl arrow] (y) -- (h3);
+  \draw[nndl arrow] (y) -- (h4);
+
+  \draw[nndl arrow] (h1) -- node[above right=0pt, pos=0.42, font=\scriptsize, text=nndlMuted] {$3.0$} (o);
+  \draw[nndl arrow] (h2) -- node[below left=0pt, pos=0.55, font=\scriptsize, text=nndlMuted] {$-3.0$} (o);
+  \draw[nndl arrow] (h3) -- node[above left=0pt, pos=0.55, font=\scriptsize, text=nndlMuted] {$3.0$} (o);
+  \draw[nndl arrow] (h4) -- node[below right=0pt, pos=0.42, font=\scriptsize, text=nndlMuted] {$-3.0$} (o);
+  \draw[nndl arrow] (o) -- ++(0.9, 0);
+
+  \node[font=\small, text=nndlBlue] at (3.95, 1.55) {$h = 3.0$};
+  \node[above=6pt of o, font=\small, text=nndlBlue] {$b = -5.0$};
+\end{tikzpicture}

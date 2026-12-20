@@ -1,0 +1,397 @@
+% ============================================================================
+% styles/nndl.sty
+% Tufte / kaobook-inspired wide-margin academic book stylesheet for
+% Michael A. Nielsen's "Neural Networks and Deep Learning" (LaTeX Edition)
+% Engine: LuaLaTeX (TeX Live 2026+ built-in fonts, zero commercial deps)
+% ============================================================================
+\ProvidesPackage{styles/nndl}[2026/12/20 NNDL Tufte-style Book Package]
+
+% --- Page Geometry (A4 twoside with generous outer margin for sidenotes) ----
+\RequirePackage[
+  a4paper,
+  twoside,
+  inner=20mm,
+  textwidth=110mm,
+  marginparsep=8mm,
+  marginparwidth=54mm,
+  top=26mm,
+  bottom=26mm,
+  headsep=10mm,
+  headheight=15pt,
+  footskip=12mm
+]{geometry}
+
+% --- Core Math & Typography -------------------------------------------------
+\RequirePackage{amsmath}
+\RequirePackage{mathtools}
+\RequirePackage{bm}
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+
+\setmainfont{Libertinus Serif}
+\setmathfont{Libertinus Math}
+\setsansfont{Fira Sans}[Scale=MatchLowercase]
+\setmonofont{Fira Mono}[Scale=0.88]
+
+\RequirePackage[
+  protrusion=true,
+  expansion=true,
+  final
+]{microtype}
+
+\linespread{1.16}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+
+% --- Color Palette ----------------------------------------------------------
+\RequirePackage[dvipsnames,svgnames,x11names]{xcolor}
+
+\definecolor{nndlBlue}{HTML}{1B4965}
+\definecolor{nndlBlueSoft}{HTML}{D8E7F0}
+\definecolor{nndlBlueLight}{HTML}{F0F6FA}
+\definecolor{nndlAccent}{HTML}{B84A27}
+\definecolor{nndlAccentSoft}{HTML}{F7DDD2}
+\definecolor{nndlAccentLight}{HTML}{FDF5F1}
+\definecolor{nndlTeal}{HTML}{2A7F78}
+\definecolor{nndlTealSoft}{HTML}{D6ECEA}
+\definecolor{nndlGold}{HTML}{C48B28}
+\definecolor{nndlPurple}{HTML}{6B4C9A}
+\definecolor{nndlInk}{HTML}{1A202C}
+\definecolor{nndlMuted}{HTML}{52606D}
+\definecolor{nndlRule}{HTML}{CBD2D9}
+\definecolor{nndlGrid}{HTML}{E4E7EB}
+\definecolor{nndlCodeBg}{HTML}{F7F9FB}
+
+% --- Sidenotes & Margin Notes (restoring web version's right margin notes) --
+\RequirePackage{ragged2e}
+\RequirePackage{marginfix}
+\RequirePackage{marginnote}
+
+\newcounter{nndlsidenote}[chapter]
+\renewcommand{\thenndlsidenote}{\arabic{nndlsidenote}}
+
+\newcommand{\nndl@sidenoteformat}{%
+  \footnotesize\sffamily\color{nndlMuted}\RaggedRight\linespread{1.15}\selectfont
+}
+
+\newcommand{\nndlsidenote}[1]{%
+  \refstepcounter{nndlsidenote}%
+  \textsuperscript{\sffamily\bfseries\color{nndlBlue}\thenndlsidenote}%
+  \marginpar{%
+    \nndl@sidenoteformat
+    \textsuperscript{\bfseries\color{nndlBlue}\thenndlsidenote}\,#1%
+  }%
+}
+
+% Globally render \footnote as Tufte sidenote in the outer margin
+\let\nndl@origfootnote\footnote
+\renewcommand{\footnote}[1]{\nndlsidenote{#1}}
+
+% Safe sidenote inside boxes (such as tcolorbox exercises) using \marginnote
+\newcommand{\nndl@boxsidenote}[1]{%
+  \refstepcounter{nndlsidenote}%
+  \textsuperscript{\sffamily\bfseries\color{nndlBlue}\thenndlsidenote}%
+  \marginnote{%
+    \nndl@sidenoteformat
+    \textsuperscript{\bfseries\color{nndlBlue}\thenndlsidenote}\,#1%
+  }%
+}
+
+% --- Full-width environment (spans textwidth + outer margin) ----------------
+\RequirePackage{changepage}
+\newenvironment{fullwidth}{%
+  \begin{addmargin*}[0pt]{-\dimexpr\marginparwidth+\marginparsep\relax}%
+}{%
+  \end{addmargin*}%
+}
+
+% --- Graphics, Tables, Lists, Captions --------------------------------------
+\RequirePackage{graphicx}
+\RequirePackage{float}
+\RequirePackage{booktabs}
+\RequirePackage{enumitem}
+\RequirePackage{caption}
+\RequirePackage{subcaption}
+
+\renewcommand{\arraystretch}{1.22}
+\setlist{itemsep=0.25em, topsep=0.45em, parsep=0.15em}
+\setlist[itemize]{label={\color{nndlBlue}\rule[0.25ex]{0.34em}{0.34em}}, leftmargin=1.5em}
+\setlist[enumerate]{leftmargin=1.8em}
+
+\captionsetup{
+  font={footnotesize,sf},
+  labelfont={bf,color=nndlBlue},
+  textfont={color=nndlMuted},
+  format=hang,
+  labelsep=period,
+  skip=8pt
+}
+
+% Clean framing helper for real photos / MNIST bitmaps
+\newcommand{\nndlbitmap}[2][width=0.92\linewidth]{%
+  \setlength{\fboxsep}{2pt}%
+  \setlength{\fboxrule}{0.45pt}%
+  \fcolorbox{nndlRule}{white}{\includegraphics[#1]{#2}}%
+}
+
+% --- Running Headers & Footers (KOMA-Script scrlayer-scrpage) ---------------
+\RequirePackage[
+  automark,
+  headsepline=0.4pt,
+  plainheadsepline=false,
+  ilines
+]{scrlayer-scrpage}
+
+\KOMAoptions{headwidth=textwithmarginpar, footwidth=textwithmarginpar}
+\clearpairofpagestyles
+
+\setkomafont{pageheadfoot}{\sffamily\footnotesize\color{nndlMuted}}
+\setkomafont{pagenumber}{\sffamily\footnotesize\bfseries\color{nndlBlue}}
+\addtokomafont{headsepline}{\color{nndlRule}}
+
+\lehead{\pagemark\hspace{1.4em}\headmark}
+\rohead{\headmark\hspace{1.4em}\pagemark}
+\ofoot[\pagemark]{}
+
+\renewcommand*{\chaptermarkformat}{\chapappifchapterprefix{\ }\thechapter\enskip\textbar\enskip}
+\renewcommand*{\sectionmarkformat}{\thesection\enskip}
+
+% --- Chapter & Section Styling (clean modern book design) -------------------
+\setkomafont{disposition}{\rmfamily\color{nndlInk}}
+\setkomafont{chapter}{\rmfamily\bfseries\fontsize{22}{26}\selectfont\color{nndlInk}}
+\setkomafont{section}{\sffamily\bfseries\fontsize{13}{17}\selectfont\color{nndlInk}}
+\setkomafont{subsection}{\sffamily\bfseries\fontsize{11}{15}\selectfont\color{nndlInk}}
+\setkomafont{subsubsection}{\sffamily\bfseries\fontsize{10}{14}\selectfont\color{nndlMuted}}
+
+\RedeclareSectionCommand[
+  beforeskip=0pt,
+  afterskip=28pt
+]{chapter}
+
+\RedeclareSectionCommand[
+  beforeskip=22pt plus 4pt minus 2pt,
+  afterskip=8pt plus 2pt minus 1pt
+]{section}
+
+\RedeclareSectionCommand[
+  beforeskip=15pt plus 3pt minus 2pt,
+  afterskip=5pt plus 1pt minus 1pt
+]{subsection}
+
+\renewcommand*{\sectionformat}{\textcolor{nndlBlue}{\thesection}\enskip}
+\renewcommand*{\subsectionformat}{\textcolor{nndlBlue}{\thesubsection}\enskip}
+
+% Custom full-width Tufte/academic chapter heading (openright => always recto)
+\newcommand{\nndl@fullwidthbox}[1]{%
+  \noindent\makebox[\textwidth][l]{%
+    \parbox{\dimexpr\textwidth+\marginparsep+\marginparwidth\relax}{#1}%
+  }%
+}
+
+\renewcommand*{\chapterlinesformat}[3]{%
+  \nndl@fullwidthbox{%
+    \vspace*{14pt}%
+    \Ifstr{#2}{}{}{%
+      {\sffamily\bfseries\footnotesize\color{nndlBlue}%
+        \MakeUppercase{\chapapp}\ \thechapter}\par\vspace{5pt}%
+    }%
+    {\raggedright #3\par}%
+    \vspace{10pt}%
+    {\color{nndlBlue}\rule{28mm}{1.8pt}}{\color{nndlRule}\rule{\dimexpr\linewidth-28mm\relax}{0.6pt}}%
+  }%
+}
+
+% --- Table of Contents Styling ----------------------------------------------
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\addtokomafont{chapterentry}{\sffamily\bfseries\color{nndlInk}}
+\addtokomafont{chapterentrypagenumber}{\sffamily\bfseries\color{nndlBlue}}
+\RedeclareSectionCommand[tocbeforeskip=6pt plus 2pt]{chapter}
+
+% --- Exercise & Problem Callout Boxes (tcolorbox, breakable) ----------------
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{xstring}
+
+\tcbset{
+  nndl box base/.style={
+    enhanced,
+    breakable,
+    sharp corners,
+    boxrule=0pt,
+    leftrule=2.5pt,
+    top=9pt,
+    bottom=9pt,
+    left=11pt,
+    right=10pt,
+    before skip=12pt,
+    after skip=12pt,
+    before upper={\let\footnote\nndl@boxsidenote},
+  }
+}
+
+% Backwards-compatible "exercize" environment (and clean "exercisebox" alias)
+\newenvironment{exercize}[1]{%
+  \IfBeginWith{#1}{Problem}{%
+    \begin{tcolorbox}[
+      nndl box base,
+      colframe=nndlAccent,
+      colback=nndlAccentLight
+    ]%
+    {\noindent\sffamily\bfseries\normalsize\color{nndlAccent}#1}\par\vspace{3pt}%
+  }{%
+    \begin{tcolorbox}[
+      nndl box base,
+      colframe=nndlBlue,
+      colback=nndlBlueLight
+    ]%
+    {\noindent\sffamily\bfseries\normalsize\color{nndlBlue}#1}\par\vspace{3pt}%
+  }%
+  \begin{itemize}[leftmargin=1.2em, itemsep=0.45em, topsep=0.2em]%
+}{%
+  \end{itemize}%
+  \end{tcolorbox}%
+}
+
+\newenvironment{exercisebox}[1]{\begin{exercize}{#1}}{\end{exercize}}
+
+% --- Code Listings (clean academic Python highlighting) ---------------------
+\RequirePackage{listings}
+
+\definecolor{codeKeyword}{HTML}{1B4965}
+\definecolor{codeString}{HTML}{2A7F78}
+\definecolor{codeComment}{HTML}{6C7A89}
+\definecolor{codeNumber}{HTML}{9AA5B1}
+
+\lstset{
+  language=Python,
+  backgroundcolor=\color{nndlCodeBg},
+  basicstyle=\ttfamily\fontsize{7.8}{10.2}\selectfont\color{nndlInk},
+  keywordstyle=\bfseries\color{codeKeyword},
+  stringstyle=\color{codeString},
+  commentstyle=\itshape\color{codeComment},
+  numberstyle=\sffamily\tiny\color{codeNumber},
+  numbers=none,
+  frame=leftline,
+  framerule=1.8pt,
+  rulecolor=\color{nndlBlue!45},
+  framesep=6pt,
+  xleftmargin=8pt,
+  xrightmargin=2pt,
+  aboveskip=10pt,
+  belowskip=10pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=4,
+  upquote=true,
+  captionpos=b,
+  escapeinside={\%*}{*)},
+}
+
+\newcommand{\inline}{\lstinline[basicstyle=\ttfamily\fontsize{9}{11}\selectfont\color{nndlBlue},keywordstyle={}]}
+
+% --- TikZ & PGFPlots Unified Library ----------------------------------------
+\RequirePackage{styles/nndl-tikz}
+
+% --- Hyperlinks & PDF Metadata ----------------------------------------------
+\RequirePackage{hyperref}
+\newcounter{nndl@eqanchor}
+\AtBeginEnvironment{equation}{\stepcounter{nndl@eqanchor}}
+\renewcommand{\theHequation}{\arabic{nndl@eqanchor}}
+\pdfstringdefDisableCommands{%
+  \def\odot{⊙}%
+  \def\sigma{σ}%
+  \def\Delta{Δ}%
+  \def\nabla{∇}%
+}
+\hypersetup{
+  pdftitle={Neural Networks and Deep Learning},
+  pdfauthor={Michael A. Nielsen},
+  pdfsubject={Neural Networks and Deep Learning (Community Re-typeset LaTeX Edition)},
+  pdfkeywords={Neural Networks, Deep Learning, Backpropagation, Machine Learning, Michael Nielsen},
+  colorlinks=true,
+  linkcolor=nndlBlue,
+  citecolor=nndlTeal,
+  urlcolor=nndlBlue,
+  plainpages=false,
+  pdfpagelabels=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  pdfstartview=FitH,
+}
+
+% --- Title Page & Colophon Macro --------------------------------------------
+\newcommand{\makenndltitle}{%
+  \pagenumbering{Alph}
+  \begin{titlepage}
+    \thispagestyle{empty}
+    \nndl@fullwidthbox{%
+      \vspace*{18mm}
+      {\color{nndlBlue}\rule{36mm}{2.5pt}}\par
+      \vspace{12mm}
+      {\rmfamily\bfseries\fontsize{36}{42}\selectfont\color{nndlInk}%
+        Neural Networks\\[3pt]
+        and Deep Learning\par}
+      \vspace{10mm}
+      {\sffamily\fontsize{13}{18}\selectfont\color{nndlMuted}%
+        A Principle-Oriented and Hands-On Introduction\par}
+      \vspace{16mm}
+      {\rmfamily\fontsize{16}{20}\selectfont\color{nndlBlue}%
+        Michael A.\ Nielsen\par}
+      \vspace{3mm}
+      {\sffamily\small\color{nndlMuted}%
+        Determination Press, 2015\par}
+      \vspace*{115mm}
+      {\color{nndlRule}\rule{\linewidth}{0.6pt}}\par
+      \vspace{5mm}
+      {\sffamily\footnotesize\color{nndlMuted}%
+        Community Re-typeset LaTeX Edition \textbar\ Licensed under CC BY-NC 3.0\par}
+    }%
+  \end{titlepage}
+  % Verso Colophon / Provenance & License Page
+  \clearpage
+  \thispagestyle{empty}
+  \vspace*{\fill}
+  \begin{flushleft}
+    \sffamily\footnotesize\color{nndlMuted}\linespread{1.32}\selectfont
+    \textbf{\color{nndlInk}Neural Networks and Deep Learning}\\
+    by Michael A.\ Nielsen\\
+    Originally published by Determination Press, 2015.\\[1.1em]
+
+    \textbf{\color{nndlInk}Original Source \& Archives}\\
+    Originally hosted at \href{http://neuralnetworksanddeeplearning.com}{\texttt{neuralnetworksanddeeplearning.com}}
+    (taken offline by the author in November 2026). Historical snapshots are preserved at the
+    \href{https://web.archive.org/web/20261117174218/http://neuralnetworksanddeeplearning.com/}{Internet Archive}
+    and independent non-commercial archives such as
+    \href{https://nielsensdeeplearningbook.org/}{\texttt{nielsensdeeplearningbook.org}}.\\[1.1em]
+
+    \textbf{\color{nndlInk}LaTeX Edition Provenance}\\
+    Initial LaTeX conversion by Anton Vladyka
+    (\href{https://github.com/antonvladyka/neuralnetworksanddeeplearning.com.pdf}{\texttt{antonvladyka/neuralnetworksanddeeplearning.com.pdf}}).\\
+    Re-typeset in a wide-margin academic layout with vector TikZ/PGFPlots illustrations and web-consistency proofreading at
+    \href{https://github.com/shenxiangzhuang/nndl}{\texttt{github.com/shenxiangzhuang/nndl}}.\\[1.1em]
+
+    \textbf{\color{nndlInk}License}\\[5pt]
+    \includegraphics[height=16pt]{ccbync}\\[6pt]
+    This work is licensed under a
+    \href{https://creativecommons.org/licenses/by-nc/3.0/}{Creative Commons Attribution-NonCommercial 3.0 Unported License (CC BY-NC 3.0)}.
+    You are free to share and adapt the material for non-commercial purposes provided you give appropriate credit,
+    provide a link to the license, and indicate if changes were made.\\[1.1em]
+
+    \textbf{\color{nndlInk}Disclaimer}\\
+    This is an independent, non-commercial community re-typesetting project.
+    It is not affiliated with, sponsored by, or endorsed by Michael Nielsen or Determination Press.
+  \end{flushleft}
+  \cleardoublepage
+}
+
+\endinput

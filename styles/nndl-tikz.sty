@@ -1,0 +1,174 @@
+% ============================================================================
+% styles/nndl-tikz.sty
+% Unified TikZ & PGFPlots styling for Neural Networks and Deep Learning
+% ============================================================================
+\ProvidesPackage{styles/nndl-tikz}[2026/12/20 NNDL Unified TikZ/PGFPlots Styles]
+
+\RequirePackage{tikz}
+\RequirePackage{pgfplots}
+
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{
+  arrows.meta,
+  calc,
+  decorations.pathreplacing,
+  decorations.markings,
+  fit,
+  matrix,
+  positioning,
+  shapes.geometric,
+  shapes.misc,
+  backgrounds,
+  patterns
+}
+\usepgfplotslibrary{colormaps,fillbetween,groupplots}
+
+% Fallback colors if loaded standalone without nndl.sty
+\providecommand{\nndldefinecolor}[3]{\@ifundefinedcolor{#1}{\definecolor{#1}{#2}{#3}}{}}
+\nndldefinecolor{nndlBlue}{HTML}{1B4965}
+\nndldefinecolor{nndlBlueSoft}{HTML}{D8E7F0}
+\nndldefinecolor{nndlBlueLight}{HTML}{EDF4F8}
+\nndldefinecolor{nndlAccent}{HTML}{B84A27}
+\nndldefinecolor{nndlAccentSoft}{HTML}{F7DDD2}
+\nndldefinecolor{nndlTeal}{HTML}{2A7F78}
+\nndldefinecolor{nndlTealSoft}{HTML}{D6ECEA}
+\nndldefinecolor{nndlGold}{HTML}{C48B28}
+\nndldefinecolor{nndlPurple}{HTML}{6B4C9A}
+\nndldefinecolor{nndlInk}{HTML}{1F2933}
+\nndldefinecolor{nndlMuted}{HTML}{52606D}
+\nndldefinecolor{nndlRule}{HTML}{CBD2D9}
+\nndldefinecolor{nndlGrid}{HTML}{E4E7EB}
+
+% Unified TikZ styles for neural network diagrams
+\tikzset{
+  >=Stealth,
+  nndl diagram/.style={
+    font=\sffamily\small,
+    line cap=round,
+    line join=round,
+  },
+  nndl arrow/.style={
+    -{Stealth[length=2.1mm,width=1.45mm]},
+    line width=0.8pt,
+    draw=nndlInk!85,
+  },
+  nndl arrow muted/.style={
+    -{Stealth[length=1.9mm,width=1.35mm]},
+    line width=0.65pt,
+    draw=nndlMuted!75,
+  },
+  nndl arrow accent/.style={
+    -{Stealth[length=2.2mm,width=1.5mm]},
+    line width=1.0pt,
+    draw=nndlAccent,
+  },
+  nndl line/.style={
+    line width=0.8pt,
+    draw=nndlInk!85,
+  },
+  nndl neuron/.style={
+    circle,
+    draw=nndlBlue,
+    fill=white,
+    line width=0.95pt,
+    minimum size=7.2mm,
+    inner sep=0pt,
+    font=\small,
+  },
+  nndl input/.style={
+    nndl neuron,
+    draw=nndlMuted,
+    fill=nndlGrid!55,
+  },
+  nndl hidden/.style={
+    nndl neuron,
+    draw=nndlBlue,
+    fill=nndlBlueLight,
+  },
+  nndl output/.style={
+    nndl neuron,
+    draw=nndlAccent,
+    fill=nndlAccentSoft!55,
+  },
+  nndl perceptron/.style={
+    nndl neuron,
+    minimum size=9.5mm,
+    draw=nndlBlue,
+    fill=nndlBlueLight,
+  },
+  nndl gate/.style={
+    rectangle,
+    rounded corners=2pt,
+    draw=nndlBlue,
+    fill=nndlBlueLight,
+    line width=0.9pt,
+    minimum width=10mm,
+    minimum height=7mm,
+    font=\sffamily\small,
+  },
+  nndl layer label/.style={
+    font=\sffamily\footnotesize,
+    text=nndlMuted,
+    align=center,
+  },
+  nndl weight/.style={
+    font=\footnotesize,
+    text=nndlInk,
+    inner sep=1.5pt,
+  },
+  nndl annotation/.style={
+    font=\sffamily\footnotesize,
+    text=nndlMuted,
+    align=left,
+  },
+}
+
+% Unified PGFPlots color cycle and axis style
+\pgfplotscreateplotcyclelist{nndl cycle}{
+  {nndlBlue, line width=1.25pt, mark=none},
+  {nndlAccent, line width=1.25pt, mark=none},
+  {nndlTeal, line width=1.25pt, mark=none},
+  {nndlGold, line width=1.25pt, mark=none},
+  {nndlPurple, line width=1.25pt, mark=none},
+}
+
+\pgfplotsset{
+  nndl axis/.style={
+    cycle list name=nndl cycle,
+    font=\sffamily\footnotesize,
+    label style={font=\sffamily\small, text=nndlInk},
+    tick label style={font=\sffamily\scriptsize, text=nndlMuted},
+    legend style={
+      font=\sffamily\scriptsize,
+      draw=nndlRule,
+      fill=white,
+      fill opacity=0.92,
+      text opacity=1,
+      rounded corners=1.5pt,
+      inner sep=3pt,
+    },
+    axis line style={draw=nndlMuted!75, line width=0.65pt},
+    tick style={draw=nndlMuted!75, line width=0.5pt},
+    grid=major,
+    major grid style={draw=nndlGrid, line width=0.45pt},
+    axis x line*=bottom,
+    axis y line*=left,
+    enlargelimits=0.04,
+  },
+  nndl 3d axis/.style={
+    font=\sffamily\footnotesize,
+    label style={font=\sffamily\footnotesize, text=nndlInk},
+    tick label style={font=\sffamily\scriptsize, text=nndlMuted},
+    axis line style={draw=nndlMuted!70, line width=0.55pt},
+    grid=major,
+    major grid style={draw=nndlGrid, line width=0.4pt},
+    colormap={nndlmap}{
+      rgb255=(27,73,101)
+      rgb255=(42,127,120)
+      rgb255=(196,139,40)
+      rgb255=(184,74,39)
+    },
+  },
+}
+
+\endinput

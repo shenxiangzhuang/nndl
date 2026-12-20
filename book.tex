@@ -1,17 +1,28 @@
-\documentclass[twoside,10pt,openright]{book}
-\usepackage{standalone}
-\input{header}
-\title{Neural Networks and Deep Learning}
-\author{by Michael Nielsen}
-\date{The original online book can be found at \href{http://neuralnetworksanddeeplearning.com}{http://neuralnetworksanddeeplearning.com}\vfill\includegraphics{ccbync}}
+\documentclass[
+  a4paper,
+  10.5pt,
+  twoside,
+  openright,
+  chapterprefix=false,
+  headings=normal,
+  enabledeprecatedfontcommands
+]{scrbook}
+
+\usepackage[subpreambles=false]{standalone}
+\usepackage{styles/nndl}
+
 \begin{document}
-\maketitle
-\clearpage
-\thispagestyle{empty}
+
+\makenndltitle
+
 \frontmatter
 \tableofcontents
+\cleardoublepage
+
 \input{ch0_intro}
 \input{ch0_exercises}
+\input{ch0_acknowledgements}
+
 \mainmatter
 \input{ch1_digits}
 \input{ch2_backprop}
@@ -19,6 +30,8 @@
 \input{ch4_visualproof}
 \input{ch5_whyhardtotrain}
 \input{ch6_deeplearning}
+
 \appendix
 \input{ch7_appendix}
+
 \end{document}

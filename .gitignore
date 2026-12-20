@@ -23,6 +23,7 @@
 # Root compiled outputs (keep vector PDFs inside figures/)
 /*.pdf
 /*.epub
+build/
 
 # Python / OS files
 __pycache__/

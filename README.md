@@ -1,6 +1,6 @@
 # Neural Networks and Deep Learning (LaTeX Edition)
 
-A non-commercial community re-typesetting project for Michael A. Nielsen's classic book ***Neural Networks and Deep Learning***, starting from the existing English LaTeX source with the goal of improving typography, layout, and redrawing key diagrams in vector TikZ/PGFPlots.
+A non-commercial community re-typesetting project for Michael A. Nielsen's classic book ***Neural Networks and Deep Learning***, redesigned in a Tufte/kaobook-inspired wide-margin academic layout with vector TikZ/PGFPlots illustrations and chapter-by-chapter web consistency proofreading.
 
 > **Disclaimer:** This is an independent, non-commercial typesetting and archival project. It is **not affiliated with, sponsored by, or endorsed by Michael Nielsen** or Determination Press.
 
@@ -23,32 +23,51 @@ Under **CC BY-NC 3.0**, you are free to share and adapt this material for **non-
 3. Do not suggest that the original author endorses you or your use;
 4. Do not use the material for commercial purposes.
 
+## Building from Source
+
+The book compiles with **LuaLaTeX** using open-source fonts bundled in standard TeX Live (`Libertinus Serif`, `Libertinus Math`, `Fira Sans`, `Fira Mono`)—no commercial fonts required:
+
+```bash
+make pdf        # runs latexmk -lualatex book.tex
+make clean      # remove auxiliary build files
+make preview    # render sample PNG pages using Ghostscript
+```
+
 ## Repository Structure
 
 ```text
 .
-├── book.tex                 # Main entry point
-├── header.tex               # Default preamble (17x24 cm layout)
-├── header_for_a5_169.tex    # Alternative A5 preamble
-├── ch0_intro.tex            # Introduction: What this book is about
-├── ch0_exercises.tex        # On the exercises and problems
-├── ch1_digits.tex           # Chapter 1: Using neural nets to recognize handwritten digits
-├── ch2_backprop.tex         # Chapter 2: How the backpropagation algorithm works
-├── ch3_improving.tex        # Chapter 3: Improving the way neural networks learn
-├── ch4_visualproof.tex      # Chapter 4: A visual proof that neural nets can compute any function
-├── ch5_whyhardtotrain.tex   # Chapter 5: Why are deep neural networks hard to train?
-├── ch6_deeplearning.tex     # Chapter 6: Deep learning
-├── ch7_appendix.tex         # Appendix: Is there a simple algorithm for intelligence?
-├── figures/                 # Original raster and 3D vector figures by chapter
-├── scripts/                 # Python plotting scripts from upstream conversion
-├── misc/                    # Reference BibTeX entries from upstream
-├── UPSTREAM_README.md       # Original README from antonvladyka's conversion
-└── LICENSE                  # CC BY-NC 3.0 Legal Code
+├── book.tex                     # Main entry point (scrbook + LuaLaTeX)
+├── styles/
+│   ├── nndl.sty                 # Wide-margin Tufte-style book stylesheet
+│   └── nndl-tikz.sty            # Unified TikZ & PGFPlots diagram styles
+├── Makefile & latexmkrc         # Reproducible LuaLaTeX build pipeline
+├── ch0_intro.tex                # What this book is about (proofread)
+├── ch0_exercises.tex            # On the exercises and problems (proofread)
+├── ch0_acknowledgements.tex     # Acknowledgements (transcribed from web)
+├── ch1_digits.tex               # Chapter 1: Using neural nets to recognize handwritten digits
+├── ch2_backprop.tex             # Chapter 2: How the backpropagation algorithm works
+├── ch3_improving.tex            # Chapter 3: Improving the way neural networks learn
+├── ch4_visualproof.tex          # Chapter 4: A visual proof that neural nets can compute any function
+├── ch5_whyhardtotrain.tex       # Chapter 5: Why are deep neural networks hard to train?
+├── ch6_deeplearning.tex         # Chapter 6: Deep learning
+├── ch7_appendix.tex             # Appendix: Is there a simple algorithm for intelligence?
+├── figures/                     # Original raster & 3D vector figures (+ TikZ redraws)
+├── scripts/                     # Python plotting scripts from upstream conversion
+├── misc/                        # Reference BibTeX entries from upstream
+├── header.tex                   # Legacy upstream preamble (kept for reference)
+├── UPSTREAM_README.md           # Original README from antonvladyka's conversion
+└── LICENSE                      # CC BY-NC 3.0 Legal Code
 ```
 
 ## Status & Roadmap
 
 - [x] Import baseline English LaTeX source with full attribution and CC BY-NC 3.0 license
-- [ ] Review and modernize LaTeX preamble, page geometry, fonts, and build pipeline
-- [ ] Clean up equations, code listings, cross-references, and bibliography
-- [ ] Redraw rasterized diagrams (e.g., `tikz*.png`) into native vector TikZ / PGFPlots figures
+- [x] **Stage 0:** Wide-margin Tufte/kaobook stylesheet (`styles/nndl.sty`, `styles/nndl-tikz.sty`), LuaLaTeX build pipeline, frontmatter proofreading, and Acknowledgements transcription
+- [ ] **Stage 1:** Chapter 1 full web-consistency proofreading + 18 TikZ vector redrawings
+- [ ] **Stage 2:** Chapter 2 full web-consistency proofreading + 12 TikZ vector redrawings
+- [ ] **Stage 3:** Chapter 3 full web-consistency proofreading + 32 TikZ/PGFPlots redrawings
+- [ ] **Stage 4:** Chapter 4 full web-consistency proofreading + 29 TikZ redrawings + unified 3D PGFPlots
+- [ ] **Stage 5:** Chapter 5 full web-consistency proofreading + 12 TikZ/PGFPlots redrawings
+- [ ] **Stage 6:** Chapter 6 full web-consistency proofreading + 10 CNN TikZ redrawings
+- [ ] **Stage 7:** Appendix proofreading, bibliography, final layout polish, and CI PDF build

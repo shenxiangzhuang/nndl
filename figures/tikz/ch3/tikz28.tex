@@ -1,0 +1,6 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl hidden, minimum size=9mm] (n) at (3.2, 0) {};
+  \node[above=4pt of n, font=\small, text=nndlInk] {bias $b$};
+  \draw[nndl arrow] (0, 0) -- node[above=3pt, font=\small, text=nndlInk] {weight $w$} (n);
+  \draw[nndl arrow] (n) -- (5.6, 0);
+\end{tikzpicture}

@@ -1,0 +1,20 @@
+\begin{tikzpicture}[nndl diagram]
+  \begin{axis}[
+    nndl axis,
+    width=9.6cm,
+    height=6.2cm,
+    xlabel={Epoch},
+    ylabel={Accuracy (\%)},
+    xmin=0, xmax=30,
+    ymin=85, ymax=100,
+    title={Classification accuracy},
+    title style={font=\sffamily\small\bfseries, text=nndlInk},
+    legend pos=south east,
+    legend cell align=left,
+  ]
+    \addplot[nndlBlue, line width=1.2pt] coordinates {(0,90.091) (1,91.768) (2,92.576) (3,93.613) (4,94.253) (5,94.482) (6,94.954) (7,95.122) (8,95.610) (9,95.793) (10,96.037) (11,96.159) (12,96.250) (13,96.280) (14,96.433) (15,96.707) (16,96.738) (17,96.799) (18,96.997) (19,97.073) (20,97.073) (21,97.165) (22,97.287) (23,97.195) (24,97.195) (25,97.439) (26,97.500) (27,97.530) (28,97.561) (29,97.409)};
+    \addlegendentry{Old approach to weight initialization}
+    \addplot[nndlAccent, line width=1.2pt] coordinates {(0,93.079) (1,94.771) (2,95.457) (3,95.915) (4,96.616) (5,96.738) (6,97.012) (7,97.195) (8,97.256) (9,97.256) (10,97.317) (11,97.317) (12,97.287) (13,97.348) (14,97.439) (15,97.500) (16,97.561) (17,97.622) (18,97.652) (19,97.652) (20,97.591) (21,97.683) (22,97.561) (23,97.530) (24,97.774) (25,97.744) (26,97.713) (27,97.713) (28,97.713) (29,97.805)};
+    \addlegendentry{New approach to weight initialization}
+  \end{axis}
+\end{tikzpicture}

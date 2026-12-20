@@ -1,0 +1,18 @@
+\begin{tikzpicture}[nndl diagram]
+  \begin{semilogxaxis}[
+    nndl axis,
+    width=9.6cm,
+    height=6.2cm,
+    xlabel={Training set size},
+    ylabel={Accuracy (\%)},
+    xmin=100, xmax=50000,
+    ymin=25, ymax=100,
+    legend pos=south east,
+    legend cell align=left,
+  ]
+    \addplot[nndlBlue, line width=1.2pt, mark=*, mark size=2.1pt, mark options={fill=nndlBlue}] coordinates {(100,69.207) (200,76.372) (500,85.366) (1000,89.024) (2000,91.311) (5000,93.293) (10000,94.970) (20000,95.884) (50000,96.037)};
+    \addlegendentry{Neural network accuracy (\%)}
+    \addplot[nndlAccent, line width=1.2pt, mark=*, mark size=2.1pt, mark options={fill=nndlAccent}] coordinates {(100,25.457) (200,48.933) (500,75.152) (1000,83.918) (2000,88.567) (5000,91.463) (10000,92.454) (20000,93.598) (50000,94.512)};
+    \addlegendentry{SVM accuracy (\%)}
+  \end{semilogxaxis}
+\end{tikzpicture}

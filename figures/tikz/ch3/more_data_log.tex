@@ -1,0 +1,15 @@
+\begin{tikzpicture}[nndl diagram]
+  \begin{semilogxaxis}[
+    nndl axis,
+    width=9.6cm,
+    height=6.2cm,
+    xlabel={Training set size},
+    ylabel={Accuracy (\%)},
+    xmin=100, xmax=50000,
+    ymin=60, ymax=100,
+    title={Accuracy (\%) on the validation data},
+    title style={font=\sffamily\small\bfseries, text=nndlInk},
+  ]
+    \addplot[nndlBlue, line width=1.2pt, mark=*, mark size=2.1pt, mark options={fill=nndlAccent, draw=nndlBlue}] coordinates {(100,69.106) (200,76.423) (500,85.366) (1000,88.780) (2000,91.301) (5000,93.252) (10000,95.041) (20000,95.854) (50000,96.016)};
+  \end{semilogxaxis}
+\end{tikzpicture}

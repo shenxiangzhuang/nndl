@@ -1,0 +1,25 @@
+\begin{tikzpicture}[nndl diagram]
+  \foreach \i in {1,...,4} {
+    \node[nndl input] (in\i) at (0, {1.5 - 1.0*(\i-1)}) {};
+  }
+  \node[nndl hidden] (h1) at (2.5,  1.5) {};
+  \foreach \i in {2,...,4} {
+    \node[nndl neuron, draw=nndlMuted!55, fill=white, dotted] (h\i) at (2.5, {1.5 - 1.0*(\i-1)}) {};
+  }
+
+  \begin{scope}[on background layer]
+    \foreach \i in {1,...,4} {
+      \draw[nndl arrow, line width=0.75pt] (in\i) -- (h1);
+      \foreach \j in {2,...,4} {
+        \draw[nndl arrow muted, dotted, draw=nndlMuted!45, line width=0.55pt] (in\i) -- (h\j);
+      }
+    }
+  \end{scope}
+
+  \foreach \i in {1,...,4} {
+    \node[right=0.6cm of h\i, text=nndlMuted] {$\cdots$};
+  }
+  \node[below=0.45cm of in4, text=nndlMuted] {$\vdots$};
+  \node[below=0.45cm of h4, text=nndlMuted] {$\vdots$};
+  \node[text=nndlMuted] at (3.45, -2.25) {$\ddots$};
+\end{tikzpicture}

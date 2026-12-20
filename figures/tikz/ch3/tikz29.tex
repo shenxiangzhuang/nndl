@@ -1,0 +1,12 @@
+\begin{tikzpicture}[nndl diagram]
+  \node[nndl hidden, minimum size=9.5mm] (n) at (2.8, 0) {$b$};
+  \node (x1) at (0,  1.0) {$x_1$};
+  \node (x2) at (0,  0.0) {$x_2$};
+  \node (x3) at (0, -1.0) {$x_3$};
+  \node[right=1.4cm of n, text=nndlInk] (out) {$a = \sigma(z)$};
+
+  \draw[nndl arrow] (x1) -- node[nndl weight, above, pos=0.45] {$w_1$} (n);
+  \draw[nndl arrow] (x2) -- node[nndl weight, above, pos=0.45] {$w_2$} (n);
+  \draw[nndl arrow] (x3) -- node[nndl weight, above, pos=0.45] {$w_3$} (n);
+  \draw[nndl arrow] (n) -- (out);
+\end{tikzpicture}

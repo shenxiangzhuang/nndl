@@ -1,0 +1,30 @@
+\begin{tikzpicture}[nndl diagram]
+  \begin{axis}[
+    nndl 3d axis,
+    width=8.2cm,
+    height=6.2cm,
+    view={-30}{28},
+    domain=-1:1,
+    y domain=-1:1,
+    samples=25,
+    samples y=25,
+    zlabel={$C$},
+    xtick={-1, 0, 1},
+    ytick={-1, 0, 1},
+    ztick={0, 1, 2},
+    zmin=0, zmax=2.1,
+    zlabel style={rotate=-90},
+    xticklabel style={xshift=2pt, yshift=-1pt},
+    yticklabel style={xshift=-2pt, yshift=-1pt},
+  ]
+    \addplot3[
+      surf,
+      shader=faceted interp,
+      faceted color=nndlBlue!35,
+      opacity=0.85,
+    ] {x^2 + y^2};
+    \draw[-{Stealth[length=2.6mm,width=1.9mm]}, line width=1.5pt, color=nndlAccent]
+      (axis cs:-0.55, 0.55, 0.68) -- (axis cs:-0.22, 0.22, 0.19);
+    \shade[ball color=nndlAccent] (axis cs:-0.55, 0.55, 0.72) circle (4.8pt);
+  \end{axis}
+\end{tikzpicture}

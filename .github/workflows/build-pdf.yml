@@ -19,12 +19,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Compile book.tex with LuaLaTeX (including Index)
+      - name: Compile book.tex with latexmk + LuaLaTeX (multi-pass & Index)
         uses: xu-cheng/latex-action@v3
         with:
           root_file: book.tex
-          compiler: lualatex
-          args: -pdf -lualatex -interaction=nonstopmode -halt-on-error
+          compiler: latexmk
+          args: -lualatex -interaction=nonstopmode -halt-on-error
+
+      - name: Verify zero unresolved cross-references
+        run: |
+          if grep -E "LaTeX Warning: (Reference|Hyper reference|There were undefined references|Label\(s\) may have changed)" book.log; then
+            echo "ERROR: Unresolved cross-references detected in book.log!"
+            exit 1
+          fi
 
       - name: Prepare release-named PDF
         run: cp book.pdf Neural-Networks-and-Deep-Learning.pdf
@@ -41,4 +48,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: Neural-Networks-and-Deep-Learning.pdf
+          prerelease: ${{ contains(github.ref, '-') }}
           generate_release_notes: true
